@@ -62,7 +62,9 @@
   },
   "home": {
     "greeting": "Hello, {{name}}",
-    "connected": "You are connected to {{server}}."
+    "continueWatching": "Continue watching",
+    "recentlyAdded": "Recently added",
+    "empty": "Nothing here yet. Add media to your server to see it."
   },
   "comingSoon": {
     "title": "Coming soon",
@@ -86,5 +88,55 @@
     "keyring": "Could not access the system's credential store.",
     "storage": "Could not save the settings.",
     "unknown": "Something went wrong."
+  },
+  "library": {
+    "sort": "Sort by",
+    "sortName": "Name",
+    "sortYear": "Year",
+    "sortRating": "Rating",
+    "sortAdded": "Date added",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "genre": "Genre",
+    "year": "Year",
+    "minRating": "Rating",
+    "any": "Any",
+    "grid": "Grid view",
+    "list": "List view",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "empty": "No items found."
+  },
+  "search": {
+    "placeholder": "Search (Ctrl+K)",
+    "prompt": "Type to search your library.",
+    "empty": "No results for “{{term}}”.",
+    "movies": "Movies",
+    "shows": "TV Shows",
+    "episodes": "Episodes",
+    "artists": "Artists",
+    "albums": "Albums",
+    "tracks": "Tracks"
+  },
+  "detail": {
+    "play": "Play",
+    "download": "Download",
+    "soon": "Available in a future version",
+    "cast": "Cast and crew",
+    "episodes": "Episodes",
+    "tracks": "Tracks",
+    "minutes": "{{value}} min"
+  },
+  "music": {
+    "albums": "Albums",
+    "artists": "Artists"
+  },
+  "person": {
+    "Actor": "Actor",
+    "Director": "Director",
+    "Writer": "Writer",
+    "Producer": "Producer",
+    "Composer": "Composer",
+    "GuestStar": "Guest star"
   }
 }
