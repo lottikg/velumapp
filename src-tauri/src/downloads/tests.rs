@@ -10,6 +10,8 @@ use axum::{
 use super::*;
 
 const VIDEO: &[u8] = b"0123456789abcdefghij";
+/// Modification date the fake server reports for the video.
+const MODIFIED: &str = "Wed, 01 Jan 2025 00:00:00 GMT";
 
 type Seen = Arc<Mutex<Vec<String>>>;
 
@@ -39,20 +41,27 @@ async fn jellyfin(State(seen): State<Seen>, uri: Uri, headers: HeaderMap) -> Res
         return reply(StatusCode::UNAUTHORIZED, vec![]);
     }
     match uri.path() {
-        "/Videos/abc/stream" => match range
-            .strip_prefix("bytes=")
-            .and_then(|r| r.trim_end_matches('-').parse::<usize>().ok())
-        {
-            Some(from) => {
-                let mut response = reply(StatusCode::PARTIAL_CONTENT, VIDEO[from..].to_vec());
-                let value = format!("bytes {from}-{}/{}", VIDEO.len() - 1, VIDEO.len());
-                response
-                    .headers_mut()
-                    .insert(header::CONTENT_RANGE, value.parse().unwrap());
-                response
-            }
-            None => reply(StatusCode::OK, VIDEO.to_vec()),
-        },
+        "/Videos/abc/stream" => {
+            let asked = range
+                .strip_prefix("bytes=")
+                .and_then(|r| r.split('-').next())
+                .and_then(|from| from.parse::<usize>().ok());
+            let mut response = match asked {
+                Some(from) => {
+                    let mut response = reply(StatusCode::PARTIAL_CONTENT, VIDEO[from..].to_vec());
+                    let value = format!("bytes {from}-{}/{}", VIDEO.len() - 1, VIDEO.len());
+                    response
+                        .headers_mut()
+                        .insert(header::CONTENT_RANGE, value.parse().unwrap());
+                    response
+                }
+                None => reply(StatusCode::OK, VIDEO.to_vec()),
+            };
+            response
+                .headers_mut()
+                .insert(header::LAST_MODIFIED, MODIFIED.parse().unwrap());
+            response
+        }
         "/videos/abc/master.m3u8" => reply(
             StatusCode::OK,
             b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nmain.m3u8?api_key=sekret\n".to_vec(),
@@ -112,6 +121,12 @@ fn request(kind: Kind, path: &str) -> NewDownload {
     }
 }
 
+/// Marks a partial download as coming from a version of the server file.
+fn started_from(folder: &Path, modified: &str) {
+    let record = serde_json::json!({ "modified": modified, "size": VIDEO.len() });
+    fs::write(folder.join("source.json"), record.to_string()).unwrap();
+}
+
 async fn run_next(downloads: &Downloads, upstream: &Upstream) -> Download {
     let job = downloads.start_next().unwrap();
     downloads.perform(&job, Ok(upstream.clone())).await;
@@ -155,6 +170,7 @@ async fn continues_a_partial_file() {
         .unwrap();
     fs::create_dir_all(&queued.folder).unwrap();
     fs::write(queued.folder.join("video.mp4.part"), &VIDEO[..7]).unwrap();
+    started_from(&queued.folder, MODIFIED);
 
     let done = run_next(&downloads, &upstream).await;
 
@@ -184,6 +200,7 @@ async fn saves_converted_video_as_a_local_playlist() {
     // A segment saved by an earlier attempt is not requested again.
     fs::create_dir_all(&queued.folder).unwrap();
     fs::write(queued.folder.join("seg-00000.ts"), b"first").unwrap();
+    started_from(&queued.folder, MODIFIED);
 
     let done = run_next(&downloads, &upstream).await;
 
@@ -201,6 +218,57 @@ async fn saves_converted_video_as_a_local_playlist() {
     let requests = seen.lock().unwrap().join("\n");
     assert!(!requests.contains("hls1/main/0.ts"));
     assert!(!requests.contains("api_key"));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn starts_over_when_the_server_file_was_replaced() {
+    let (upstream, _) = server().await;
+    for older in [Some("Mon, 01 Jan 2024 00:00:00 GMT"), None] {
+        let root = temp();
+        let downloads = queue(&root);
+        let queued = downloads
+            .add("srv", "ana", request(Kind::Original, ORIGINAL))
+            .unwrap();
+        fs::create_dir_all(&queued.folder).unwrap();
+        fs::write(queued.folder.join("video.mp4.part"), b"OLDDATA").unwrap();
+        if let Some(date) = older {
+            started_from(&queued.folder, date);
+        }
+
+        let done = run_next(&downloads, &upstream).await;
+
+        assert_eq!(done.status, Status::Completed, "{:?}", done.error);
+        assert_eq!(fs::read(done.folder.join("video.mp4")).unwrap(), VIDEO);
+        assert!(!done.folder.join("source.json").exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[tokio::test]
+async fn discards_segments_of_a_replaced_file() {
+    let (upstream, _) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add(
+            "srv",
+            "ana",
+            request(Kind::Converted, "/videos/abc/master.m3u8"),
+        )
+        .unwrap();
+    fs::create_dir_all(&queued.folder).unwrap();
+    fs::write(queued.folder.join("seg-00000.ts"), b"old version").unwrap();
+    started_from(&queued.folder, "Mon, 01 Jan 2024 00:00:00 GMT");
+
+    let done = run_next(&downloads, &upstream).await;
+
+    assert_eq!(done.status, Status::Completed, "{:?}", done.error);
+    assert_eq!(
+        fs::read(done.folder.join("seg-00000.ts")).unwrap(),
+        b"first"
+    );
+    assert!(!done.folder.join("source.json").exists());
     fs::remove_dir_all(root).unwrap();
 }
 

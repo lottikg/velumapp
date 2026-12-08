@@ -134,6 +134,8 @@ pôster, trechos de abertura/créditos e a posição atual vão junto.
 - Fila persistida em `downloads.json`, um download por vez para não disputar o codificador do
   servidor. Interrompidos ao fechar o app voltam para a fila.
 - Original: retoma com `Range`. Convertido: retoma no primeiro segmento que falta.
+- Antes de retomar, compara a versão do arquivo no servidor (`ETag` ou data de modificação, e
+  tamanho, guardados em `source.json`). Se mudou, recomeça do zero em vez de misturar versões.
 - Cada arquivo é escrito como `.part` e renomeado ao terminar.
 - Excluir apaga só os arquivos criados pelo app; a pasta só é removida se ficar vazia.
 - Ao remover um servidor ou esquecer um usuário com downloads, o app pergunta se apaga os

@@ -8,6 +8,7 @@ use std::{
 };
 
 use reqwest::{Response, StatusCode, header};
+use serde::{Deserialize, Serialize};
 use url::Url;
 
 use crate::{
@@ -20,6 +21,8 @@ use super::{Download, Kind};
 
 pub const PLAYLIST_FILE: &str = "index.m3u8";
 pub const POSTER_FILE: &str = "poster.jpg";
+/// Which version of the server file an unfinished download comes from.
+pub const SOURCE_FILE: &str = "source.json";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Progress {
@@ -136,6 +139,58 @@ pub fn part_of(path: &Path) -> std::path::PathBuf {
     name.into()
 }
 
+/// What tells one version of a server file from another.
+#[derive(Debug, PartialEq, Serialize, Deserialize)]
+struct Source {
+    /// `ETag`, or the modification date.
+    modified: Option<String>,
+    size: Option<u64>,
+}
+
+impl Source {
+    fn of(response: &Response) -> Self {
+        let header = |name| {
+            response
+                .headers()
+                .get(name)
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string)
+        };
+        let size = match response.status() {
+            StatusCode::PARTIAL_CONTENT | StatusCode::RANGE_NOT_SATISFIABLE => total_of(response),
+            _ => response.content_length(),
+        };
+        Self {
+            modified: header(header::ETAG).or_else(|| header(header::LAST_MODIFIED)),
+            size,
+        }
+    }
+
+    fn load(folder: &Path) -> Option<Self> {
+        serde_json::from_slice(&fs::read(folder.join(SOURCE_FILE)).ok()?).ok()
+    }
+
+    fn save(&self, folder: &Path) -> Result<()> {
+        let bytes =
+            serde_json::to_vec(self).map_err(|e| Error::new(ErrorKind::Storage, e.to_string()))?;
+        write_whole(&folder.join(SOURCE_FILE), &bytes)
+    }
+
+    fn forget(folder: &Path) {
+        let _ = fs::remove_file(folder.join(SOURCE_FILE));
+    }
+}
+
+/// The total after the `/` of `Content-Range`.
+fn total_of(response: &Response) -> Option<u64> {
+    response
+        .headers()
+        .get(header::CONTENT_RANGE)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.rsplit_once('/'))
+        .and_then(|(_, total)| total.parse().ok())
+}
+
 /// The original file, continued from where a previous attempt stopped.
 async fn original(upstream: &Upstream, download: &Download, report: Report<'_>) -> Result<()> {
     let file = download.folder.join(&download.video_file);
@@ -143,25 +198,39 @@ async fn original(upstream: &Upstream, download: &Download, report: Report<'_>) 
         return Ok(());
     }
     let part = part_of(&file);
-    let have = fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
+    let saved = Source::load(&download.folder);
+    // A partial file of unknown origin cannot be continued safely.
+    let have = match saved {
+        Some(_) => fs::metadata(&part).map(|m| m.len()).unwrap_or(0),
+        None => 0,
+    };
     let url = server_url(upstream, &download.path)?;
-    let response = send(upstream, url, (have > 0).then_some(have)).await?;
+    let mut response = send(upstream, url.clone(), (have > 0).then_some(have)).await?;
 
-    // The total after the `/` of `Content-Range`.
-    let range_total = response
-        .headers()
-        .get(header::CONTENT_RANGE)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.rsplit_once('/'))
-        .and_then(|(_, total)| total.parse::<u64>().ok());
-    if response.status() == StatusCode::RANGE_NOT_SATISFIABLE {
-        if range_total == Some(have) {
-            fs::rename(part, file)?;
-            return Ok(());
+    if have > 0 {
+        let current = Source::of(&response);
+        match response.status() {
+            // Everything had arrived before the file could be renamed.
+            StatusCode::RANGE_NOT_SATISFIABLE
+                if current.size == Some(have)
+                    && saved.as_ref().is_some_and(|s| s.size == Some(have)) =>
+            {
+                fs::rename(&part, &file)?;
+                Source::forget(&download.folder);
+                return Ok(());
+            }
+            // The file on the server was replaced: mixing the two versions
+            // would corrupt the video, so start over.
+            StatusCode::PARTIAL_CONTENT if saved.as_ref() != Some(&current) => {
+                response = send(upstream, url, None).await?;
+            }
+            StatusCode::RANGE_NOT_SATISFIABLE => {
+                response = send(upstream, url, None).await?;
+            }
+            _ => {}
         }
-        // The file on the server changed: start over on the next attempt.
-        fs::remove_file(&part)?;
     }
+    let range_total = total_of(&response);
     let mut response = check(response)?;
 
     let resumed = response.status() == StatusCode::PARTIAL_CONTENT;
@@ -185,7 +254,10 @@ async fn original(upstream: &Upstream, download: &Download, report: Report<'_>) 
     let mut out = if resumed {
         OpenOptions::new().append(true).open(&part)?
     } else {
-        File::create(&part)?
+        // Emptied first, so the record never describes older bytes.
+        let out = File::create(&part)?;
+        Source::of(&response).save(&download.folder)?;
+        out
     };
 
     let progress = |done| Progress {
@@ -205,6 +277,7 @@ async fn original(upstream: &Upstream, download: &Download, report: Report<'_>) 
         return Err(Error::new(ErrorKind::Network, "the download was cut short"));
     }
     fs::rename(part, file)?;
+    Source::forget(&download.folder);
     Ok(())
 }
 
@@ -220,6 +293,37 @@ pub fn segment_file(index: usize) -> String {
     format!("seg-{index:05}.ts")
 }
 
+/// Segments of a replaced file must not be mixed with those of the new one.
+async fn discard_outdated_segments(upstream: &Upstream, download: &Download) -> Result<()> {
+    let is_id = |s: &str| s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    if !is_id(&download.media_source_id) {
+        return Err(Error::new(ErrorKind::InvalidUrl, "invalid media source id"));
+    }
+    let path = format!(
+        "/Videos/{}/stream?static=true&mediaSourceId={}",
+        download.item_id, download.media_source_id
+    );
+    // One byte is enough: only the headers matter.
+    let mut request = stream::client(upstream.allow_invalid_certs)?
+        .get(server_url(upstream, &path)?)
+        .header(header::RANGE, "bytes=0-0");
+    request = request.header(
+        header::AUTHORIZATION,
+        jellyfin::authorization(&upstream.device_id, Some(&upstream.token)),
+    );
+    let current = Source::of(&check(request.send().await?)?);
+    if Source::load(&download.folder).as_ref() == Some(&current) {
+        return Ok(());
+    }
+    for entry in fs::read_dir(&download.folder)? {
+        let entry = entry?;
+        if entry.file_name().to_string_lossy().starts_with("seg-") {
+            fs::remove_file(entry.path())?;
+        }
+    }
+    current.save(&download.folder)
+}
+
 /// Converted video: the same HLS segments the player streams, saved one by one,
 /// plus a playlist pointing at the local copies.
 async fn segments(upstream: &Upstream, download: &Download, report: Report<'_>) -> Result<()> {
@@ -228,6 +332,7 @@ async fn segments(upstream: &Upstream, download: &Download, report: Report<'_>) 
         return Ok(());
     }
     let unsupported = |what: &str| Error::new(ErrorKind::Unsupported, what);
+    discard_outdated_segments(upstream, download).await?;
 
     let mut url = server_url(upstream, &download.path)?;
     let mut playlist = get(upstream, url.clone(), None).await?.text().await?;
@@ -281,5 +386,7 @@ async fn segments(upstream: &Upstream, download: &Download, report: Report<'_>) 
             }
         })
         .collect();
-    write_whole(&index, local.join("\n").as_bytes())
+    write_whole(&index, local.join("\n").as_bytes())?;
+    Source::forget(&download.folder);
+    Ok(())
 }

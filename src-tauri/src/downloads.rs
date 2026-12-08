@@ -205,6 +205,7 @@ fn remove_files(download: &Download) -> Result<()> {
         let name = name.strip_suffix(".part").unwrap_or(name);
         let ours = name == download.video_file
             || name == POSTER_FILE
+            || name == transfer::SOURCE_FILE
             || (name.starts_with("seg-") && name.ends_with(".ts"))
             || download.subtitles.iter().any(|s| s.file == name);
         if ours {
