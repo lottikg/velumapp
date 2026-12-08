@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Context, Page } from "@/lib/jellyfin/items";
 import { useAuthStore } from "@/lib/store/authStore";
-import { dropStale, readCache, writeCache } from "@/lib/store/queryCache";
+import { dropStale, readCache, useCacheVersion, writeCache } from "@/lib/store/queryCache";
 import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 import { useJellyfin } from "./useJellyfin";
@@ -39,6 +39,7 @@ export function useQuery<T>(key: string, load: (context: Context) => Promise<T>)
   const fullKey = `${serverId}|${context.userId}|${key}`;
   const [state, setState] = useState<State<T>>({ key: fullKey, error: null });
   const [attempt, setAttempt] = useState(0);
+  const version = useCacheVersion();
   const latest = useRef({ load, context });
   latest.current = { load, context };
 
@@ -59,7 +60,7 @@ export function useQuery<T>(key: string, load: (context: Context) => Promise<T>)
     return () => {
       cancelled = true;
     };
-  }, [fullKey, attempt]);
+  }, [fullKey, attempt, version]);
 
   const current = state.key === fullKey ? state : undefined;
   const data = current?.data ?? readCache<T>(fullKey)?.value;

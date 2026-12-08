@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { ActivePlayback } from "@/hooks/usePlayer";
+import { useProgressReporting } from "@/hooks/useProgressReporting";
 
 const TICKS_PER_SECOND = 10_000_000;
 
 interface Props {
+  itemId: string;
   playback: ActivePlayback;
   videoRef: RefObject<HTMLVideoElement | null>;
   startTicks: number;
@@ -12,12 +14,14 @@ interface Props {
 }
 
 /** HTML5 video, with hls.js for converted streams. */
-export function VideoPlayer({ playback, videoRef, startTicks, subtitle, onFatalError }: Props) {
+export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, onFatalError }: Props) {
   const url = playback.baseUrl + playback.path;
   // Fixed for the life of this player: later changes must not reload the video.
   const [start] = useState(() => startTicks / TICKS_PER_SECOND);
   const onError = useRef(onFatalError);
   onError.current = onFatalError;
+  // Declared first, so it reads the video before the source is torn down.
+  useProgressReporting(videoRef, itemId, playback, subtitle);
 
   useEffect(() => {
     const video = videoRef.current!;

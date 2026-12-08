@@ -30,7 +30,7 @@ transcodifica com aceleração de hardware.
 - [ ] Validar a versão instalada
 - [ ] Controles próprios, tela cheia e atalhos de teclado
 - [ ] Velocidade de reprodução
-- [ ] Sincronização de progresso com o servidor
+- [x] Sincronização de progresso com o servidor
 - [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)
 
 **mpv** só entra se o protótipo mostrar problemas, como transcodificação frequente. No

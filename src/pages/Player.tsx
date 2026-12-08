@@ -103,6 +103,7 @@ export default function Player() {
         ) : player.playback ? (
           <VideoPlayer
             key={player.playback.baseUrl}
+            itemId={id}
             playback={player.playback}
             videoRef={video}
             startTicks={resumeAt.current ?? startTicks ?? 0}

@@ -83,9 +83,14 @@ customizado usado nas imagens não faz streaming.
 - O `PlaybackInfo` do Jellyfin devolve o token dentro da URL de transcodificação. O Rust
   **mascara o token em toda resposta** enviada à webview, inclusive em playlists HLS.
 
+### Progresso
+Início, progresso (a cada 10 s, ao pausar e ao avançar) e parada são enviados ao servidor.
+Nada é enviado antes de a reprodução começar de fato, e a posição vai sempre preenchida: uma
+parada sem posição faz o Jellyfin marcar o item como assistido. Se o app for fechado durante
+um vídeo, perdem-se no máximo os últimos 10 s.
+
 O perfil enviado ao servidor é montado a partir do que a webview informa suportar. Direct
-play é preferido; se falhar na reprodução, o app pede um stream convertido. O protótipo
-**não altera** o estado "assistido" nem a posição salva: apenas retoma de onde estava.
+play é preferido; se falhar na reprodução, o app pede um stream convertido.
 
 ### Faixa de áudio
 A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
