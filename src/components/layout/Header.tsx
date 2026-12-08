@@ -1,6 +1,7 @@
 import { LogOut, UserRound, UserRoundPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
+import { CastMenu } from "@/components/cast/CastMenu";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,10 +31,13 @@ export function Header() {
     <header className="flex h-14 shrink-0 items-center gap-4 border-b px-6">
       <h1 className="w-40 truncate text-base font-semibold">{section && t(section.label)}</h1>
       <SearchBox />
+      <div className="ml-auto">
+        <CastMenu />
+      </div>
       {server && user && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="lg" className="ml-auto">
+            <Button variant="ghost" size="lg">
               <UserRound />
               {user.name}
             </Button>

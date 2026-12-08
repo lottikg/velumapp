@@ -107,7 +107,6 @@ pub fn run() {
             commands::cast::discover_cast_devices,
             commands::cast::cast_play,
             commands::cast::cast_command,
-            commands::cast::get_cast_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

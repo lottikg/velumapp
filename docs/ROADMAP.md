@@ -56,10 +56,11 @@ Fora do escopo: música; download enquanto o app está fechado.
 
 ## Fase 5: cast (em andamento)
 
-- [ ] Protótipo Google Cast: descobrir, transmitir, pausar e encerrar (a validar)
-- [ ] Avançar/voltar e volume
-- [ ] Escolha de áudio e legendas
-- [ ] Salvar o progresso no Jellyfin
+- [x] Protótipo Google Cast: descobrir e transmitir
+- [ ] Controle remoto: pausar, avançar/voltar, volume e encerrar (a validar)
+- [ ] Escolha de áudio e legendas (a validar)
+- [ ] Player local bloqueado enquanto conectado à TV (a validar)
+- [ ] Salvar o progresso no Jellyfin (a validar)
 
 Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 

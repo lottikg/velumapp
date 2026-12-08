@@ -8,7 +8,7 @@
 use std::{
     net::{IpAddr, SocketAddr, TcpListener},
     sync::{
-        Arc,
+        Arc, RwLock,
         atomic::{AtomicBool, Ordering},
     },
 };
@@ -27,12 +27,18 @@ use crate::{
     stream::{self, Upstream},
 };
 
+/// The only video that can be requested.
+#[derive(Clone)]
+pub struct Target {
+    pub upstream: Upstream,
+    pub item_id: String,
+    pub media_source_id: String,
+}
+
 struct Shared {
-    upstream: Upstream,
+    target: RwLock<Target>,
     secret: String,
     device: IpAddr,
-    item_id: String,
-    media_source_id: String,
     closed: AtomicBool,
 }
 
@@ -44,9 +50,7 @@ pub struct Relay {
 
 impl Drop for Relay {
     fn drop(&mut self) {
-        // Open connections outlive the listener, so also refuse their requests.
-        self.shared.closed.store(true, Ordering::Relaxed);
-        self.task.abort();
+        self.close();
     }
 }
 
@@ -121,14 +125,15 @@ async fn handle(
     cors(match method {
         Method::OPTIONS => reply(StatusCode::NO_CONTENT),
         Method::GET | Method::HEAD => {
+            let target = shared.target.read().expect("target lock").clone();
             match allowed(
-                &shared.upstream.base_url,
-                &shared.item_id,
-                &shared.media_source_id,
+                &target.upstream.base_url,
+                &target.item_id,
+                &target.media_source_id,
                 &format!("/{rest}"),
                 uri.query(),
             ) {
-                Some(url) => stream::fetch(&shared.upstream, url, method, &headers).await,
+                Some(url) => stream::fetch(&target.upstream, url, method, &headers).await,
                 None => reply(StatusCode::FORBIDDEN),
             }
         }
@@ -138,23 +143,15 @@ async fn handle(
 
 impl Relay {
     /// Listens on `address`, the interface that reaches the device.
-    pub fn start(
-        address: IpAddr,
-        device: IpAddr,
-        upstream: Upstream,
-        item_id: String,
-        media_source_id: String,
-    ) -> Result<Self> {
+    pub fn start(address: IpAddr, device: IpAddr, target: Target) -> Result<Self> {
         let network = |e: std::io::Error| Error::new(ErrorKind::CastDevice, e.to_string());
         let listener = TcpListener::bind((address, 0)).map_err(network)?;
         listener.set_nonblocking(true).map_err(network)?;
         let local = listener.local_addr().map_err(network)?;
         let shared = Arc::new(Shared {
-            upstream,
+            target: RwLock::new(target),
             secret: uuid::Uuid::new_v4().simple().to_string(),
             device,
-            item_id,
-            media_source_id,
             closed: AtomicBool::new(false),
         });
         let app = Router::new().fallback(handle).with_state(shared.clone());
@@ -169,6 +166,18 @@ impl Relay {
             shared,
             task,
         })
+    }
+
+    /// Stops listening. Open connections outlive the listener, so their
+    /// requests are refused too.
+    pub fn close(&self) {
+        self.shared.closed.store(true, Ordering::Relaxed);
+        self.task.abort();
+    }
+
+    /// Switches to another video, closing access to the previous one.
+    pub fn retarget(&self, target: Target) {
+        *self.shared.target.write().expect("target lock") = target;
     }
 }
 
@@ -218,14 +227,12 @@ mod tests {
         };
         let here: IpAddr = "127.0.0.1".parse().unwrap();
         let start = |device: &str| {
-            Relay::start(
-                here,
-                device.parse().unwrap(),
-                upstream.clone(),
-                ITEM.into(),
-                "src1".into(),
-            )
-            .unwrap()
+            let target = Target {
+                upstream: upstream.clone(),
+                item_id: ITEM.into(),
+                media_source_id: "src1".into(),
+            };
+            Relay::start(here, device.parse().unwrap(), target).unwrap()
         };
         let client = reqwest::Client::new();
         let status = async |url: String| client.get(url).send().await.unwrap().status().as_u16();
@@ -241,6 +248,16 @@ mod tests {
         assert_eq!(
             status(format!("{origin}/guess/videos/{ITEM}/stream")).await,
             404
+        );
+
+        relay.retarget(Target {
+            upstream: upstream.clone(),
+            item_id: "ffff".into(),
+            media_source_id: "src2".into(),
+        });
+        assert_eq!(
+            status(format!("{}/videos/{ITEM}/stream", relay.base_url)).await,
+            403
         );
 
         let other = start("192.0.2.1");

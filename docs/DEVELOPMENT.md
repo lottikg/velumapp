@@ -125,16 +125,18 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 9. Com downloads, esquecer um usuário e remover um servidor: testar "Manter", "Apagar" e
    "Cancelar".
 
-## Validação do protótipo de cast (Fase 5)
+## Validação do cast (Fase 5)
 
 Na primeira transmissão, o Windows deve pedir para liberar o Velum no firewall: permitir em
 **redes privadas**. A rede do Windows precisa estar como "Privada", e VPNs podem atrapalhar a
 descoberta.
 
-1. Abrir um filme, clicar em **Transmitir** e conferir se o Chromecast aparece na lista.
-2. Transmitir: deve tocar a partir da posição salva.
-3. Pausar, retomar e encerrar pela barra inferior.
-4. Testar um filme que toque direto e outro que precise de conversão.
-5. Se falhar, anotar o texto entre parênteses na barra inferior.
-
-Ainda não fazem parte do protótipo: avançar, volume, escolha de áudio, legendas e progresso.
+1. Conectar pelo ícone de cast no topo (ou **Transmitir** na página do título).
+2. Conectado, o botão vira "Reproduzir em ..." e nada deve tocar no computador.
+3. No controle remoto: pausar, ±10 s, arrastar a barra, volume e mudo.
+4. Ligar, trocar e desligar a legenda; conferir a **sincronia**, num filme que toque direto e
+   em outro que precise de conversão. Mudar a aparência.
+5. Trocar o áudio: o filme deve continuar do mesmo ponto, mantendo a legenda.
+6. "Continuar navegando": o mini controle deve ficar embaixo.
+7. Parar no meio e desconectar; a posição deve aparecer em "Continuar assistindo".
+8. Se falhar, anotar o texto entre parênteses abaixo do título.

@@ -7,12 +7,14 @@ mod session;
 use std::{
     collections::HashMap,
     net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket},
+    pin::Pin,
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 
 use mdns_sd::{ServiceDaemon, ServiceEvent};
 use serde::Serialize;
+use serde_json::Value;
 use tokio::sync::mpsc;
 use tokio_rustls::{
     TlsConnector,
@@ -43,8 +45,18 @@ pub struct Device {
     address: SocketAddr,
 }
 
+/// Subtitle offered to the device.
+pub struct Subtitle {
+    pub id: u32,
+    /// Server path of the WebVTT file.
+    pub path: String,
+    pub name: String,
+    pub language: String,
+}
+
 /// What to play, as decided by the interface.
 pub struct Media {
+    pub load_id: String,
     pub item_id: String,
     pub media_source_id: String,
     /// Server path of the file or playlist.
@@ -52,27 +64,67 @@ pub struct Media {
     pub content_type: &'static str,
     pub title: String,
     pub start_seconds: f64,
+    pub subtitles: Vec<Subtitle>,
+    pub active_subtitle: Option<u32>,
+    pub text_style: Value,
 }
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Status {
+    pub load_id: String,
     pub state: State,
     pub device_name: String,
-    pub item_id: String,
-    pub title: String,
     pub current_time: f64,
+    pub duration: Option<f64>,
+    pub volume: f64,
+    pub muted: bool,
     pub detail: Option<String>,
 }
 
 type Report = Arc<dyn Fn(&Status) + Send + Sync>;
 
+/// Frees what the server holds for a video, e.g. its transcoding.
+pub type Release = Pin<Box<dyn Future<Output = ()> + Send>>;
+
+#[derive(Clone)]
+struct Session {
+    device_id: String,
+    commands: mpsc::Sender<Command>,
+    relay: Arc<relay::Relay>,
+    /// For the video currently loaded.
+    release: Arc<Mutex<Option<Release>>>,
+}
+
 pub struct Cast {
     /// Found by the last searches: the interface refers to them by id only.
     devices: Mutex<HashMap<String, Device>>,
-    session: Mutex<Option<mpsc::Sender<Command>>>,
-    status: Arc<Mutex<Option<Status>>>,
+    session: Mutex<Option<Session>>,
     report: Report,
+}
+
+/// Server paths become addresses of the relay.
+fn load_for(base_url: &str, media: Media) -> session::Load {
+    let url = |path: &str| format!("{base_url}{path}");
+    session::Load {
+        id: media.load_id,
+        url: url(&media.path),
+        content_type: media.content_type.into(),
+        title: media.title,
+        start_seconds: media.start_seconds,
+        tracks: media
+            .subtitles
+            .into_iter()
+            .map(|s| session::Track {
+                id: s.id,
+                url: url(&s.path),
+                name: s.name,
+                language: s.language,
+            })
+            .collect(),
+        active_track: media.active_subtitle,
+        text_style: media.text_style,
+    }
 }
 
 fn device_error(e: impl std::fmt::Display) -> Error {
@@ -207,7 +259,6 @@ impl Cast {
         Self {
             devices: Mutex::default(),
             session: Mutex::default(),
-            status: Arc::default(),
             report: Arc::new(report),
         }
     }
@@ -223,18 +274,14 @@ impl Cast {
         Ok(devices)
     }
 
-    pub fn status(&self) -> Option<Status> {
-        self.status.lock().expect("status lock").clone()
-    }
-
-    /// Starts playing, replacing any previous session. `finished` runs once the
-    /// session is over.
+    /// Starts playing. On the device already in use the video is replaced in
+    /// place; another device ends the previous session.
     pub async fn play(
         &self,
         device_id: &str,
         upstream: Upstream,
         media: Media,
-        finished: impl Future<Output = ()> + Send + 'static,
+        release: Release,
     ) -> Result<()> {
         let device = self
             .devices
@@ -243,65 +290,92 @@ impl Cast {
             .get(device_id)
             .cloned()
             .ok_or_else(|| Error::new(ErrorKind::NotFound, "device not found"))?;
-        let previous = self.session.lock().expect("session lock").take();
-        if let Some(previous) = previous {
-            let _ = previous.send(Command::Stop).await;
+        let target = relay::Target {
+            upstream,
+            item_id: media.item_id.clone(),
+            media_source_id: media.media_source_id.clone(),
+        };
+
+        let previous = self.session.lock().expect("session lock").clone();
+        if let Some(session) = previous {
+            if session.device_id == device_id && !session.commands.is_closed() {
+                session.relay.retarget(target);
+                let old = session
+                    .release
+                    .lock()
+                    .expect("release lock")
+                    .replace(release);
+                if let Some(old) = old {
+                    tauri::async_runtime::spawn(old);
+                }
+                let load = load_for(&session.relay.base_url, media);
+                return session
+                    .commands
+                    .send(Command::Load(Box::new(load)))
+                    .await
+                    .map_err(device_error);
+            }
+            let _ = session.commands.send(Command::Stop).await;
             // Wait, so that its stop cannot hit the session about to start.
-            let _ = tokio::time::timeout(Duration::from_secs(3), previous.closed()).await;
+            let _ = tokio::time::timeout(Duration::from_secs(3), session.commands.closed()).await;
         }
 
         let stream = connect(device.address).await?;
-        let relay = relay::Relay::start(
+        let relay = Arc::new(relay::Relay::start(
             local_address(device.address)?,
             device.address.ip(),
-            upstream,
-            media.item_id.clone(),
-            media.media_source_id,
-        )?;
-        let load = session::Load {
-            url: format!("{}{}", relay.base_url, media.path),
-            content_type: media.content_type.into(),
-            title: media.title.clone(),
-            start_seconds: media.start_seconds,
-        };
-        let (commands, receiver) = mpsc::channel(8);
-        *self.session.lock().expect("session lock") = Some(commands.clone());
+            target,
+        )?);
+        let load = load_for(&relay.base_url, media);
+        let (commands, receiver) = mpsc::channel(32);
+        let release = Arc::new(Mutex::new(Some(release)));
+        *self.session.lock().expect("session lock") = Some(Session {
+            device_id: device.id,
+            commands,
+            relay: relay.clone(),
+            release: release.clone(),
+        });
 
-        let status = self.status.clone();
         let report = self.report.clone();
-        let base = Status {
-            state: State::Connecting,
-            device_name: device.name,
-            item_id: media.item_id,
-            title: media.title,
-            current_time: media.start_seconds,
-            detail: None,
-        };
+        let device_name = device.name;
         let publish = move |update: &session::Update| {
             let next = Status {
+                load_id: update.load_id.clone(),
                 state: update.state,
+                device_name: device_name.clone(),
                 current_time: update.current_time,
+                duration: update.duration,
+                volume: update.volume,
+                muted: update.muted,
                 detail: update.detail.clone(),
-                ..base.clone()
             };
-            *status.lock().expect("status lock") = Some(next.clone());
             report(&next);
         };
+        let relay = Arc::downgrade(&relay);
         tauri::async_runtime::spawn(async move {
             session::run(stream, session::Controller::new(load), receiver, publish).await;
-            // Closes the port on the local network.
-            drop(relay);
-            drop(commands);
-            finished.await;
+            // The session entry holds the relay: dropping it closes the port.
+            if let Some(relay) = relay.upgrade() {
+                relay.close();
+            }
+            let release = release.lock().expect("release lock").take();
+            if let Some(release) = release {
+                release.await;
+            }
         });
         Ok(())
     }
 
     /// Does nothing without a session.
     pub async fn command(&self, command: Command) {
-        let session = self.session.lock().expect("session lock").clone();
-        if let Some(session) = session {
-            let _ = session.send(command).await;
+        let commands = self
+            .session
+            .lock()
+            .expect("session lock")
+            .as_ref()
+            .map(|s| s.commands.clone());
+        if let Some(commands) = commands {
+            let _ = commands.send(command).await;
         }
     }
 }

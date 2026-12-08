@@ -1,5 +1,6 @@
 /** Mirrors `src-tauri/src/commands/cast.rs`. */
 import { invoke } from "@tauri-apps/api/core";
+import type { TextTrackStyle } from "./textStyle";
 
 export interface CastDevice {
   id: string;
@@ -17,15 +18,19 @@ export type CastState =
   | "failed";
 
 export interface CastStatus {
+  /** Which request this is about. */
+  loadId: string;
   state: CastState;
   deviceName: string;
-  itemId: string;
-  title: string;
   currentTime: number;
+  duration: number | null;
+  volume: number;
+  muted: boolean;
   detail: string | null;
 }
 
 export interface CastRequest {
+  loadId: string;
   itemId: string;
   mediaSourceId: string;
   playSessionId: string | null;
@@ -34,7 +39,18 @@ export interface CastRequest {
   container: string | null;
   title: string;
   startSeconds: number;
+  subtitles: { id: number; path: string; name: string; language: string }[];
+  activeSubtitle: number | null;
+  textStyle: TextTrackStyle;
 }
+
+export type CastCommand =
+  | { type: "play" | "pause" | "stop" }
+  | { type: "seek"; position: number }
+  | { type: "volume"; level: number }
+  | { type: "muted"; muted: boolean }
+  | { type: "subtitle"; id: number | null }
+  | { type: "textStyle"; style: TextTrackStyle };
 
 export const discoverDevices = () => invoke<CastDevice[]>("discover_cast_devices");
 
@@ -45,7 +61,4 @@ export const castPlay = (
   request: CastRequest,
 ) => invoke<void>("cast_play", { serverId, userId, deviceId, request });
 
-export const castCommand = (command: "play" | "pause" | "stop") =>
-  invoke<void>("cast_command", { command });
-
-export const getCastStatus = () => invoke<CastStatus | null>("get_cast_status");
+export const castCommand = (command: CastCommand) => invoke<void>("cast_command", { command });

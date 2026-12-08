@@ -2,6 +2,15 @@ use super::*;
 
 fn load() -> Load {
     Load {
+        id: "l1".into(),
+        tracks: vec![Track {
+            id: 3,
+            url: "http://pc/x/videos/a/s/Subtitles/2/0/Stream.vtt".into(),
+            name: "Português".into(),
+            language: "por".into(),
+        }],
+        active_track: None,
+        text_style: json!({ "fontScale": 1.2 }),
         url: "http://pc/x/videos/a/master.m3u8".into(),
         content_type: "application/x-mpegURL".into(),
         title: "Filme".into(),
@@ -148,4 +157,88 @@ async fn talks_to_a_device_over_a_stream() {
         }
     }
     session.await.unwrap();
+}
+
+#[test]
+fn offers_subtitles_and_switches_them() {
+    let mut controller = Controller::new(load());
+    let loading = payload(&controller.handle(&running_app())[1]);
+    assert_eq!(loading["media"]["tracks"][0]["trackId"], 3);
+    assert_eq!(
+        loading["media"]["tracks"][0]["trackContentType"],
+        "text/vtt"
+    );
+    assert_eq!(loading["media"]["textTrackStyle"]["fontScale"], 1.2);
+    assert_eq!(loading["activeTrackIds"], json!([]));
+    controller.handle(&media_status("PLAYING", 20.0, None));
+
+    let on = payload(&controller.command(Command::Subtitle(Some(3)))[0]);
+    assert_eq!(on["type"], "EDIT_TRACKS_INFO");
+    assert_eq!(on["activeTrackIds"], json!([3]));
+    let off = payload(&controller.command(Command::Subtitle(None))[0]);
+    assert_eq!(off["activeTrackIds"], json!([]));
+}
+
+#[test]
+fn seeks_and_changes_the_device_volume() {
+    let mut controller = Controller::new(load());
+    controller.handle(&running_app());
+    controller.handle(&media_status("PLAYING", 20.0, None));
+
+    let seek = payload(&controller.command(Command::Seek(90.0))[0]);
+    assert_eq!(
+        (&seek["type"], &seek["currentTime"]),
+        (&json!("SEEK"), &json!(90.0))
+    );
+    assert_eq!(controller.update.current_time, 90.0);
+
+    let volume = controller.command(Command::Volume(1.5));
+    assert_eq!(volume[0].destination, PLATFORM);
+    assert_eq!(payload(&volume[0])["volume"]["level"], 1.0);
+
+    // The volume is reported along with the running app.
+    let mut status = payload(&running_app());
+    status["status"]["volume"] = json!({ "level": 0.4, "muted": true });
+    controller.handle(&from_device(RECEIVER, status));
+    assert_eq!(
+        (controller.update.volume, controller.update.muted),
+        (0.4, true)
+    );
+    assert!(!controller.finished());
+}
+
+#[test]
+fn replaces_the_video_without_ending_the_session() {
+    let mut controller = Controller::new(load());
+    controller.handle(&running_app());
+    controller.handle(&media_status("PLAYING", 20.0, None));
+
+    let next = Load {
+        id: "l2".into(),
+        start_seconds: 20.0,
+        ..load()
+    };
+    let out = controller.command(Command::Load(Box::new(next)));
+    assert_eq!(payload(&out[0])["type"], "LOAD");
+    assert_eq!(controller.update.load_id, "l2");
+
+    // Last words of the replaced video.
+    controller.handle(&media_status("IDLE", 0.0, Some("INTERRUPTED")));
+    controller.handle(&from_device(
+        MEDIA,
+        json!({ "type": "LOAD_CANCELLED", "requestId": 1 }),
+    ));
+    assert_eq!(controller.update.state, State::Loading);
+    assert!(!controller.finished());
+}
+
+#[test]
+fn ends_when_nothing_is_running_on_the_device() {
+    let mut controller = Controller::new(load());
+    controller.handle(&running_app());
+    controller.handle(&from_device(
+        RECEIVER,
+        json!({ "type": "RECEIVER_STATUS", "status": { "volume": { "level": 0.4 } } }),
+    ));
+    assert_eq!(controller.update.state, State::Ended);
 }

@@ -248,7 +248,6 @@
     "none": "Nenhum aparelho encontrado. Verifique se está ligado, na mesma rede e se o firewall permite o Velum.",
     "again": "Procurar de novo",
     "stop": "Encerrar transmissão",
-    "close": "Fechar",
     "state": {
       "connecting": "Conectando",
       "loading": "Carregando",
@@ -257,6 +256,15 @@
       "paused": "Pausado",
       "ended": "Encerrado",
       "failed": "Falha na reprodução"
-    }
+    },
+    "connect": "Conectar a uma TV",
+    "connected": "Conectado a {{name}}",
+    "disconnect": "Desconectar",
+    "remote": "Controle remoto",
+    "browse": "Continuar navegando",
+    "playOn": "Reproduzir em {{name}}",
+    "offlineBlocked": "Você está conectado a {{name}}. Por enquanto, os downloads só podem ser vistos neste computador.",
+    "watchHere": "Desconectar e assistir aqui",
+    "styleHint": "A TV aplica o que conseguir. A posição não se aplica."
   }
 }

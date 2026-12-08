@@ -156,7 +156,7 @@ registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/
 **vence o registro mais recente**, comparando o relógio do computador com o do servidor.
 Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
 
-## Google Cast (Fase 5, protótipo)
+## Google Cast (Fase 5)
 
 - **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.
 - **Protocolo:** cliente próprio do CASTV2 (`src-tauri/src/cast/`), sobre TLS. A biblioteca
@@ -168,6 +168,15 @@ Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário
   o item transmitido e é fechada ao fim da sessão. O trecho é HTTP, sem criptografia.
 - **Formato:** perfil próprio (H.264 até 1080p, para modelos de 1ª e 2ª geração).
 - O computador precisa ficar ligado com o Velum aberto.
+- **Modo conectado:** com um aparelho escolhido (`castStore`), reproduzir envia para a TV e o
+  player local não abre. A tela `/remote` é o controle remoto; ao navegar, fica um mini controle.
+- **Legendas:** todas vão como faixas WebVTT na carga e são trocadas sem recarregar. A
+  aparência é convertida para o `TextTrackStyle` do protocolo (a posição não tem equivalente).
+- **Áudio:** trocar de faixa pede outro stream ao servidor e substitui o vídeo na mesma sessão,
+  na mesma posição.
+- **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
+  e créditos quando o pulo automático está ligado.
+- Downloads ainda não podem ser transmitidos.
 
 ## Biblioteca (Fase 2)
 
@@ -213,7 +222,7 @@ usuário não substitua a sessão do primeiro.
 | `save_download_progress` / `mark_download_synced` | Progresso offline |
 | `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
 | `discover_cast_devices` | Procura aparelhos Google Cast |
-| `cast_play` / `cast_command` / `get_cast_status` | Transmite, controla e consulta |
+| `cast_play` / `cast_command` | Transmite (ou troca o vídeo) e controla |
 | `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
 
 O evento `downloads-changed` avisa a interface para recarregar a lista.

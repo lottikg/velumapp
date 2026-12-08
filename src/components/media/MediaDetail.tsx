@@ -1,10 +1,11 @@
-import { Play } from "lucide-react";
+import { Cast as CastIcon, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { CastButton } from "@/components/cast/CastButton";
 import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@/hooks/useQuery";
+import { useCastStore } from "@/lib/store/castStore";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
 import { fetchArtistAlbums, type BaseItemDto } from "@/lib/jellyfin/items";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,7 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const device = useCastStore((s) => s.device);
   const music = item.Type === "MusicAlbum" || item.Type === "MusicArtist";
   const backdrop = backdropRef(item);
   const video = item.MediaType === "Video" || item.Type === "Series";
@@ -132,8 +134,8 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
                   disabled={item.MediaType !== "Video"}
                   onClick={() => navigate(`/play/${item.Id}`)}
                 >
-                  <Play />
-                  {t("detail.play")}
+                  {device ? <CastIcon /> : <Play />}
+                  {device ? t("cast.playOn", { name: device.name }) : t("detail.play")}
                 </Button>
                 {item.MediaType === "Video" && item.Id && (
                   <DownloadButton itemIds={[item.Id]} title={item.Name ?? ""} />

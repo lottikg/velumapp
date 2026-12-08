@@ -248,7 +248,6 @@
     "none": "No device found. Check that it is on and on the same network, and that the firewall allows Velum.",
     "again": "Search again",
     "stop": "Stop casting",
-    "close": "Close",
     "state": {
       "connecting": "Connecting",
       "loading": "Loading",
@@ -257,6 +256,15 @@
       "paused": "Paused",
       "ended": "Ended",
       "failed": "Failed to play"
-    }
+    },
+    "connect": "Connect to a TV",
+    "connected": "Connected to {{name}}",
+    "disconnect": "Disconnect",
+    "remote": "Remote control",
+    "browse": "Keep browsing",
+    "playOn": "Play on {{name}}",
+    "offlineBlocked": "You are connected to {{name}}. Downloads can only be watched on this computer for now.",
+    "watchHere": "Disconnect and watch here",
+    "styleHint": "The TV applies these as far as it can. Position does not apply."
   }
 }

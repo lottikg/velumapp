@@ -21,7 +21,7 @@ const HEARTBEAT: &str = "urn:x-cast:com.google.cast.tp.heartbeat";
 const RECEIVER: &str = "urn:x-cast:com.google.cast.receiver";
 const MEDIA: &str = "urn:x-cast:com.google.cast.media";
 
-const POLL: Duration = Duration::from_secs(3);
+const POLL: Duration = Duration::from_secs(1);
 /// The device is considered gone after this long without a message.
 const SILENCE: Duration = Duration::from_secs(20);
 
@@ -38,25 +38,53 @@ pub enum State {
     Failed,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Command {
     Play,
     Pause,
     Stop,
+    Seek(f64),
+    /// 0 to 1.
+    Volume(f64),
+    Muted(bool),
+    /// Subtitle track to show, if any.
+    Subtitle(Option<u32>),
+    TextStyle(Value),
+    /// Replaces the video without leaving the device.
+    Load(Box<Load>),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
+pub struct Track {
+    pub id: u32,
+    pub url: String,
+    pub name: String,
+    pub language: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Load {
+    /// Chosen by the caller, echoed in every update about this video.
+    pub id: String,
     pub url: String,
     pub content_type: String,
     pub title: String,
     pub start_seconds: f64,
+    /// WebVTT subtitles.
+    pub tracks: Vec<Track>,
+    pub active_track: Option<u32>,
+    /// Subtitle appearance, in the protocol's `TextTrackStyle` shape.
+    pub text_style: Value,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Update {
+    pub load_id: String,
     pub state: State,
     pub current_time: f64,
+    pub duration: Option<f64>,
+    pub volume: f64,
+    pub muted: bool,
     /// Technical reason of a failure.
     pub detail: Option<String>,
 }
@@ -65,24 +93,34 @@ pub struct Update {
 pub struct Controller {
     load: Load,
     request_id: u32,
+    /// Request that loaded the current video.
+    load_request: u32,
     /// Address of the running receiver app, and its session.
     app: Option<(String, String)>,
     media_session: Option<i64>,
+    /// Session of a replaced video, whose last messages must be ignored.
+    replaced_session: Option<i64>,
     pub update: Update,
 }
 
 impl Controller {
     pub fn new(load: Load) -> Self {
         let update = Update {
+            load_id: load.id.clone(),
             state: State::Connecting,
             current_time: load.start_seconds,
+            duration: None,
+            volume: 1.0,
+            muted: false,
             detail: None,
         };
         Self {
             load,
             request_id: 0,
+            load_request: 0,
             app: None,
             media_session: None,
+            replaced_session: None,
             update,
         }
     }
@@ -136,33 +174,111 @@ impl Controller {
         out
     }
 
-    pub fn command(&mut self, command: Command) -> Vec<Message> {
-        let Some((transport, session)) = self.app.clone() else {
-            if command == Command::Stop {
-                self.update.state = State::Ended;
+    fn load_message(&mut self, transport: &str, session: &str) -> Message {
+        let tracks: Vec<Value> = self
+            .load
+            .tracks
+            .iter()
+            .map(|t| {
+                json!({
+                    "trackId": t.id,
+                    "type": "TEXT",
+                    "subtype": "SUBTITLES",
+                    "trackContentId": t.url,
+                    "trackContentType": "text/vtt",
+                    "name": t.name,
+                    "language": t.language,
+                })
+            })
+            .collect();
+        let payload = json!({
+            "type": "LOAD",
+            "sessionId": session,
+            "autoplay": true,
+            "currentTime": self.load.start_seconds,
+            "activeTrackIds": self.load.active_track.into_iter().collect::<Vec<_>>(),
+            "media": {
+                "contentId": self.load.url,
+                "contentType": self.load.content_type,
+                "streamType": "BUFFERED",
+                "metadata": { "metadataType": 0, "title": self.load.title },
+                "tracks": tracks,
+                "textTrackStyle": self.load.text_style,
+            },
+        });
+        let message = self.request(transport, MEDIA, payload);
+        self.load_request = self.request_id;
+        self.update.state = State::Loading;
+        message
+    }
+
+    /// A request about the video being played, if there is one.
+    fn media_request(&mut self, mut payload: Value) -> Vec<Message> {
+        match (self.app.clone(), self.media_session) {
+            (Some((transport, _)), Some(session)) => {
+                payload["mediaSessionId"] = session.into();
+                vec![self.request(&transport, MEDIA, payload)]
             }
-            return vec![];
-        };
-        if command == Command::Stop {
-            self.update.state = State::Ended;
-            return vec![self.request(
-                PLATFORM,
-                RECEIVER,
-                json!({ "type": "STOP", "sessionId": session }),
-            )];
+            _ => vec![],
         }
-        let Some(media_session) = self.media_session else {
-            return vec![];
-        };
-        let kind = if command == Command::Play {
-            "PLAY"
-        } else {
-            "PAUSE"
-        };
+    }
+
+    pub fn command(&mut self, command: Command) -> Vec<Message> {
+        match command {
+            Command::Stop => {
+                self.update.state = State::Ended;
+                match self.app.clone() {
+                    Some((_, session)) => vec![self.request(
+                        PLATFORM,
+                        RECEIVER,
+                        json!({ "type": "STOP", "sessionId": session }),
+                    )],
+                    None => vec![],
+                }
+            }
+            Command::Load(load) => {
+                self.replaced_session = self.media_session.take().or(self.replaced_session);
+                self.update.load_id = load.id.clone();
+                self.update.current_time = load.start_seconds;
+                self.update.duration = None;
+                self.load = *load;
+                match self.app.clone() {
+                    Some((transport, session)) => vec![self.load_message(&transport, &session)],
+                    // Still launching: loaded when the app answers.
+                    None => vec![],
+                }
+            }
+            Command::Play => self.media_request(json!({ "type": "PLAY" })),
+            Command::Pause => self.media_request(json!({ "type": "PAUSE" })),
+            Command::Seek(position) => {
+                let out = self.media_request(json!({ "type": "SEEK", "currentTime": position }));
+                if !out.is_empty() {
+                    self.update.current_time = position;
+                }
+                out
+            }
+            Command::Subtitle(track) => {
+                self.load.active_track = track;
+                self.media_request(json!({
+                    "type": "EDIT_TRACKS_INFO",
+                    "activeTrackIds": track.into_iter().collect::<Vec<_>>(),
+                }))
+            }
+            Command::TextStyle(style) => {
+                self.load.text_style = style.clone();
+                self.media_request(json!({ "type": "EDIT_TRACKS_INFO", "textTrackStyle": style }))
+            }
+            Command::Volume(level) => self.set_volume(json!({ "level": level.clamp(0.0, 1.0) })),
+            Command::Muted(muted) => self.set_volume(json!({ "muted": muted })),
+        }
+    }
+
+    /// Volume belongs to the device, not to the video.
+    fn set_volume(&mut self, volume: Value) -> Vec<Message> {
         vec![self.request(
-            &transport,
-            MEDIA,
-            json!({ "type": kind, "mediaSessionId": media_session }),
+            PLATFORM,
+            RECEIVER,
+            json!({ "type": "SET_VOLUME", "volume": volume }),
         )]
     }
 
@@ -188,13 +304,23 @@ impl Controller {
                 self.media_status(&payload);
                 vec![]
             }
-            (MEDIA, "LOAD_FAILED" | "LOAD_CANCELLED" | "INVALID_REQUEST" | "ERROR") => {
-                let code = &payload["detailedErrorCode"];
-                self.fail(if code.is_null() {
-                    kind.to_string()
-                } else {
-                    format!("{kind} {code}")
-                });
+            (MEDIA, "LOAD_FAILED" | "LOAD_CANCELLED" | "ERROR") => {
+                // A replaced load being cancelled is expected.
+                let request = payload["requestId"].as_u64().unwrap_or(0);
+                if request == 0 || request == u64::from(self.load_request) {
+                    let code = &payload["detailedErrorCode"];
+                    self.fail(if code.is_null() {
+                        kind.to_string()
+                    } else {
+                        format!("{kind} {code}")
+                    });
+                }
+                vec![]
+            }
+            (MEDIA, "INVALID_REQUEST") => {
+                if payload["requestId"].as_u64() == Some(u64::from(self.load_request)) {
+                    self.fail(kind);
+                }
                 vec![]
             }
             // The app closed the channel: another sender replaced it.
@@ -209,6 +335,13 @@ impl Controller {
     }
 
     fn receiver_status(&mut self, payload: &Value) -> Vec<Message> {
+        let volume = &payload["status"]["volume"];
+        if let Some(level) = volume["level"].as_f64() {
+            self.update.volume = level;
+        }
+        if let Some(muted) = volume["muted"].as_bool() {
+            self.update.muted = muted;
+        }
         let ours = payload["status"]["applications"]
             .as_array()
             .and_then(|apps| apps.iter().find(|a| a["appId"] == RECEIVER_APP))
@@ -221,25 +354,13 @@ impl Controller {
         match (&self.app, ours) {
             (None, Some((transport, session))) => {
                 self.app = Some((transport.clone(), session.clone()));
-                self.update.state = State::Loading;
-                let load = json!({
-                    "type": "LOAD",
-                    "sessionId": session,
-                    "autoplay": true,
-                    "currentTime": self.load.start_seconds,
-                    "media": {
-                        "contentId": self.load.url,
-                        "contentType": self.load.content_type,
-                        "streamType": "BUFFERED",
-                        "metadata": { "metadataType": 0, "title": self.load.title },
-                    },
-                });
                 vec![
                     Self::message(&transport, CONNECTION, json!({ "type": "CONNECT" })),
-                    self.request(&transport, MEDIA, load),
+                    self.load_message(&transport, &session),
                 ]
             }
-            // Our app is gone: someone else is using the device now.
+            // Our app is gone: stopped, or someone else is using the device.
+            // With nothing running, the status carries no application list.
             (Some((_, session)), current) => {
                 if current.is_none_or(|(_, s)| s != *session) {
                     self.update.state = State::Ended;
@@ -255,7 +376,13 @@ impl Controller {
             return;
         };
         if let Some(id) = status["mediaSessionId"].as_i64() {
+            if self.replaced_session == Some(id) {
+                return;
+            }
             self.media_session = Some(id);
+        }
+        if let Some(duration) = status["media"]["duration"].as_f64() {
+            self.update.duration = Some(duration);
         }
         if let Some(time) = status["currentTime"].as_f64() {
             // Reports zero while loading and after ending.
