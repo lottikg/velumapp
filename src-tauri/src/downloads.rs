@@ -433,6 +433,37 @@ impl Downloads {
         Ok(())
     }
 
+    /// Downloads of a server, or of one of its users.
+    fn ids_of(&self, server_id: &str, user_id: Option<&str>) -> Vec<String> {
+        self.lock()
+            .library
+            .items
+            .iter()
+            .filter(|d| d.server_id == server_id && user_id.is_none_or(|u| d.user_id == u))
+            .map(|d| d.id.clone())
+            .collect()
+    }
+
+    pub fn count(&self, server_id: &str, user_id: Option<&str>) -> usize {
+        self.ids_of(server_id, user_id).len()
+    }
+
+    /// Called before an account is removed: deletes its downloads, or keeps
+    /// them and stops whatever was still being transferred.
+    pub fn release(&self, server_id: &str, user_id: Option<&str>, delete: bool) -> Result<()> {
+        let mut ids = self.ids_of(server_id, user_id);
+        // Newest first, so pausing never lets the worker start the next one.
+        ids.reverse();
+        for id in ids {
+            if delete {
+                self.delete(&id)?;
+            } else {
+                self.pause(&id)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Stores what was watched offline.
     pub fn set_progress(&self, id: &str, position_ticks: i64, played: bool) -> Result<()> {
         self.edit(id, |d| {

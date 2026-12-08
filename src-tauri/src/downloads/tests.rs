@@ -313,3 +313,31 @@ fn folder_names_are_valid_everywhere() {
     );
     assert_eq!(folder_name("../..", "ab"), "download [ab]");
 }
+
+#[test]
+fn removing_an_account_deletes_or_keeps_its_downloads() {
+    let root = temp();
+    let downloads = queue(&root);
+    let mut ids = Vec::new();
+    for user in ["ana", "bia"] {
+        let added = downloads
+            .add("srv", user, request(Kind::Original, ORIGINAL))
+            .unwrap();
+        fs::create_dir_all(&added.folder).unwrap();
+        fs::write(added.folder.join("video.mp4"), b"x").unwrap();
+        ids.push(added);
+    }
+    assert_eq!(downloads.count("srv", None), 2);
+    assert_eq!(downloads.count("srv", Some("ana")), 1);
+    assert_eq!(downloads.count("other", None), 0);
+
+    downloads.release("srv", Some("ana"), false).unwrap();
+    assert_eq!(downloads.get(&ids[0].id).unwrap().status, Status::Paused);
+    assert_eq!(downloads.get(&ids[1].id).unwrap().status, Status::Queued);
+    assert!(ids[0].folder.join("video.mp4").exists());
+
+    downloads.release("srv", None, true).unwrap();
+    assert_eq!(downloads.count("srv", None), 0);
+    assert!(ids.iter().all(|d| !d.folder.exists()));
+    fs::remove_dir_all(root).unwrap();
+}

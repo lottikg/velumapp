@@ -122,3 +122,5 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 6. Assistir alguns minutos offline, reconectar e conferir a posição em outro client.
 7. Excluir e cancelar downloads; conferir os arquivos na pasta.
 8. Conferir no painel do Jellyfin que a transcodificação encerra após um download convertido.
+9. Com downloads, esquecer um usuário e remover um servidor: testar "Manter", "Apagar" e
+   "Cancelar".

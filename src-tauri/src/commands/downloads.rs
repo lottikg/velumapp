@@ -111,6 +111,26 @@ pub fn mark_download_synced(
     downloads.set_synced(&id, seen, position_ticks, played)
 }
 
+/// Without a user, counts every download of the server.
+#[tauri::command]
+pub fn count_downloads(
+    downloads: State<'_, Shared>,
+    server_id: String,
+    user_id: Option<String>,
+) -> usize {
+    downloads.count(&server_id, user_id.as_deref())
+}
+
+#[tauri::command]
+pub async fn release_downloads(
+    downloads: State<'_, Shared>,
+    server_id: String,
+    user_id: Option<String>,
+    delete_files: bool,
+) -> Result<()> {
+    downloads.release(&server_id, user_id.as_deref(), delete_files)
+}
+
 #[tauri::command]
 pub fn get_download_dir(downloads: State<'_, Shared>) -> PathBuf {
     downloads.dir()

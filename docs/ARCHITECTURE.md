@@ -136,6 +136,8 @@ pôster, trechos de abertura/créditos e a posição atual vão junto.
 - Original: retoma com `Range`. Convertido: retoma no primeiro segmento que falta.
 - Cada arquivo é escrito como `.part` e renomeado ao terminar.
 - Excluir apaga só os arquivos criados pelo app; a pasta só é removida se ficar vazia.
+- Ao remover um servidor ou esquecer um usuário com downloads, o app pergunta se apaga os
+  arquivos. Mantidos, os downloads em andamento são pausados.
 - A permissão de download do usuário (`EnableContentDownloading`) é respeitada pelo app, pois
   os endpoints de streaming não a aplicam.
 
@@ -194,6 +196,7 @@ usuário não substitua a sessão do primeiro.
 | `delete_download` | Cancela e apaga os arquivos |
 | `open_download` | Sessão do proxy local sobre a pasta de um download |
 | `save_download_progress` / `mark_download_synced` | Progresso offline |
+| `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
 | `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
 
 O evento `downloads-changed` avisa a interface para recarregar a lista.

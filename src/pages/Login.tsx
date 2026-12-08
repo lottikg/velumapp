@@ -2,6 +2,7 @@ import { UserRound, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { RemoveAccountDialog } from "@/components/download/RemoveAccountDialog";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
 import { ServerSwitcher } from "@/components/server/ServerSwitcher";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { countDownloads, releaseDownloads } from "@/lib/downloads/commands";
 import { probeServer } from "@/lib/jellyfin/commands";
 import { useAuthStore } from "@/lib/store/authStore";
 import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
@@ -62,6 +64,24 @@ function LoginForm({ server }: { server: Server }) {
       setBusy(false);
     }
   };
+
+  const [forgetting, setForgetting] = useState<{
+    id: string;
+    name: string;
+    downloads: number;
+  } | null>(null);
+  const forget = (userId: string, deleteFiles: boolean) =>
+    run(async () => {
+      await releaseDownloads(server.id, deleteFiles, userId);
+      await useAuthStore.getState().logout(server.id, userId, true);
+    }, false);
+  // Only asks when there is something to decide.
+  const askForget = (user: { id: string; name: string }) =>
+    run(async () => {
+      const downloads = await countDownloads(server.id, user.id);
+      if (downloads) setForgetting({ id: user.id, name: user.name, downloads });
+      else await useAuthStore.getState().logout(server.id, user.id, true);
+    }, false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -125,9 +145,7 @@ function LoginForm({ server }: { server: Server }) {
                 disabled={busy}
                 aria-label={`${t("auth.forget")}: ${user.name}`}
                 title={t("auth.forget")}
-                onClick={() =>
-                  void run(() => useAuthStore.getState().logout(server.id, user.id, true), false)
-                }
+                onClick={() => void askForget(user)}
               >
                 <X />
               </Button>
@@ -135,6 +153,16 @@ function LoginForm({ server }: { server: Server }) {
           ))}
         </div>
       )}
+
+      <RemoveAccountDialog
+        open={!!forgetting}
+        onClose={() => setForgetting(null)}
+        title={t("auth.forgetTitle", { name: forgetting?.name })}
+        downloads={forgetting?.downloads ?? null}
+        keptHint={t("downloads.keptUser")}
+        confirmLabel={t("auth.forget")}
+        onConfirm={(deleteFiles) => forgetting && void forget(forgetting.id, deleteFiles)}
+      />
 
       <Card>
         <CardContent>

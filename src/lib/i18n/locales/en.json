@@ -58,7 +58,8 @@
     "expired": "Your session has expired. Sign in again.",
     "signOut": "Sign out",
     "forget": "Forget user",
-    "addUser": "Add another user"
+    "addUser": "Add another user",
+    "forgetTitle": "Forget {{name}}?"
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -231,6 +232,12 @@
       "completed": "Completed"
     },
     "viewOffline": "Watch downloads",
-    "watched": "Watched"
+    "watched": "Watched",
+    "removeQuestion_one": "There is one download on this computer. Delete its files too?",
+    "removeQuestion_other": "There are {{count}} downloads on this computer. Delete their files too?",
+    "keptServer": "Kept files stay in the folder but no longer appear in Velum.",
+    "keptUser": "Kept downloads reappear if this user signs in again.",
+    "keepFiles": "Keep files",
+    "deleteFiles": "Delete files"
   }
 }

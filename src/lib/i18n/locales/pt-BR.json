@@ -58,7 +58,8 @@
     "expired": "Sua sessão expirou. Entre novamente.",
     "signOut": "Sair",
     "forget": "Esquecer usuário",
-    "addUser": "Adicionar outro usuário"
+    "addUser": "Adicionar outro usuário",
+    "forgetTitle": "Esquecer {{name}}?"
   },
   "home": {
     "greeting": "Olá, {{name}}",
@@ -231,6 +232,12 @@
       "completed": "Concluído"
     },
     "viewOffline": "Ver mídias baixadas",
-    "watched": "Assistido"
+    "watched": "Assistido",
+    "removeQuestion_one": "Há um download neste computador. Apagar os arquivos também?",
+    "removeQuestion_other": "Há {{count}} downloads neste computador. Apagar os arquivos também?",
+    "keptServer": "Se mantidos, continuam na pasta, mas deixam de aparecer no Velum.",
+    "keptUser": "Se mantidos, voltam a aparecer quando este usuário entrar novamente.",
+    "keepFiles": "Manter arquivos",
+    "deleteFiles": "Apagar arquivos"
   }
 }

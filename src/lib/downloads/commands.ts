@@ -23,6 +23,12 @@ export const markDownloadSynced = (
   played: boolean,
 ) => invoke<void>("mark_download_synced", { id, seen, positionTicks, played });
 
+export const countDownloads = (serverId: string, userId?: string) =>
+  invoke<number>("count_downloads", { serverId, userId });
+
+export const releaseDownloads = (serverId: string, deleteFiles: boolean, userId?: string) =>
+  invoke<void>("release_downloads", { serverId, userId, deleteFiles });
+
 export const getDownloadDir = () => invoke<string>("get_download_dir");
 export const chooseDownloadDir = () => invoke<string>("choose_download_dir");
 

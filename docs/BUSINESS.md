@@ -19,6 +19,7 @@ pelo responsável do projeto.
 | 2026-12-08 | O progresso offline é enviado ao servidor; vence o registro mais recente |
 | 2026-12-08 | Cada usuário vê apenas os próprios downloads |
 | 2026-12-08 | "Mídias Baixadas" funciona sem conexão com o servidor |
+| 2026-12-08 | Ao remover servidor ou usuário com downloads, o app pergunta se apaga os arquivos |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)
