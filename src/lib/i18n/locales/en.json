@@ -58,17 +58,14 @@
     "expired": "Your session has expired. Sign in again.",
     "signOut": "Sign out",
     "forget": "Forget user",
-    "addUser": "Add another user"
+    "addUser": "Add another user",
+    "forgetTitle": "Forget {{name}}?"
   },
   "home": {
     "greeting": "Hello, {{name}}",
     "continueWatching": "Continue watching",
     "recentlyAdded": "Recently added",
     "empty": "Nothing here yet. Add media to your server to see it."
-  },
-  "comingSoon": {
-    "title": "Coming soon",
-    "description": "This section is planned for a future version."
   },
   "settings": {
     "servers": "Servers",
@@ -89,9 +86,11 @@
     "notFound": "Item not found.",
     "duplicateServer": "This server has already been added.",
     "keyring": "Could not access the system's credential store.",
-    "storage": "Could not save the settings.",
+    "storage": "Could not write to disk. Check the free space and the folder.",
     "unknown": "Something went wrong.",
-    "unplayable": "This media could not be played."
+    "unplayable": "This media could not be played.",
+    "forbidden": "Your user is not allowed to download on this server.",
+    "unsupported": "This media cannot be downloaded."
   },
   "library": {
     "sort": "Sort by",
@@ -125,7 +124,6 @@
   "detail": {
     "play": "Play",
     "download": "Download",
-    "soon": "Downloads are coming in a future version",
     "cast": "Cast and crew",
     "episodes": "Episodes",
     "tracks": "Tracks",
@@ -196,5 +194,50 @@
       "raised": "Raised",
       "top": "Top"
     }
+  },
+  "downloads": {
+    "empty": "Nothing downloaded yet. Use the download button on a movie, episode or season.",
+    "queue": "Downloading",
+    "ready": "Downloaded",
+    "downloaded": "Downloaded",
+    "inQueue": "In the queue",
+    "season": "Download season",
+    "dialogTitle": "Download for offline",
+    "checking": "Checking the files…",
+    "original_one": "Original file",
+    "original_other": "{{count}} original files",
+    "originalHint": "Same quality as on the server.",
+    "converted_one": "Converted version",
+    "converted_other": "{{count}} converted versions",
+    "convertedHint": "The server prepares the video with only the chosen audio. This takes longer and may reduce quality.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "cancel": "Cancel download",
+    "delete": "Delete",
+    "cancelTitle": "Cancel this download?",
+    "deleteTitle": "Delete this download?",
+    "deleteHint": "The files of \"{{title}}\" will be removed from this computer. Nothing changes on the server.",
+    "folder": "Download folder",
+    "folderHint": "Applies to new downloads. Existing ones stay where they are.",
+    "changeFolder": "Change",
+    "kind": {
+      "original": "Original",
+      "converted": "Converted"
+    },
+    "status": {
+      "queued": "Waiting",
+      "downloading": "Downloading",
+      "paused": "Paused",
+      "failed": "Failed",
+      "completed": "Completed"
+    },
+    "viewOffline": "Watch downloads",
+    "watched": "Watched",
+    "removeQuestion_one": "There is one download on this computer. Delete its files too?",
+    "removeQuestion_other": "There are {{count}} downloads on this computer. Delete their files too?",
+    "keptServer": "Kept files stay in the folder but no longer appear in Velum.",
+    "keptUser": "Kept downloads reappear if this user signs in again.",
+    "keepFiles": "Keep files",
+    "deleteFiles": "Delete files"
   }
 }

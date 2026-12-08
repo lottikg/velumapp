@@ -1,16 +1,48 @@
 mod commands;
 mod config;
 mod credentials;
+mod downloads;
 mod error;
 mod jellyfin;
 mod media;
 mod stream;
 
-use tauri::Manager;
+use std::sync::Arc;
+
+use tauri::{AppHandle, Emitter, Manager};
+
+/// Event telling the interface to reload the download list.
+const DOWNLOADS_CHANGED: &str = "downloads-changed";
+
+/// Processes the download queue for as long as the app runs.
+async fn download_worker(app: AppHandle) {
+    let queue = app.state::<downloads::Shared>().inner().clone();
+    loop {
+        let Some(job) = queue.start_next() else {
+            queue.idle().await;
+            continue;
+        };
+        let store = app.state::<config::ConfigStore>();
+        let upstream = commands::playback::upstream_for(
+            &store,
+            &job.download.server_id,
+            &job.download.user_id,
+        )
+        .await;
+        queue.perform(&job, upstream.clone()).await;
+        // Frees the server's encoder, whether it finished or was interrupted.
+        if let (Ok(upstream), Some(session)) = (&upstream, &job.download.play_session_id)
+            && job.download.kind == downloads::Kind::Converted
+        {
+            let _ = commands::playback::stop_encoding(upstream, session).await;
+        }
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .register_asynchronous_uri_scheme_protocol(media::SCHEME, |context, request, responder| {
             let app = context.app_handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -21,6 +53,21 @@ pub fn run() {
             let dir = app.path().app_config_dir()?;
             app.manage(config::ConfigStore::load(dir.join("config.json"))?);
             app.manage(stream::StreamProxy::start()?);
+
+            let default_dir = app
+                .path()
+                .video_dir()
+                .or_else(|_| app.path().app_data_dir())?
+                .join("Velum");
+            let handle = app.handle().clone();
+            app.manage::<downloads::Shared>(Arc::new(downloads::Downloads::load(
+                app.path().app_data_dir()?.join("downloads.json"),
+                default_dir,
+                move || {
+                    let _ = handle.emit(DOWNLOADS_CHANGED, ());
+                },
+            )?));
+            tauri::async_runtime::spawn(download_worker(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -36,6 +83,18 @@ pub fn run() {
             commands::api::jellyfin_request,
             commands::playback::open_stream,
             commands::playback::close_stream,
+            commands::downloads::list_downloads,
+            commands::downloads::start_download,
+            commands::downloads::pause_download,
+            commands::downloads::resume_download,
+            commands::downloads::delete_download,
+            commands::downloads::open_download,
+            commands::downloads::save_download_progress,
+            commands::downloads::mark_download_synced,
+            commands::downloads::count_downloads,
+            commands::downloads::release_downloads,
+            commands::downloads::get_download_dir,
+            commands::downloads::choose_download_dir,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

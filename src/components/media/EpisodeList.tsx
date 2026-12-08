@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@/hooks/useQuery";
 import { fetchEpisodes, fetchSeasons, type BaseItemDto } from "@/lib/jellyfin/items";
@@ -18,6 +19,17 @@ function Episodes({ seriesId, seasonId }: { seriesId: string; seasonId: string }
           <Empty message={t("library.empty")} />
         ) : (
           <ul className="flex flex-col gap-2">
+            <li className="self-end">
+              <DownloadButton
+                size="sm"
+                label={t("downloads.season")}
+                title={episodes[0].SeasonName ?? ""}
+                // Episodes announced but not on the server have no file.
+                itemIds={episodes.flatMap((e) =>
+                  e.Id && e.LocationType !== "Virtual" ? [e.Id] : [],
+                )}
+              />
+            </li>
             {episodes.map((episode) => (
               <li key={episode.Id}>
                 <Link

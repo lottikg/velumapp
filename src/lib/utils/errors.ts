@@ -13,6 +13,8 @@ export const ERROR_KINDS = [
   "keyring",
   "storage",
   "unplayable",
+  "forbidden",
+  "unsupported",
   "unknown",
 ] as const;
 

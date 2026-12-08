@@ -1,10 +1,13 @@
+import { Download } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { HashRouter, Navigate, Route, Routes } from "react-router";
+import { HashRouter, Link, Navigate, Route, Routes } from "react-router";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
 import { ServerSwitcher } from "@/components/server/ServerSwitcher";
+import { Button } from "@/components/ui/button";
+import { useAccount } from "@/hooks/useDownloads";
 import { useAuthStore } from "@/lib/store/authStore";
 import { useServerStore } from "@/lib/store/serverStore";
 import Downloads from "@/pages/Downloads";
@@ -13,6 +16,8 @@ import Item from "@/pages/Item";
 import Login from "@/pages/Login";
 import Movies from "@/pages/Movies";
 import Music from "@/pages/Music";
+import Offline from "@/pages/Offline";
+import OfflinePlayer from "@/pages/OfflinePlayer";
 import Player from "@/pages/Player";
 import Search from "@/pages/Search";
 import Settings from "@/pages/Settings";
@@ -25,9 +30,18 @@ function ConnectionError() {
   const error = useAuthStore((s) => s.error);
   const restore = useAuthStore((s) => s.restore);
   const hasServers = useServerStore((s) => s.servers.length > 0);
+  const account = useAccount();
   return (
     <CenteredScreen>
       {error && <ErrorAlert error={error} onRetry={() => void restore()} />}
+      {account && (
+        <Button asChild variant="outline">
+          <Link to="/offline">
+            <Download />
+            {t("downloads.viewOffline")}
+          </Link>
+        </Button>
+      )}
       {hasServers && (
         <>
           <ServerSwitcher />
@@ -69,6 +83,8 @@ function AppRoutes() {
         <Route path="/login" element={<Login />} />
       )}
       {status === "error" && <Route path="/" element={<ConnectionError />} />}
+      {status === "error" && <Route path="/offline" element={<Offline />} />}
+      <Route path="/play-offline/:id" element={<OfflinePlayer />} />
       {/* Outside the layout: the player uses the whole window. */}
       {status === "signedIn" && <Route path="/play/:id" element={<Player />} />}
       {status === "signedIn" && (

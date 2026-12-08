@@ -122,6 +122,40 @@ estiver marcada como padrão). Nos demais casos o app pede ao servidor um stream
 áudio. A faixa inicial é a escolhida pelo servidor, que considera o idioma preferido do
 usuário.
 
+## Download offline (Fase 4)
+
+### O que é salvo
+A decisão reaproveita a lógica de reprodução (`lib/downloads/plan.ts`): se a webview toca o
+arquivo original com o áudio escolhido, baixa-se o **original**; senão, a **versão convertida**,
+que são os mesmos segmentos HLS do streaming, com um `index.m3u8` local. Legendas de texto,
+pôster, trechos de abertura/créditos e a posição atual vão junto.
+
+### Gerenciador (`src-tauri/src/downloads.rs`)
+- Fila persistida em `downloads.json`, um download por vez para não disputar o codificador do
+  servidor. Interrompidos ao fechar o app voltam para a fila.
+- Original: retoma com `Range`. Convertido: retoma no primeiro segmento que falta.
+- Antes de retomar, compara a versão do arquivo no servidor (`ETag` ou data de modificação, e
+  tamanho, guardados em `source.json`). Se mudou, recomeça do zero em vez de misturar versões.
+- Cada arquivo é escrito como `.part` e renomeado ao terminar.
+- Excluir apaga só os arquivos criados pelo app; a pasta só é removida se ficar vazia.
+- Ao remover um servidor ou esquecer um usuário com downloads, o app pergunta se apaga os
+  arquivos. Mantidos, os downloads em andamento são pausados.
+- A permissão de download do usuário (`EnableContentDownloading`) é respeitada pelo app, pois
+  os endpoints de streaming não a aplicam.
+
+### Segurança
+O prompt previa `start_download(url, filename, dest_path, headers)`. A webview **não** informa
+URL, cabeçalhos, nomes nem pastas: envia caminhos sob `/videos/` do servidor configurado, e o
+Rust decide o resto. A pasta é escolhida em um diálogo nativo aberto pelo Rust. Nenhum token é
+gravado em disco.
+
+### Reprodução e progresso offline
+O proxy local também expõe a pasta de um download (só nomes simples, com `Range`). O player é o
+mesmo (`PlayerScreen`); muda a origem do vídeo e para onde vai o progresso. A posição fica no
+registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/downloads/sync.ts`):
+**vence o registro mais recente**, comparando o relógio do computador com o do servidor.
+Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.
@@ -158,6 +192,16 @@ usuário não substitua a sessão do primeiro.
 | `logout` | Encerra a sessão; opcionalmente esquece o usuário |
 | `clear_token` | Descarta um token localmente |
 | `jellyfin_request` | Requisição autenticada (usada pelo adapter) |
+| `open_stream` / `close_stream` | Sessão do proxy local para reprodução |
+| `list_downloads` / `start_download` | Downloads do usuário; coloca um item na fila |
+| `pause_download` / `resume_download` | Pausa; retoma ou tenta de novo |
+| `delete_download` | Cancela e apaga os arquivos |
+| `open_download` | Sessão do proxy local sobre a pasta de um download |
+| `save_download_progress` / `mark_download_synced` | Progresso offline |
+| `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
+| `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
+
+O evento `downloads-changed` avisa a interface para recarregar a lista.
 
 Erros voltam como `{ kind, message }`. O texto exibido é traduzido no frontend a partir de
 `kind`; `message` é só o detalhe técnico.
@@ -168,6 +212,8 @@ Erros voltam como `{ kind, message }`. O texto exibido é traduzido no frontend 
 |---|---|---|
 | `store_token`, `get_token` | Não expostos | O token não deve chegar ao JavaScript |
 | `clear_token(server_id)` | `clear_token(server_id, user_id)` | Vários usuários por servidor |
+| `start_download(url, filename, dest_path, headers)` | `start_download(server_id, user_id, request)` | A webview não escolhe URL, credenciais nem destino |
+| `get_downloads` / `cancel_download` | `list_downloads` / `delete_download` | Lista por usuário; cancelar e excluir são a mesma operação |
 | `SystemApi.getSystemInfo()` | `/System/Info/Public` no Rust | O health check ocorre antes do login |
 | `UserApi.authenticateUserByName()` | Login no Rust | O token fica fora da webview |
 | `main.rs` | `lib.rs` + `main.rs` mínimo | Padrão do Tauri 2, exigido para mobile |

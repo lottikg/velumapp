@@ -1,18 +1,8 @@
 import { Server as ServerIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { RemoveAccountDialog } from "@/components/download/RemoveAccountDialog";
 import { ErrorAlert } from "@/components/ErrorAlert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -22,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { countDownloads, releaseDownloads } from "@/lib/downloads/commands";
 import { useAuthStore } from "@/lib/store/authStore";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 import type { Server } from "@/types";
@@ -32,9 +23,17 @@ export function ServerCard({ server, active }: { server: Server; active: boolean
   const { switchServer, removeServer } = useAuthStore.getState();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
-  const attempt = (action: Promise<void>) => {
+  const attempt = (action: Promise<unknown>) => {
     setError(null);
     action.catch((e) => setError(toAppError(e)));
+  };
+
+  const [removing, setRemoving] = useState(false);
+  const [downloads, setDownloads] = useState<number | null>(null);
+  const askRemoval = () => {
+    setDownloads(null);
+    setRemoving(true);
+    attempt(countDownloads(server.id).then(setDownloads));
   };
 
   return (
@@ -74,27 +73,23 @@ export function ServerCard({ server, active }: { server: Server; active: boolean
             </DialogContent>
           </Dialog>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm">
-                {t("common.remove")}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {t("server.removeTitle", { name: server.name })}
-                </AlertDialogTitle>
-                <AlertDialogDescription>{t("server.removeDescription")}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => attempt(removeServer(server.id))}>
-                  {t("common.remove")}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <Button variant="destructive" size="sm" onClick={askRemoval}>
+            {t("common.remove")}
+          </Button>
+          <RemoveAccountDialog
+            open={removing}
+            onClose={() => setRemoving(false)}
+            title={t("server.removeTitle", { name: server.name })}
+            description={t("server.removeDescription")}
+            downloads={downloads}
+            keptHint={t("downloads.keptServer")}
+            confirmLabel={t("common.remove")}
+            onConfirm={(deleteFiles) =>
+              attempt(
+                releaseDownloads(server.id, deleteFiles).then(() => removeServer(server.id)),
+              )
+            }
+          />
         </div>
         {error && <ErrorAlert error={error} />}
       </CardContent>

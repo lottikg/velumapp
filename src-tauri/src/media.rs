@@ -1,8 +1,9 @@
 //! `velum-img://` protocol: lets `<img>` show server images while the download
 //! happens in Rust, honoring the per-server certificate option.
 //!
-//! The only accepted shape is `serverId/itemId/imageType/tag/maxWidth`, so the
-//! webview cannot use it to fetch arbitrary URLs.
+//! The only accepted shapes are `serverId/itemId/imageType/tag/maxWidth` and
+//! `download/downloadId` (the saved poster of a download), so the webview cannot
+//! use it to fetch arbitrary URLs or files.
 
 use percent_encoding::percent_decode_str;
 use tauri::{
@@ -10,7 +11,7 @@ use tauri::{
     http::{Response, StatusCode},
 };
 
-use crate::{config::ConfigStore, jellyfin};
+use crate::{config::ConfigStore, downloads, jellyfin};
 
 pub const SCHEME: &str = "velum-img";
 
@@ -45,7 +46,32 @@ fn empty(status: StatusCode) -> Response<Vec<u8>> {
     response
 }
 
+/// The poster saved with a download, available offline.
+fn poster(app: &AppHandle, uri_path: &str) -> Option<Response<Vec<u8>>> {
+    let decoded = percent_decode_str(uri_path.strip_prefix('/')?)
+        .decode_utf8()
+        .ok()?;
+    let id = decoded.strip_prefix("download/")?;
+    let queue = app.try_state::<downloads::Shared>()?;
+    Some(
+        queue
+            .get(id)
+            .ok()
+            .and_then(|d| std::fs::read(d.folder.join(downloads::POSTER_FILE)).ok())
+            .and_then(|bytes| {
+                Response::builder()
+                    .header("Content-Type", "image/jpeg")
+                    .body(bytes)
+                    .ok()
+            })
+            .unwrap_or_else(|| empty(StatusCode::NOT_FOUND)),
+    )
+}
+
 pub async fn respond(app: &AppHandle, uri_path: &str) -> Response<Vec<u8>> {
+    if let Some(response) = poster(app, uri_path) {
+        return response;
+    }
     let Some(request) = parse(uri_path) else {
         return empty(StatusCode::BAD_REQUEST);
     };
