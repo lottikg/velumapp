@@ -31,7 +31,8 @@ transcodifica com aceleração de hardware.
 - [x] Controles próprios, tela cheia e atalhos de teclado
 - [x] Velocidade de reprodução (0,5× a 2×)
 - [x] Sincronização de progresso com o servidor
-- [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)
+- [x] Pular intro/créditos (Media Segments, com capítulos nomeados como alternativa)
+- [ ] Validar progresso, controles e saltos no Windows 11
 
 **mpv** só entra se o protótipo mostrar problemas, como transcodificação frequente. No
 Linux o risco continua: o WebKitGTK tem suporte irregular a codecs e HLS.

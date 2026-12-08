@@ -71,7 +71,10 @@
     "description": "This section is planned for a future version."
   },
   "settings": {
-    "servers": "Servers"
+    "servers": "Servers",
+    "playback": "Playback",
+    "autoSkip": "Skip intros and credits automatically",
+    "autoSkipHint": "When off, a button appears instead. Requires the server to mark these parts."
   },
   "errors": {
     "invalidUrl": "Invalid server address.",
@@ -156,6 +159,10 @@
     "volume": "Volume",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
-    "speed": "Speed"
+    "speed": "Speed",
+    "skipIntro": "Skip intro",
+    "skipCredits": "Skip credits",
+    "skippedIntro": "Intro skipped",
+    "skippedCredits": "Credits skipped"
   }
 }

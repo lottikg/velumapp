@@ -90,16 +90,19 @@ VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --n
 6. Música: abrir um álbum e um artista.
 7. Busca (`Ctrl+K`): buscar um filme, uma série e um artista.
 
-## Avaliação do protótipo do player
+## Roteiro de validação da Fase 3
 
-Abra um filme ou episódio, clique em **Reproduzir** e use o botão **i** (informações).
+O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `DirectStream` ou
+`Transcode`).
 
-1. Testar alguns filmes diferentes e anotar o `method`: `DirectPlay`, `DirectStream`
-   (só troca container ou áudio) ou `Transcode`.
-2. Avançar e voltar na linha do tempo, inclusive para pontos distantes.
-3. Ativar uma legenda e conferir acentos e sincronia.
-   Em um filme com dois áudios, trocar a faixa no meio: o som muda e a posição se mantém.
-4. Começar um item já iniciado em outro client: deve retomar na posição.
-5. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
-6. Repetir ao menos um filme com a **versão instalada** (`bun run tauri build`), pois a
-   origem da página muda em relação ao `tauri dev`.
+1. Reproduzir filmes e episódios; avançar para pontos distantes.
+2. Legendas: acentos e sincronia. Áudio: trocar a faixa no meio, mantendo a posição.
+3. Progresso: assistir alguns minutos, sair e conferir "Continuar Assistindo" no Velum e em
+   outro client. Terminar um vídeo e conferir se fica marcado como assistido.
+4. Controles e atalhos: Espaço, ←/→, ↑/↓, M, F, Esc, S, A e duplo clique.
+5. Tela cheia no monitor principal; sair do player deve voltar à janela normal.
+6. Velocidade de 0,5× a 2×.
+7. Abertura/créditos, em um episódio que o servidor tenha marcado.
+8. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
+9. Repetir com a **versão instalada** (`bun run tauri build`), pois a origem da página muda
+   em relação ao `tauri dev`.

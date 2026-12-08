@@ -71,7 +71,10 @@
     "description": "Esta seção está planejada para uma próxima versão."
   },
   "settings": {
-    "servers": "Servidores"
+    "servers": "Servidores",
+    "playback": "Reprodução",
+    "autoSkip": "Pular aberturas e créditos automaticamente",
+    "autoSkipHint": "Desligado, aparece um botão. Depende de o servidor marcar esses trechos."
   },
   "errors": {
     "invalidUrl": "Endereço de servidor inválido.",
@@ -156,6 +159,10 @@
     "volume": "Volume",
     "fullscreen": "Tela cheia",
     "exitFullscreen": "Sair da tela cheia",
-    "speed": "Velocidade"
+    "speed": "Velocidade",
+    "skipIntro": "Pular abertura",
+    "skipCredits": "Pular créditos",
+    "skippedIntro": "Abertura pulada",
+    "skippedCredits": "Créditos pulados"
   }
 }

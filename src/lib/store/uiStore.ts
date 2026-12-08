@@ -9,6 +9,8 @@ interface UiState {
   libraryView: "grid" | "list";
   volume: number;
   muted: boolean;
+  autoSkip: boolean;
+  setAutoSkip: (autoSkip: boolean) => void;
   toggleSidebar: () => void;
   setVolume: (volume: number) => void;
   toggleMuted: () => void;
@@ -24,6 +26,8 @@ export const useUiStore = create<UiState>()(
       libraryView: "grid",
       volume: 1,
       muted: false,
+      autoSkip: true,
+      setAutoSkip: (autoSkip) => set({ autoSkip }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setLanguage: (language) => set({ language }),
       setLibraryView: (libraryView) => set({ libraryView }),

@@ -100,6 +100,13 @@ redimensiona a janela. Volume e mudo são preferências salvas.
 Atalhos (`src/lib/utils/playerKeys.ts`): Espaço (play/pause), ←/→ (10 s), ↑/↓ (volume),
 M (mudo), F (tela cheia), Esc (sair dela), S (próxima legenda), A (próximo áudio).
 
+### Pular abertura e créditos
+Usa a API de Media Segments. O Jellyfin só tem esses dados se algo no servidor os gerar
+(um plug-in de detecção, por exemplo). Sem eles, o app tenta capítulos **nomeados** ("Intro",
+"Abertura", "Credits", "Créditos"...), aceitando aberturas de até 150 s e créditos apenas no
+último quarto do vídeo. O salto automático vem ligado (opção em Configurações) e acontece uma
+vez por trecho: voltando, o trecho é reproduzido e aparece o botão para pular.
+
 ### Faixa de áudio
 A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
 quando a faixa desejada é a que a webview tocaria sozinha (a primeira, se nenhuma outra

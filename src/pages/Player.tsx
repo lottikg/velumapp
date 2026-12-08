@@ -1,4 +1,4 @@
-import { ArrowLeft, AudioLines, Captions, Gauge, Info, LoaderCircle } from "lucide-react";
+import { ArrowLeft, AudioLines, Captions, Gauge, Info, LoaderCircle, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
@@ -14,6 +14,7 @@ import { useQuery } from "@/hooks/useQuery";
 import { useVideoState } from "@/hooks/useVideoState";
 import { fetchItem } from "@/lib/jellyfin/items";
 import { audioTracks } from "@/lib/jellyfin/playback";
+import { fetchSegments, segmentAt, type Segment } from "@/lib/jellyfin/segments";
 import { useUiStore } from "@/lib/store/uiStore";
 import { cn } from "@/lib/utils";
 import { titleOf } from "@/lib/utils/media";
@@ -77,6 +78,13 @@ export default function Player() {
   const startTicks = initialTicks.current;
   const player = usePlayer(id, startTicks);
   const state = useVideoState(video, player.playback);
+  const autoSkip = useUiStore((s) => s.autoSkip);
+  const loaded = item.data;
+  const segments = useQuery(`segments|${id}|${loaded ? "ready" : "wait"}`, async (context) =>
+    loaded ? fetchSegments(context, loaded) : [],
+  );
+  // Each segment is skipped automatically once, so going back plays it.
+  const skipped = useRef(new Set<Segment>());
 
   // Where to resume when the stream has to be requested again.
   const resumeAt = useRef<number | null>(null);
@@ -106,6 +114,15 @@ export default function Player() {
     if (!element?.duration) return;
     element.currentTime = Math.min(element.duration, Math.max(0, seconds));
   };
+  const segment = segmentAt(segments.data ?? [], state.time);
+  const skip = (target: Segment) => seek(target.end);
+  useEffect(() => {
+    if (!segment || !autoSkip || state.paused || state.waiting) return;
+    if (skipped.current.has(segment)) return;
+    skipped.current.add(segment);
+    skip(segment);
+    setNotice(t(segment.kind === "intro" ? "player.skippedIntro" : "player.skippedCredits"));
+  }, [segment, autoSkip, state.paused, state.waiting]);
   const selectAudio = (index: number) => {
     if (index === player.playback?.audioIndex) return;
     rememberPosition();
@@ -243,6 +260,18 @@ export default function Player() {
         <p role="status" className="absolute top-20 left-1/2 z-20 -translate-x-1/2 rounded-lg bg-black/80 px-4 py-2">
           {notice}
         </p>
+      )}
+
+      {!error && segment && (
+        // Always visible during the segment, even with the controls hidden.
+        <Button
+          size="lg"
+          className="absolute right-6 bottom-28 z-20"
+          onClick={() => skip(segment)}
+        >
+          <SkipForward />
+          {t(segment.kind === "intro" ? "player.skipIntro" : "player.skipCredits")}
+        </Button>
       )}
 
       {!error && player.playback && (
