@@ -1,0 +1,315 @@
+use std::{path::PathBuf, sync::Arc};
+
+use axum::{
+    Router,
+    extract::State,
+    http::{HeaderMap, StatusCode, Uri, header},
+    response::Response,
+};
+
+use super::*;
+
+const VIDEO: &[u8] = b"0123456789abcdefghij";
+
+type Seen = Arc<Mutex<Vec<String>>>;
+
+async fn jellyfin(State(seen): State<Seen>, uri: Uri, headers: HeaderMap) -> Response {
+    let range = headers
+        .get(header::RANGE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    let authorized = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.contains("Token=\"sekret\""));
+    seen.lock()
+        .unwrap()
+        .push(format!("{uri} {range}").trim().to_string());
+    let reply = |status: StatusCode, body: Vec<u8>| {
+        let mut response = Response::new(body.into());
+        *response.status_mut() = status;
+        response
+    };
+    // Images are public in Jellyfin.
+    if uri.path().starts_with("/Items/") {
+        return reply(StatusCode::NOT_FOUND, vec![]);
+    }
+    if !authorized {
+        return reply(StatusCode::UNAUTHORIZED, vec![]);
+    }
+    match uri.path() {
+        "/Videos/abc/stream" => match range
+            .strip_prefix("bytes=")
+            .and_then(|r| r.trim_end_matches('-').parse::<usize>().ok())
+        {
+            Some(from) => {
+                let mut response = reply(StatusCode::PARTIAL_CONTENT, VIDEO[from..].to_vec());
+                let value = format!("bytes {from}-{}/{}", VIDEO.len() - 1, VIDEO.len());
+                response
+                    .headers_mut()
+                    .insert(header::CONTENT_RANGE, value.parse().unwrap());
+                response
+            }
+            None => reply(StatusCode::OK, VIDEO.to_vec()),
+        },
+        "/videos/abc/master.m3u8" => reply(
+            StatusCode::OK,
+            b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nmain.m3u8?api_key=sekret\n".to_vec(),
+        ),
+        "/videos/abc/main.m3u8" => reply(
+            StatusCode::OK,
+            b"#EXTM3U\n#EXTINF:6,\nhls1/main/0.ts?api_key=sekret\n#EXTINF:4,\nhls1/main/1.ts?api_key=sekret\n#EXT-X-ENDLIST\n".to_vec(),
+        ),
+        "/videos/abc/hls1/main/0.ts" => reply(StatusCode::OK, b"first".to_vec()),
+        "/videos/abc/hls1/main/1.ts" => reply(StatusCode::OK, b"second".to_vec()),
+        "/Videos/abc/s/Subtitles/2/0/Stream.vtt" => reply(StatusCode::OK, b"WEBVTT".to_vec()),
+        _ => reply(StatusCode::NOT_FOUND, vec![]),
+    }
+}
+
+async fn server() -> (Upstream, Seen) {
+    let seen = Seen::default();
+    let app = Router::new().fallback(jellyfin).with_state(seen.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let upstream = Upstream {
+        base_url: format!("http://{}", listener.local_addr().unwrap()),
+        allow_invalid_certs: false,
+        device_id: "dev".into(),
+        token: "sekret".into(),
+    };
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    (upstream, seen)
+}
+
+fn temp() -> PathBuf {
+    std::env::temp_dir().join(format!("velum-test-{}", uuid::Uuid::new_v4()))
+}
+
+fn queue(root: &Path) -> Downloads {
+    Downloads::load(root.join("downloads.json"), root.join("media"), || {}).unwrap()
+}
+
+fn request(kind: Kind, path: &str) -> NewDownload {
+    NewDownload {
+        item_id: "abc".into(),
+        media_source_id: "s".into(),
+        play_session_id: None,
+        kind,
+        path: path.into(),
+        container: Some("mov,mp4,m4a".into()),
+        title: "Duna: Parte 2".into(),
+        subtitles: vec![Subtitle {
+            index: 2,
+            label: "Português".into(),
+            language: "por".into(),
+            path: "/Videos/abc/s/Subtitles/2/0/Stream.vtt?api_key=REDACTED".into(),
+            file: String::new(),
+        }],
+        meta: serde_json::Value::Null,
+        position_ticks: 0,
+        played: false,
+    }
+}
+
+async fn run_next(downloads: &Downloads, upstream: &Upstream) -> Download {
+    let job = downloads.start_next().unwrap();
+    downloads.perform(&job, Ok(upstream.clone())).await;
+    downloads.get(&job.download.id).unwrap()
+}
+
+const ORIGINAL: &str = "/Videos/abc/stream?static=true";
+
+#[tokio::test]
+async fn saves_the_original_file_with_its_subtitles() {
+    let (upstream, _) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    downloads
+        .add("srv", "ana", request(Kind::Original, ORIGINAL))
+        .unwrap();
+
+    let done = run_next(&downloads, &upstream).await;
+
+    assert_eq!(done.status, Status::Completed, "{:?}", done.error);
+    assert_eq!(done.video_file, "video.mp4");
+    assert_eq!(fs::read(done.folder.join("video.mp4")).unwrap(), VIDEO);
+    assert_eq!(fs::read(done.folder.join("sub-2.vtt")).unwrap(), b"WEBVTT");
+    assert_eq!(done.bytes_done, VIDEO.len() as u64);
+    assert_eq!(done.bytes_total, Some(VIDEO.len() as u64));
+    // Survives a restart, and never holds the token.
+    let saved = fs::read_to_string(root.join("downloads.json")).unwrap();
+    assert!(!saved.contains("sekret"));
+    assert_eq!(queue(&root).list("srv", "ana").len(), 1);
+    assert!(queue(&root).list("srv", "bia").is_empty());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn continues_a_partial_file() {
+    let (upstream, seen) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add("srv", "ana", request(Kind::Original, ORIGINAL))
+        .unwrap();
+    fs::create_dir_all(&queued.folder).unwrap();
+    fs::write(queued.folder.join("video.mp4.part"), &VIDEO[..7]).unwrap();
+
+    let done = run_next(&downloads, &upstream).await;
+
+    assert_eq!(done.status, Status::Completed, "{:?}", done.error);
+    assert_eq!(fs::read(done.folder.join("video.mp4")).unwrap(), VIDEO);
+    assert!(
+        seen.lock()
+            .unwrap()
+            .iter()
+            .any(|r| r.ends_with("static=true bytes=7-"))
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn saves_converted_video_as_a_local_playlist() {
+    let (upstream, seen) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add(
+            "srv",
+            "ana",
+            request(Kind::Converted, "/videos/abc/master.m3u8?api_key=REDACTED"),
+        )
+        .unwrap();
+    // A segment saved by an earlier attempt is not requested again.
+    fs::create_dir_all(&queued.folder).unwrap();
+    fs::write(queued.folder.join("seg-00000.ts"), b"first").unwrap();
+
+    let done = run_next(&downloads, &upstream).await;
+
+    assert_eq!(done.status, Status::Completed, "{:?}", done.error);
+    assert_eq!((done.parts_done, done.parts_total), (2, 2));
+    assert_eq!(
+        fs::read(done.folder.join("seg-00001.ts")).unwrap(),
+        b"second"
+    );
+    let playlist = fs::read_to_string(done.folder.join("index.m3u8")).unwrap();
+    assert_eq!(
+        playlist,
+        "#EXTM3U\n#EXTINF:6,\nseg-00000.ts\n#EXTINF:4,\nseg-00001.ts\n#EXT-X-ENDLIST"
+    );
+    let requests = seen.lock().unwrap().join("\n");
+    assert!(!requests.contains("hls1/main/0.ts"));
+    assert!(!requests.contains("api_key"));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn keeps_the_error_and_can_retry() {
+    let (upstream, _) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add("srv", "ana", request(Kind::Original, "/Videos/gone/stream"))
+        .unwrap();
+
+    let failed = run_next(&downloads, &upstream).await;
+    assert_eq!(failed.status, Status::Failed);
+    assert_eq!(failed.error.unwrap().kind, ErrorKind::NotFound);
+
+    downloads.resume(&queued.id).unwrap();
+    assert_eq!(downloads.get(&queued.id).unwrap().status, Status::Queued);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn refuses_paths_outside_the_video_endpoints() {
+    let (upstream, seen) = server().await;
+    let root = temp();
+    let downloads = queue(&root);
+    let mut bad = request(Kind::Original, "/Users/Me");
+    bad.subtitles.clear();
+    downloads.add("srv", "ana", bad).unwrap();
+
+    let failed = run_next(&downloads, &upstream).await;
+
+    assert_eq!(failed.error.unwrap().kind, ErrorKind::InvalidUrl);
+    assert!(!seen.lock().unwrap().iter().any(|r| r.contains("Users")));
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn pausing_and_deleting_the_active_download() {
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add("srv", "ana", request(Kind::Original, ORIGINAL))
+        .unwrap();
+    let job = downloads.start_next().unwrap();
+    assert!(downloads.start_next().is_none(), "one at a time");
+
+    downloads.pause(&queued.id).unwrap();
+    assert!(job.cancel.is_cancelled());
+    downloads.finish(&job, None);
+    assert_eq!(downloads.get(&queued.id).unwrap().status, Status::Paused);
+
+    downloads.resume(&queued.id).unwrap();
+    let job = downloads.start_next().unwrap();
+    fs::create_dir_all(&queued.folder).unwrap();
+    fs::write(queued.folder.join("video.mp4.part"), b"half").unwrap();
+    downloads.delete(&queued.id).unwrap();
+    assert!(job.cancel.is_cancelled());
+    assert!(queued.folder.exists(), "still open by the transfer");
+    downloads.finish(&job, None);
+    assert!(!queued.folder.exists());
+    assert!(downloads.list("srv", "ana").is_empty());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn deleting_keeps_files_the_app_did_not_create() {
+    let root = temp();
+    let downloads = queue(&root);
+    let queued = downloads
+        .add("srv", "ana", request(Kind::Original, ORIGINAL))
+        .unwrap();
+    fs::create_dir_all(&queued.folder).unwrap();
+    for name in ["video.mp4", "sub-2.vtt", "notes.txt"] {
+        fs::write(queued.folder.join(name), b"x").unwrap();
+    }
+
+    downloads.delete(&queued.id).unwrap();
+
+    assert!(queued.folder.join("notes.txt").exists());
+    assert!(!queued.folder.join("video.mp4").exists());
+    assert!(!queued.folder.join("sub-2.vtt").exists());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn synchronization_does_not_discard_newer_progress() {
+    let root = temp();
+    let downloads = queue(&root);
+    let id = downloads
+        .add("srv", "ana", request(Kind::Original, ORIGINAL))
+        .unwrap()
+        .id;
+    downloads.set_progress(&id, 100, false).unwrap();
+    let seen = downloads.get(&id).unwrap().updated_at;
+
+    downloads.set_synced(&id, seen - 1, 5, true).unwrap();
+    assert!(downloads.get(&id).unwrap().dirty);
+
+    downloads.set_synced(&id, seen, 100, false).unwrap();
+    assert!(!downloads.get(&id).unwrap().dirty);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn folder_names_are_valid_everywhere() {
+    assert_eq!(
+        folder_name("Duna: Parte 2?", "0123456789"),
+        "Duna Parte 2 [01234567]"
+    );
+    assert_eq!(folder_name("../..", "ab"), "download [ab]");
+}

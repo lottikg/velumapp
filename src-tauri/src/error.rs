@@ -1,8 +1,8 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Machine-readable error category. The frontend translates it, so no
 /// user-facing text is produced on the Rust side.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ErrorKind {
     InvalidUrl,
@@ -18,9 +18,13 @@ pub enum ErrorKind {
     DuplicateServer,
     Keyring,
     Storage,
+    /// The server does not let this user download.
+    Forbidden,
+    /// The server answered with something the app cannot save.
+    Unsupported,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Error {
     pub kind: ErrorKind,
     /// Technical detail, shown as secondary information.
@@ -41,6 +45,12 @@ impl Error {
 impl From<keyring::Error> for Error {
     fn from(e: keyring::Error) -> Self {
         Self::new(ErrorKind::Keyring, e.to_string())
+    }
+}
+
+impl From<std::io::Error> for Error {
+    fn from(e: std::io::Error) -> Self {
+        Self::new(ErrorKind::Storage, e.to_string())
     }
 }
 
