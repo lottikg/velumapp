@@ -98,6 +98,7 @@ Abra um filme ou episódio, clique em **Reproduzir** e use o botão **i** (infor
    (só troca container ou áudio) ou `Transcode`.
 2. Avançar e voltar na linha do tempo, inclusive para pontos distantes.
 3. Ativar uma legenda e conferir acentos e sincronia.
+   Em um filme com dois áudios, trocar a faixa no meio: o som muda e a posição se mantém.
 4. Começar um item já iniciado em outro client: deve retomar na posição.
 5. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
 6. Repetir ao menos um filme com a **versão instalada** (`bun run tauri build`), pois a

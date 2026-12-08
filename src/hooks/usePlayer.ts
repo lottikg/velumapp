@@ -22,6 +22,7 @@ export function usePlayer(itemId: string, startTicks: number | null) {
   const [playback, setPlayback] = useState<ActivePlayback | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [directPlay, setDirectPlay] = useState(true);
+  const [audioIndex, setAudioIndex] = useState<number>();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -33,7 +34,11 @@ export function usePlayer(itemId: string, startTicks: number | null) {
 
     void (async () => {
       try {
-        const info = await requestPlayback(context, itemId, startTicks, directPlay);
+        const info = await requestPlayback(context, itemId, {
+          startTicks,
+          directPlay,
+          audioIndex,
+        });
         if (cancelled) return;
         const stream = await openStream(serverId, userId);
         release = () => void closeStream(stream.sessionId, info.playSessionId).catch(() => {});
@@ -49,12 +54,14 @@ export function usePlayer(itemId: string, startTicks: number | null) {
       release?.();
     };
     // `context` is rebuilt on every render; its parts are listed instead.
-  }, [itemId, startTicks, directPlay, attempt, serverId, userId]);
+  }, [itemId, startTicks, directPlay, audioIndex, attempt, serverId, userId]);
 
   return {
     playback,
     error,
     canFallback: directPlay,
+    /** Requests a new stream carrying the given audio track. */
+    selectAudio: setAudioIndex,
     fallback: useCallback(() => setDirectPlay(false), []),
     fail: useCallback((e: AppError) => setError(e), []),
     retry: useCallback(() => setAttempt((n) => n + 1), []),

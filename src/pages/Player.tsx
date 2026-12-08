@@ -6,16 +6,11 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { Diagnostics } from "@/components/player/Diagnostics";
 import { VideoPlayer } from "@/components/player/VideoPlayer";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { TrackSelect } from "@/components/player/TrackSelect";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useQuery } from "@/hooks/useQuery";
 import { fetchItem } from "@/lib/jellyfin/items";
+import { audioTracks } from "@/lib/jellyfin/playback";
 import { titleOf } from "@/lib/utils/media";
 
 const OFF = "off";
@@ -35,15 +30,21 @@ export default function Player() {
   const startTicks = item.data ? (item.data.UserData?.PlaybackPositionTicks ?? 0) : null;
   const player = usePlayer(id, startTicks);
 
-  // Where to resume if the stream has to be requested again.
-  const resumeAt = useRef(0);
+  // Where to resume when the stream has to be requested again.
+  const resumeAt = useRef<number | null>(null);
+  const rememberPosition = () => {
+    const seconds = video.current?.currentTime;
+    // Zero before anything was loaded: keep the previous starting point.
+    if (seconds) resumeAt.current = Math.round(seconds * 10_000_000);
+  };
   const onFatalError = (detail: string) => {
-    resumeAt.current = Math.round((video.current?.currentTime ?? 0) * 10_000_000);
+    rememberPosition();
     if (player.canFallback && player.playback?.method === "DirectPlay") player.fallback();
     else player.fail({ kind: "unplayable", message: detail });
   };
 
   const error = item.error ?? player.error;
+  const audio = player.playback ? audioTracks(player.playback.source) : [];
 
   return (
     <div className="flex h-full flex-col bg-black">
@@ -57,23 +58,30 @@ export default function Player() {
             .filter(Boolean)
             .join(" · ")}
         </h1>
+        {audio.length > 1 && (
+          <TrackSelect
+            label={t("player.audio")}
+            value={String(player.playback?.audioIndex)}
+            options={audio.map((track) => ({ value: String(track.index), label: track.label }))}
+            onChange={(value) => {
+              rememberPosition();
+              player.selectAudio(Number(value));
+            }}
+          />
+        )}
         {!!player.playback?.subtitles.length && (
-          <Select
+          <TrackSelect
+            label={t("player.subtitles")}
             value={subtitle === null ? OFF : String(subtitle)}
-            onValueChange={(value) => setSubtitle(value === OFF ? null : Number(value))}
-          >
-            <SelectTrigger aria-label={t("player.subtitles")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent position="popper">
-              <SelectItem value={OFF}>{t("player.noSubtitles")}</SelectItem>
-              {player.playback.subtitles.map((track) => (
-                <SelectItem key={track.index} value={String(track.index)}>
-                  {track.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={[
+              { value: OFF, label: t("player.noSubtitles") },
+              ...player.playback.subtitles.map((track) => ({
+                value: String(track.index),
+                label: track.label,
+              })),
+            ]}
+            onChange={(value) => setSubtitle(value === OFF ? null : Number(value))}
+          />
         )}
         <Button
           variant={showInfo ? "secondary" : "ghost"}
@@ -97,7 +105,7 @@ export default function Player() {
             key={player.playback.baseUrl}
             playback={player.playback}
             videoRef={video}
-            startTicks={resumeAt.current || (startTicks ?? 0)}
+            startTicks={resumeAt.current ?? startTicks ?? 0}
             subtitle={subtitle}
             onFatalError={onFatalError}
           />

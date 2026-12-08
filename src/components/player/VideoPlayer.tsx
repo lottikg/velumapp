@@ -63,11 +63,12 @@ export function VideoPlayer({ playback, videoRef, startTicks, subtitle, onFatalE
     };
   }, [url, playback.hls, start, videoRef]);
 
-  useEffect(() => {
+  const showSubtitle = () => {
     for (const track of Array.from(videoRef.current!.textTracks)) {
       track.mode = track.id === String(subtitle) ? "showing" : "disabled";
     }
-  }, [subtitle, videoRef]);
+  };
+  useEffect(showSubtitle, [subtitle, videoRef]);
 
   return (
     <video
@@ -78,6 +79,8 @@ export function VideoPlayer({ playback, videoRef, startTicks, subtitle, onFatalE
       controls
       autoPlay
       playsInline
+      // Attaching a stream may reset the tracks, e.g. after an audio switch.
+      onLoadedMetadata={showSubtitle}
       onError={() => {
         const error = videoRef.current?.error;
         if (error && !playback.hls) onError.current(`${error.code}: ${error.message}`);

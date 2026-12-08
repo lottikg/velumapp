@@ -144,6 +144,7 @@
     "subtitles": "Subtitles",
     "noSubtitles": "No subtitles",
     "diagnostics": "Playback information",
-    "copy": "Copy"
+    "copy": "Copy",
+    "audio": "Audio"
   }
 }

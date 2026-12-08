@@ -24,6 +24,33 @@ export interface Playback {
   subtitles: Subtitle[];
   source: MediaSourceInfo;
   reasons: string[];
+  /** Stream index of the audio track being heard. */
+  audioIndex: number | null;
+}
+
+export interface AudioTrack {
+  index: number;
+  label: string;
+}
+
+const audioStreams = (source: MediaSourceInfo) =>
+  (source.MediaStreams ?? []).filter((s) => s.Type === "Audio");
+
+export const audioTracks = (source: MediaSourceInfo): AudioTrack[] =>
+  audioStreams(source).map((s) => ({
+    index: s.Index ?? 0,
+    label: s.DisplayTitle ?? s.Language ?? String(s.Index),
+  }));
+
+/**
+ * The track the webview plays when given the original file, which it cannot be
+ * told to change. `null` when that is not predictable: the file flags another
+ * track than the first as default.
+ */
+export function nativeAudioIndex(source: MediaSourceInfo): number | null {
+  const [first, ...others] = audioStreams(source);
+  if (!first || others.some((s) => s.IsDefault)) return null;
+  return first.Index ?? null;
 }
 
 const subtitleOf = (stream: MediaStream): Subtitle | null =>
@@ -43,7 +70,12 @@ export function choosePlayback(
   playSessionId: string | null,
 ): Playback | null {
   const subtitles = (source.MediaStreams ?? []).flatMap((s) => subtitleOf(s) ?? []);
-  const common = { source, playSessionId, subtitles };
+  const common = {
+    source,
+    playSessionId,
+    subtitles,
+    audioIndex: source.DefaultAudioStreamIndex ?? audioTracks(source)[0]?.index ?? null,
+  };
 
   if (source.SupportsDirectPlay) {
     const query = new URLSearchParams({ static: "true", mediaSourceId: source.Id ?? itemId });
@@ -72,11 +104,18 @@ export function choosePlayback(
   };
 }
 
-export async function requestPlayback(
+interface PlaybackOptions {
+  startTicks: number;
+  directPlay: boolean;
+  /** Absent to follow the server's choice, which honors the user's language. */
+  audioIndex?: number;
+}
+
+async function askServer(
   { api, userId }: Context,
   itemId: string,
-  startTicks: number,
-  directPlay: boolean,
+  { startTicks, directPlay, audioIndex }: PlaybackOptions,
+  mediaSourceId?: string,
 ): Promise<Playback> {
   const profile = buildDeviceProfile(webviewCanPlay);
   const { data } = await getMediaInfoApi(api).getPostedPlaybackInfo({
@@ -89,12 +128,44 @@ export async function requestPlayback(
       EnableDirectPlay: directPlay,
       EnableDirectStream: true,
       EnableTranscoding: true,
+      // The server only applies a track choice to the source it names.
+      MediaSourceId: mediaSourceId,
+      AudioStreamIndex: audioIndex,
     },
   });
   const source = data.MediaSources?.[0];
   const playback = source && choosePlayback(itemId, source, data.PlaySessionId ?? null);
   if (!playback) throw { kind: "unplayable", message: data.ErrorCode ?? "" };
   return playback;
+}
+
+/**
+ * Direct play when it yields the wanted audio track; otherwise a stream where
+ * the server puts that track (usually copying the video untouched).
+ */
+export async function requestPlayback(
+  context: Context,
+  itemId: string,
+  options: PlaybackOptions,
+): Promise<Playback> {
+  const first = await askServer(context, itemId, { ...options, audioIndex: undefined });
+  const wanted = options.audioIndex ?? first.audioIndex;
+  if (wanted === null) return first;
+
+  const heard =
+    first.method === "DirectPlay" ? nativeAudioIndex(first.source) : first.audioIndex;
+  // A single track is always the one heard.
+  if (wanted === heard || audioTracks(first.source).length < 2) {
+    return { ...first, audioIndex: wanted };
+  }
+
+  const converted = await askServer(
+    context,
+    itemId,
+    { ...options, directPlay: false, audioIndex: wanted },
+    first.source.Id ?? itemId,
+  );
+  return { ...converted, audioIndex: wanted };
 }
 
 export interface StreamSession {

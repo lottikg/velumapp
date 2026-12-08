@@ -7,14 +7,14 @@ import type { ActivePlayback } from "@/hooks/usePlayer";
 function describe(playback: ActivePlayback, video: HTMLVideoElement | null): [string, string][] {
   const streams = playback.source.MediaStreams ?? [];
   const source = streams.find((s) => s.Type === "Video");
-  const audio = streams.find((s) => s.Type === "Audio");
+  const audio = streams.find((s) => s.Type === "Audio" && s.Index === playback.audioIndex);
   const quality = video?.getVideoPlaybackQuality?.();
   return [
     ["method", playback.method],
     ["reasons", playback.reasons.join(", ") || "-"],
     ["container", playback.source.Container ?? "-"],
     ["video", source ? `${source.Codec} ${source.Width}x${source.Height}` : "-"],
-    ["audio", audio ? `${audio.Codec} ${audio.Channels}ch` : "-"],
+    ["audio", audio ? `#${audio.Index} ${audio.Language} ${audio.Codec} ${audio.Channels}ch` : "-"],
     ["decoded", video?.videoWidth ? `${video.videoWidth}x${video.videoHeight}` : "-"],
     ["frames", quality ? `${quality.droppedVideoFrames} / ${quality.totalVideoFrames}` : "-"],
     ["subtitles", String(playback.subtitles.length)],

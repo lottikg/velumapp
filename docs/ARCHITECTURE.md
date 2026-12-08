@@ -87,6 +87,14 @@ O perfil enviado ao servidor é montado a partir do que a webview informa suport
 play é preferido; se falhar na reprodução, o app pede um stream convertido. O protótipo
 **não altera** o estado "assistido" nem a posição salva: apenas retoma de onde estava.
 
+### Faixa de áudio
+A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
+quando a faixa desejada é a que a webview tocaria sozinha (a primeira, se nenhuma outra
+estiver marcada como padrão). Nos demais casos o app pede ao servidor um stream com a faixa
+(`MediaSourceId` + `AudioStreamIndex`), normalmente copiando o vídeo e convertendo só o
+áudio. A faixa inicial é a escolhida pelo servidor, que considera o idioma preferido do
+usuário.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.

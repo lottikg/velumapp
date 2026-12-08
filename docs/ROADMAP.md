@@ -19,15 +19,17 @@
 "Populares" foi retirada do escopo. Reproduzir e baixar aparecem desativados até as Fases
 3 e 4. A página "Mídias Baixadas" faz parte da Fase 4.
 
-## Fase 3: player (protótipo em avaliação)
+## Fase 3: player (em andamento)
 
 Primeiro o caminho web, porque a biblioteca atual é 1080p com legendas SRT e o servidor
 transcodifica com aceleração de hardware.
 
 - [x] Proxy de streaming, direct play com fallback para transcodificação, legendas externas
-- [ ] **Decisão:** avaliar o protótipo no Windows 11 (desenvolvimento **e** instalador)
+- [x] Filmes e legendas validados no Windows 11 com o player web
+- [x] Escolha da faixa de áudio
+- [ ] Validar a versão instalada
 - [ ] Controles próprios, tela cheia e atalhos de teclado
-- [ ] Faixa de áudio e velocidade de reprodução
+- [ ] Velocidade de reprodução
 - [ ] Sincronização de progresso com o servidor
 - [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)
 
