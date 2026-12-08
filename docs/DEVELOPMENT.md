@@ -47,6 +47,13 @@ Health check contra um servidor real:
 VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --nocapture
 ```
 
+## CI
+
+`.github/workflows/ci.yml` roda em Linux e Windows a cada push na `main`, em pull requests
+e manualmente (aba **Actions**). Fora de pull requests também gera os instaladores
+(`.deb`, `.rpm`, AppImage e NSIS), disponíveis como artefatos da execução por 14 dias.
+Os instaladores não são assinados, então o Windows pode exibir o aviso do SmartScreen.
+
 ## Onde ficam os dados
 
 `config.json` fica no diretório de configuração do app (`net.lottikg.velum`):

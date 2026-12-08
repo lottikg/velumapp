@@ -1,11 +1,11 @@
 # Roadmap
 
-## Fase 1: setup e autenticação (implementada, falta validar no Windows 11)
+## Fase 1: setup e autenticação (concluída)
 - [x] Layout com sidebar colapsável, roteamento, tema e i18n
 - [x] Adicionar, editar, remover e trocar servidores
 - [x] Tokens no chaveiro do sistema, auto-login, vários usuários por servidor
 - [x] Health check
-- [ ] Validação manual no Windows 11 com um servidor real
+- [x] Validação manual no Windows 11 com um servidor real
 
 ## Fase 2: biblioteca e navegação
 Home, Filmes, Séries, Música, busca, filtros e detalhe de mídia.
@@ -32,5 +32,5 @@ Ver [BUSINESS.md](BUSINESS.md).
 ## Pendências gerais
 - [ ] Ícone próprio (hoje são os ícones padrão do Tauri)
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
-- [ ] CI com build para Windows e Linux
+- [x] CI com build para Windows e Linux
 - [ ] Dividir o bundle JavaScript (o Vite avisa que passa de 500 kB)
