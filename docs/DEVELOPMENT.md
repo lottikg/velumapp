@@ -47,12 +47,17 @@ Health check contra um servidor real:
 VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --nocapture
 ```
 
-## CI
+## Branches e CI
 
-`.github/workflows/ci.yml` roda em Linux e Windows a cada push na `main`, em pull requests
-e manualmente (aba **Actions**). Fora de pull requests também gera os instaladores
-(`.deb`, `.rpm`, AppImage e NSIS), disponíveis como artefatos da execução por 14 dias.
-Os instaladores não são assinados, então o Windows pode exibir o aviso do SmartScreen.
+- Cada fase é desenvolvida em uma branch própria (`dev/phase-N`) e chega à `main` por
+  pull request.
+- `.github/workflows/ci.yml` roda em Linux e Windows **apenas em pull requests para a
+  `main`** (e manualmente, pela aba **Actions**). Commits e pushes fora disso não o disparam.
+- Com o pull request em rascunho (*draft*) o CI não roda. Depois de aberto, cada novo push
+  nele roda o CI de novo.
+- Cada execução gera os instaladores (`.deb`, `.rpm`, AppImage e NSIS), disponíveis como
+  artefatos por 14 dias. Eles não são assinados, então o Windows pode exibir o aviso do
+  SmartScreen.
 
 ## Onde ficam os dados
 
