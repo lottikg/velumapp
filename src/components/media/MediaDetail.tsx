@@ -1,6 +1,7 @@
-import { Download, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@/hooks/useQuery";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
@@ -124,7 +125,7 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
             )}
             {video && (
               <div className="flex items-center gap-2">
-                {/* A series is played from its episodes; downloads are phase 4. */}
+                {/* A series is played and downloaded from its episodes. */}
                 <Button
                   size="lg"
                   disabled={item.MediaType !== "Video"}
@@ -133,11 +134,9 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
                   <Play />
                   {t("detail.play")}
                 </Button>
-                <Button size="lg" variant="outline" disabled>
-                  <Download />
-                  {t("detail.download")}
-                </Button>
-                <span className="text-xs text-muted-foreground">{t("detail.soon")}</span>
+                {item.MediaType === "Video" && item.Id && (
+                  <DownloadButton itemIds={[item.Id]} title={item.Name ?? ""} />
+                )}
               </div>
             )}
             {item.Overview && (

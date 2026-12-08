@@ -66,10 +66,6 @@
     "recentlyAdded": "Adicionados Recentemente",
     "empty": "Nada por aqui ainda. Adicione mídias ao seu servidor para vê-las."
   },
-  "comingSoon": {
-    "title": "Em breve",
-    "description": "Esta seção está planejada para uma próxima versão."
-  },
   "settings": {
     "servers": "Servidores",
     "playback": "Reprodução",
@@ -89,9 +85,11 @@
     "notFound": "Item não encontrado.",
     "duplicateServer": "Este servidor já foi adicionado.",
     "keyring": "Não foi possível acessar o chaveiro do sistema.",
-    "storage": "Não foi possível salvar as configurações.",
+    "storage": "Não foi possível gravar no disco. Verifique o espaço livre e a pasta.",
     "unknown": "Algo deu errado.",
-    "unplayable": "Não foi possível reproduzir esta mídia."
+    "unplayable": "Não foi possível reproduzir esta mídia.",
+    "forbidden": "Seu usuário não tem permissão para baixar neste servidor.",
+    "unsupported": "Não é possível baixar esta mídia."
   },
   "library": {
     "sort": "Ordenar por",
@@ -125,7 +123,6 @@
   "detail": {
     "play": "Reproduzir",
     "download": "Baixar",
-    "soon": "Downloads chegam em uma próxima versão",
     "cast": "Elenco e equipe",
     "episodes": "Episódios",
     "tracks": "Faixas",
@@ -195,6 +192,43 @@
       "bottom": "Inferior",
       "raised": "Elevada",
       "top": "Superior"
+    }
+  },
+  "downloads": {
+    "empty": "Nada baixado ainda. Use o botão de baixar em um filme, episódio ou temporada.",
+    "queue": "Em andamento",
+    "ready": "Baixados",
+    "downloaded": "Baixado",
+    "inQueue": "Na fila",
+    "season": "Baixar temporada",
+    "dialogTitle": "Baixar para ver offline",
+    "checking": "Verificando os arquivos…",
+    "original_one": "Arquivo original",
+    "original_other": "{{count}} arquivos originais",
+    "originalHint": "Mesma qualidade do servidor.",
+    "converted_one": "Versão convertida",
+    "converted_other": "{{count}} versões convertidas",
+    "convertedHint": "O servidor prepara o vídeo apenas com o áudio escolhido. Demora mais e pode reduzir a qualidade.",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "cancel": "Cancelar download",
+    "delete": "Excluir",
+    "cancelTitle": "Cancelar este download?",
+    "deleteTitle": "Excluir este download?",
+    "deleteHint": "Os arquivos de \"{{title}}\" serão removidos deste computador. Nada muda no servidor.",
+    "folder": "Pasta de downloads",
+    "folderHint": "Vale para novos downloads. Os existentes continuam onde estão.",
+    "changeFolder": "Alterar",
+    "kind": {
+      "original": "Original",
+      "converted": "Convertido"
+    },
+    "status": {
+      "queued": "Aguardando",
+      "downloading": "Baixando",
+      "paused": "Pausado",
+      "failed": "Falhou",
+      "completed": "Concluído"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { DownloadFolder } from "@/components/download/DownloadFolder";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { SubtitleStyleForm } from "@/components/player/SubtitleStyleForm";
 import { ServerCard } from "@/components/server/ServerCard";
@@ -44,6 +45,7 @@ export default function Settings() {
         <h3 className="mt-3 font-medium">{t("subtitleStyle.title")}</h3>
         <SubtitleStyleForm />
       </section>
+      <DownloadFolder />
       <section className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{t("common.language")}</h2>
         <LanguageSelect />
