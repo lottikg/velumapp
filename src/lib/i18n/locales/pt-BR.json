@@ -62,7 +62,9 @@
   },
   "home": {
     "greeting": "Olá, {{name}}",
-    "connected": "Você está conectado a {{server}}."
+    "continueWatching": "Continuar Assistindo",
+    "recentlyAdded": "Adicionados Recentemente",
+    "empty": "Nada por aqui ainda. Adicione mídias ao seu servidor para vê-las."
   },
   "comingSoon": {
     "title": "Em breve",
@@ -86,5 +88,55 @@
     "keyring": "Não foi possível acessar o chaveiro do sistema.",
     "storage": "Não foi possível salvar as configurações.",
     "unknown": "Algo deu errado."
+  },
+  "library": {
+    "sort": "Ordenar por",
+    "sortName": "Nome",
+    "sortYear": "Ano",
+    "sortRating": "Nota",
+    "sortAdded": "Data de adição",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "genre": "Gênero",
+    "year": "Ano",
+    "minRating": "Nota",
+    "any": "Todos",
+    "grid": "Visualização em grade",
+    "list": "Visualização em lista",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens",
+    "empty": "Nenhum item encontrado."
+  },
+  "search": {
+    "placeholder": "Buscar (Ctrl+K)",
+    "prompt": "Digite para buscar na sua biblioteca.",
+    "empty": "Nenhum resultado para “{{term}}”.",
+    "movies": "Filmes",
+    "shows": "Séries",
+    "episodes": "Episódios",
+    "artists": "Artistas",
+    "albums": "Álbuns",
+    "tracks": "Faixas"
+  },
+  "detail": {
+    "play": "Reproduzir",
+    "download": "Baixar",
+    "soon": "Disponível em uma próxima versão",
+    "cast": "Elenco e equipe",
+    "episodes": "Episódios",
+    "tracks": "Faixas",
+    "minutes": "{{value}} min"
+  },
+  "music": {
+    "albums": "Álbuns",
+    "artists": "Artistas"
+  },
+  "person": {
+    "Actor": "Elenco",
+    "Director": "Direção",
+    "Writer": "Roteiro",
+    "Producer": "Produção",
+    "Composer": "Composição",
+    "GuestStar": "Participação especial"
   }
 }

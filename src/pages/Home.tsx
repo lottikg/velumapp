@@ -1,18 +1,27 @@
 import { useTranslation } from "react-i18next";
+import { MediaRow } from "@/components/media/MediaGrid";
+import { Empty, QueryState } from "@/components/media/States";
+import { useQuery } from "@/hooks/useQuery";
+import { fetchLatest, fetchResume } from "@/lib/jellyfin/items";
 import { useAuthStore } from "@/lib/store/authStore";
-import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
 
-/** Library sections arrive in phase 2. */
 export default function Home() {
   const { t } = useTranslation();
-  const user = useAuthStore((s) => s.user);
-  const server = useServerStore(selectActiveServer);
+  const name = useAuthStore((s) => s.user?.name);
+  const resume = useQuery("home|resume", fetchResume);
+  const latest = useQuery("home|latest", fetchLatest);
+  const empty = resume.data?.length === 0 && latest.data?.length === 0;
+
   return (
-    <section>
-      <h2 className="text-2xl font-semibold">{t("home.greeting", { name: user?.name })}</h2>
-      <p className="mt-1 text-muted-foreground">
-        {t("home.connected", { server: server?.name })}
-      </p>
-    </section>
+    <div className="flex flex-col gap-8">
+      <h2 className="text-2xl font-semibold">{t("home.greeting", { name })}</h2>
+      <QueryState query={resume}>
+        {(items) => <MediaRow title={t("home.continueWatching")} items={items} />}
+      </QueryState>
+      <QueryState query={latest}>
+        {(items) => <MediaRow title={t("home.recentlyAdded")} items={items} />}
+      </QueryState>
+      {empty && <Empty message={t("home.empty")} />}
+    </div>
   );
 }

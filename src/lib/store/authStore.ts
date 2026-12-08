@@ -3,6 +3,7 @@ import { fetchCurrentUser } from "@/lib/jellyfin/auth";
 import * as commands from "@/lib/jellyfin/commands";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 import type { ServerInput } from "@/types";
+import { clearCache } from "./queryCache";
 import { selectActiveServer, useServerStore } from "./serverStore";
 
 export type AuthStatus = "loading" | "noServer" | "signedOut" | "signedIn" | "error";
@@ -36,6 +37,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     const apply = (state: Partial<AuthState>) => {
       if (current === generation) set(state);
     };
+    // A new session must never show data cached for the previous one.
+    clearCache();
     apply({ status: "loading", user: null, error: null, sessionExpired: false });
     try {
       await useServerStore.getState().refresh();

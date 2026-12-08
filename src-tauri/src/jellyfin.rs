@@ -1,7 +1,7 @@
 //! HTTP access to Jellyfin servers. All traffic goes through here, which
 //! avoids CORS and keeps tokens out of the webview.
 
-use std::{collections::HashMap, time::Duration};
+use std::{collections::HashMap, sync::OnceLock, time::Duration};
 
 use reqwest::{Method, StatusCode, redirect::Policy};
 use serde::{Deserialize, Serialize};
@@ -71,9 +71,14 @@ fn client(allow_invalid_certs: bool, redirect: Policy) -> Result<reqwest::Client
 }
 
 /// For requests that carry a password or token: never follow a redirect to
-/// another origin.
+/// another origin. Clients are cached so connections are reused.
 fn same_origin_client(allow_invalid_certs: bool) -> Result<reqwest::Client> {
-    client(
+    static CLIENTS: [OnceLock<reqwest::Client>; 2] = [OnceLock::new(), OnceLock::new()];
+    let slot = &CLIENTS[usize::from(allow_invalid_certs)];
+    if let Some(cached) = slot.get() {
+        return Ok(cached.clone());
+    }
+    let new = client(
         allow_invalid_certs,
         Policy::custom(|attempt| {
             let from = attempt.previous().last().map(|u| u.origin());
@@ -83,7 +88,8 @@ fn same_origin_client(allow_invalid_certs: bool) -> Result<reqwest::Client> {
                 attempt.follow()
             }
         }),
-    )
+    )?;
+    Ok(slot.get_or_init(|| new).clone())
 }
 
 pub fn authorization(device_id: &str, token: Option<&str>) -> String {
@@ -267,6 +273,36 @@ pub async fn send(
         status,
         headers,
         body: response.text().await?,
+    })
+}
+
+pub struct Image {
+    pub content_type: String,
+    pub bytes: Vec<u8>,
+}
+
+/// Downloads an image. Jellyfin serves images anonymously, so no token is sent.
+pub async fn image(base: &str, allow_invalid_certs: bool, path: &str) -> Result<Image> {
+    let response = same_origin_client(allow_invalid_certs)?
+        .get(api_url(base, path)?)
+        .send()
+        .await?;
+    if !response.status().is_success() {
+        return Err(Error::new(
+            ErrorKind::Http,
+            format!("HTTP {}", response.status()),
+        ));
+    }
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .filter(|v| v.starts_with("image/"))
+        .ok_or_else(|| Error::new(ErrorKind::Http, "not an image"))?
+        .to_string();
+    Ok(Image {
+        content_type,
+        bytes: response.bytes().await?.to_vec(),
     })
 }
 

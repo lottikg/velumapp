@@ -13,6 +13,7 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
 import { toAppError } from "@/lib/utils/errors";
 import { NAVIGATION } from "./navigation";
+import { SearchBox } from "./SearchBox";
 
 export function Header() {
   const { t } = useTranslation();
@@ -26,12 +27,13 @@ export function Header() {
     action.catch((e) => useAuthStore.setState({ status: "error", error: toAppError(e) }));
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b px-6">
-      <h1 className="text-base font-semibold">{section && t(section.label)}</h1>
+    <header className="flex h-14 shrink-0 items-center gap-4 border-b px-6">
+      <h1 className="w-40 truncate text-base font-semibold">{section && t(section.label)}</h1>
+      <SearchBox />
       {server && user && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="lg">
+            <Button variant="ghost" size="lg" className="ml-auto">
               <UserRound />
               {user.name}
             </Button>

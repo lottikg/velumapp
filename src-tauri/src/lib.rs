@@ -3,12 +3,19 @@ mod config;
 mod credentials;
 mod error;
 mod jellyfin;
+mod media;
 
 use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .register_asynchronous_uri_scheme_protocol(media::SCHEME, |context, request, responder| {
+            let app = context.app_handle().clone();
+            tauri::async_runtime::spawn(async move {
+                responder.respond(media::respond(&app, request.uri().path()).await);
+            });
+        })
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             app.manage(config::ConfigStore::load(dir.join("config.json"))?);

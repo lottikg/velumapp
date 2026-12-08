@@ -9,9 +9,11 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { useServerStore } from "@/lib/store/serverStore";
 import Downloads from "@/pages/Downloads";
 import Home from "@/pages/Home";
+import Item from "@/pages/Item";
 import Login from "@/pages/Login";
 import Movies from "@/pages/Movies";
 import Music from "@/pages/Music";
+import Search from "@/pages/Search";
 import Settings from "@/pages/Settings";
 import Setup from "@/pages/Setup";
 import TvShows from "@/pages/TvShows";
@@ -72,6 +74,8 @@ function AppRoutes() {
           <Route path="movies" element={<Movies />} />
           <Route path="tv" element={<TvShows />} />
           <Route path="music" element={<Music />} />
+          <Route path="search" element={<Search />} />
+          <Route path="item/:id" element={<Item />} />
           <Route path="downloads" element={<Downloads />} />
           <Route path="settings" element={<Settings />} />
         </Route>
