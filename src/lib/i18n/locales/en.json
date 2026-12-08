@@ -1,0 +1,90 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "remove": "Remove",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "back": "Back",
+    "language": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "movies": "Movies",
+    "tvShows": "TV Shows",
+    "music": "Music",
+    "downloads": "Downloads",
+    "settings": "Settings",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "setup": {
+    "welcome": "Welcome to Velum",
+    "subtitle": "Connect to your Jellyfin server to get started.",
+    "addTitle": "Add server"
+  },
+  "server": {
+    "url": "Server address",
+    "urlHint": "HTTPS is assumed when no protocol is given.",
+    "httpWarning": "HTTP is not encrypted: your password can be read on the network.",
+    "name": "Friendly name",
+    "nameHint": "Optional. Defaults to the server's name.",
+    "allowInvalidCerts": "Accept invalid certificate",
+    "allowInvalidCertsHint": "Only for servers on your own network. The server's identity will not be verified.",
+    "test": "Test connection",
+    "testOk": "Connected to {{name}} (Jellyfin {{version}})",
+    "connect": "Connect",
+    "add": "Add server",
+    "editTitle": "Edit server",
+    "editUrlWarning": "Changing the address signs out every user of this server.",
+    "removeTitle": "Remove {{name}}?",
+    "removeDescription": "The server and its saved sessions will be deleted from this device.",
+    "switch": "Switch server",
+    "active": "Active",
+    "use": "Use",
+    "checking": "Checking server…",
+    "online": "Online · Jellyfin {{version}}",
+    "offline": "Unavailable"
+  },
+  "auth": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "savedUsers": "Saved users",
+    "signedOut": "Signed out",
+    "expired": "Your session has expired. Sign in again.",
+    "signOut": "Sign out",
+    "forget": "Forget user",
+    "addUser": "Add another user"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "connected": "You are connected to {{server}}."
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "description": "This section is planned for a future version."
+  },
+  "settings": {
+    "servers": "Servers"
+  },
+  "errors": {
+    "invalidUrl": "Invalid server address.",
+    "network": "Could not reach the server. Check the address and your connection.",
+    "timeout": "The server took too long to respond.",
+    "tls": "The server's certificate is not trusted.",
+    "notJellyfin": "This address does not look like a Jellyfin server.",
+    "unsupportedVersion": "This server is too old. Jellyfin 10.10 or newer is required.",
+    "invalidCredentials": "Wrong username or password.",
+    "unauthorized": "Your session is no longer valid.",
+    "http": "The server returned an error.",
+    "notFound": "Item not found.",
+    "duplicateServer": "This server has already been added.",
+    "keyring": "Could not access the system's credential store.",
+    "storage": "Could not save the settings.",
+    "unknown": "Something went wrong."
+  }
+}

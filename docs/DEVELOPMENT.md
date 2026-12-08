@@ -1,0 +1,69 @@
+# Desenvolvimento
+
+## Windows 11
+
+1. [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/),
+   com a carga "Desenvolvimento para desktop com C++".
+2. WebView2 (já vem no Windows 11).
+3. Rust, via <https://rustup.rs> (versão 1.88 ou mais recente).
+4. Bun, via <https://bun.sh>.
+
+Use um clone ou cópia **no disco do Windows** (não pelo caminho `\\wsl$`).
+
+A biblioteca de TLS (`aws-lc-sys`) exige o [NASM](https://www.nasm.us/) no `PATH`, ou a
+variável abaixo para usar os objetos pré-compilados que ela traz:
+
+```powershell
+$env:AWS_LC_SYS_PREBUILT_NASM = "1"
+bun install
+bun run tauri dev     # desenvolvimento
+bun run tauri build   # gera o instalador em src-tauri\target\release\bundle
+```
+
+## Linux (Fedora)
+
+```bash
+sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file \
+  libappindicator-gtk3-devel librsvg2-devel libxdo-devel dbus-devel
+sudo dnf group install c-development
+```
+
+Para salvar tokens é preciso um serviço Secret Service ativo (GNOME Keyring ou KWallet).
+No WSL ele normalmente não está disponível.
+
+## Verificações
+
+```bash
+bun run test          # testes do frontend
+bun run build         # checagem de tipos e build
+cd src-tauri
+cargo test            # testes do backend
+cargo clippy --all-targets -- -D warnings
+```
+
+Health check contra um servidor real:
+
+```bash
+VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --nocapture
+```
+
+## Onde ficam os dados
+
+`config.json` fica no diretório de configuração do app (`net.lottikg.velum`):
+`%APPDATA%` no Windows e `~/.config` no Linux.
+
+## Convenções
+
+- Código e comentários em inglês; documentação em português.
+- Todo texto visível passa por `t()`, com a chave em `en.json` e `pt-BR.json`.
+- Componentes shadcn: `bunx shadcn@latest add <nome>`.
+
+## Roteiro de validação da Fase 1
+
+1. Adicionar o servidor e testar a conexão.
+2. Errar a senha e depois entrar.
+3. Fechar e abrir o app: deve entrar sozinho.
+4. Conferir o token no Gerenciador de Credenciais do Windows.
+5. Adicionar um segundo usuário e alternar entre os dois.
+6. Desligar a rede, abrir o app e usar "Tentar novamente".
+7. Editar o nome do servidor, trocar o idioma, sair e remover o servidor.

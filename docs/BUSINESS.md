@@ -1,0 +1,38 @@
+# Negócio
+
+Registro das decisões de produto e de negócio. Só entra em "Decidido" o que foi definido
+pelo responsável do projeto.
+
+## Decidido
+
+| Data | Decisão |
+|---|---|
+| 2026-12-08 | Velum é um client para servidores Jellyfin do próprio usuário |
+| 2026-12-08 | Primeiro Windows 11 e Linux; Android e iOS no futuro |
+| 2026-12-08 | Interface em português (Brasil) e inglês desde o início |
+| 2026-12-08 | Visual apenas escuro, no estilo Netflix/Plex |
+
+## Escopo futuro registrado (não implementar agora)
+
+- Avaliações e comentários no estilo Letterboxd (0,5 a 5 estrelas, review, histórico).
+- Integração com Overseerr para descobrir e solicitar mídias.
+- Plug-ins de terceiros.
+
+## Modelo de negócio
+
+**Ainda não definido.** Perguntas em aberto:
+
+1. O Velum é um projeto pessoal, open source para a comunidade ou um produto comercial?
+2. Qual será a licença? (O repositório ainda não tem arquivo `LICENSE`.)
+3. Haverá monetização (doações, versão paga, nada)?
+4. Qual o público: você e pessoas próximas, ou qualquer usuário de Jellyfin?
+5. Como será a distribuição (GitHub Releases, winget, Flathub, lojas mobile)?
+6. Haverá telemetria ou relatório de erros? Hoje o app não envia nada a terceiros.
+7. As avaliações ficarão só no dispositivo, no servidor Jellyfin ou em um serviço próprio?
+   Um serviço próprio muda custos e obrigações de privacidade (LGPD).
+
+## Pontos a verificar antes de publicar
+
+- Licenças das dependências (o `@jellyfin/sdk` é MPL-2.0; o mpv tem termos GPL/LGPL).
+- Disponibilidade do nome "Velum" e uso da marca Jellyfin.
+- Regras das lojas mobile para apps clientes de servidores de mídia.

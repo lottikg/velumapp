@@ -1,0 +1,90 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "edit": "Editar",
+    "remove": "Remover",
+    "retry": "Tentar novamente",
+    "loading": "Carregando…",
+    "back": "Voltar",
+    "language": "Idioma"
+  },
+  "nav": {
+    "home": "Início",
+    "movies": "Filmes",
+    "tvShows": "Séries",
+    "music": "Música",
+    "downloads": "Mídias Baixadas",
+    "settings": "Configurações",
+    "collapse": "Recolher menu",
+    "expand": "Expandir menu"
+  },
+  "setup": {
+    "welcome": "Boas-vindas ao Velum",
+    "subtitle": "Conecte-se ao seu servidor Jellyfin para começar.",
+    "addTitle": "Adicionar servidor"
+  },
+  "server": {
+    "url": "Endereço do servidor",
+    "urlHint": "Sem protocolo informado, usamos HTTPS.",
+    "httpWarning": "HTTP não é criptografado: sua senha pode ser lida na rede.",
+    "name": "Nome amigável",
+    "nameHint": "Opcional. O padrão é o nome do servidor.",
+    "allowInvalidCerts": "Aceitar certificado inválido",
+    "allowInvalidCertsHint": "Apenas para servidores na sua rede local. A identidade do servidor não será verificada.",
+    "test": "Testar conexão",
+    "testOk": "Conectado a {{name}} (Jellyfin {{version}})",
+    "connect": "Conectar",
+    "add": "Adicionar servidor",
+    "editTitle": "Editar servidor",
+    "editUrlWarning": "Alterar o endereço encerra a sessão de todos os usuários deste servidor.",
+    "removeTitle": "Remover {{name}}?",
+    "removeDescription": "O servidor e as sessões salvas serão apagados deste dispositivo.",
+    "switch": "Trocar servidor",
+    "active": "Ativo",
+    "use": "Usar",
+    "checking": "Verificando servidor…",
+    "online": "Online · Jellyfin {{version}}",
+    "offline": "Indisponível"
+  },
+  "auth": {
+    "title": "Entrar",
+    "username": "Usuário",
+    "password": "Senha",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "savedUsers": "Usuários salvos",
+    "signedOut": "Desconectado",
+    "expired": "Sua sessão expirou. Entre novamente.",
+    "signOut": "Sair",
+    "forget": "Esquecer usuário",
+    "addUser": "Adicionar outro usuário"
+  },
+  "home": {
+    "greeting": "Olá, {{name}}",
+    "connected": "Você está conectado a {{server}}."
+  },
+  "comingSoon": {
+    "title": "Em breve",
+    "description": "Esta seção está planejada para uma próxima versão."
+  },
+  "settings": {
+    "servers": "Servidores"
+  },
+  "errors": {
+    "invalidUrl": "Endereço de servidor inválido.",
+    "network": "Não foi possível acessar o servidor. Verifique o endereço e sua conexão.",
+    "timeout": "O servidor demorou demais para responder.",
+    "tls": "O certificado do servidor não é confiável.",
+    "notJellyfin": "Este endereço não parece ser um servidor Jellyfin.",
+    "unsupportedVersion": "Este servidor é antigo demais. É necessário o Jellyfin 10.10 ou mais recente.",
+    "invalidCredentials": "Usuário ou senha incorretos.",
+    "unauthorized": "Sua sessão não é mais válida.",
+    "http": "O servidor retornou um erro.",
+    "notFound": "Item não encontrado.",
+    "duplicateServer": "Este servidor já foi adicionado.",
+    "keyring": "Não foi possível acessar o chaveiro do sistema.",
+    "storage": "Não foi possível salvar as configurações.",
+    "unknown": "Algo deu errado."
+  }
+}
