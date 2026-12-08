@@ -1,0 +1,98 @@
+import { useEffect, useRef, useState, type RefObject } from "react";
+import type { ActivePlayback } from "@/hooks/usePlayer";
+
+const TICKS_PER_SECOND = 10_000_000;
+
+interface Props {
+  playback: ActivePlayback;
+  videoRef: RefObject<HTMLVideoElement | null>;
+  startTicks: number;
+  subtitle: number | null;
+  onFatalError: (detail: string) => void;
+}
+
+/** HTML5 video, with hls.js for converted streams. */
+export function VideoPlayer({ playback, videoRef, startTicks, subtitle, onFatalError }: Props) {
+  const url = playback.baseUrl + playback.path;
+  // Fixed for the life of this player: later changes must not reload the video.
+  const [start] = useState(() => startTicks / TICKS_PER_SECOND);
+  const onError = useRef(onFatalError);
+  onError.current = onFatalError;
+
+  useEffect(() => {
+    const video = videoRef.current!;
+    let destroy: (() => void) | undefined;
+    let cancelled = false;
+
+    const native = () => {
+      video.src = url;
+      if (start > 0) {
+        video.addEventListener("loadedmetadata", () => (video.currentTime = start), { once: true });
+      }
+    };
+
+    if (playback.hls) {
+      // Loaded on demand: most direct plays never need it.
+      void import("hls.js").then(({ default: Hls }) => {
+        if (cancelled) return;
+        if (!Hls.isSupported()) return native();
+        const hls = new Hls({ startPosition: start || -1 });
+        let recovered = false;
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (!data.fatal) return;
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) {
+            recovered = true;
+            hls.recoverMediaError();
+          } else {
+            onError.current(`${data.type}: ${data.details}`);
+          }
+        });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        destroy = () => hls.destroy();
+      });
+    } else {
+      native();
+    }
+
+    return () => {
+      cancelled = true;
+      destroy?.();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [url, playback.hls, start, videoRef]);
+
+  useEffect(() => {
+    for (const track of Array.from(videoRef.current!.textTracks)) {
+      track.mode = track.id === String(subtitle) ? "showing" : "disabled";
+    }
+  }, [subtitle, videoRef]);
+
+  return (
+    <video
+      ref={videoRef}
+      className="size-full bg-black"
+      // Needed to load subtitle tracks from the proxy's origin.
+      crossOrigin="anonymous"
+      controls
+      autoPlay
+      playsInline
+      onError={() => {
+        const error = videoRef.current?.error;
+        if (error && !playback.hls) onError.current(`${error.code}: ${error.message}`);
+      }}
+    >
+      {playback.subtitles.map((track) => (
+        <track
+          key={track.index}
+          id={String(track.index)}
+          kind="subtitles"
+          label={track.label}
+          srcLang={track.language}
+          src={playback.baseUrl + track.path}
+        />
+      ))}
+    </video>
+  );
+}

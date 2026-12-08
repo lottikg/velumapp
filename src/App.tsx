@@ -13,6 +13,7 @@ import Item from "@/pages/Item";
 import Login from "@/pages/Login";
 import Movies from "@/pages/Movies";
 import Music from "@/pages/Music";
+import Player from "@/pages/Player";
 import Search from "@/pages/Search";
 import Settings from "@/pages/Settings";
 import Setup from "@/pages/Setup";
@@ -68,6 +69,8 @@ function AppRoutes() {
         <Route path="/login" element={<Login />} />
       )}
       {status === "error" && <Route path="/" element={<ConnectionError />} />}
+      {/* Outside the layout: the player uses the whole window. */}
+      {status === "signedIn" && <Route path="/play/:id" element={<Player />} />}
       {status === "signedIn" && (
         <Route element={<AppLayout />}>
           <Route index element={<Home />} />

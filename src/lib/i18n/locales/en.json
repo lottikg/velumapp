@@ -87,7 +87,8 @@
     "duplicateServer": "This server has already been added.",
     "keyring": "Could not access the system's credential store.",
     "storage": "Could not save the settings.",
-    "unknown": "Something went wrong."
+    "unknown": "Something went wrong.",
+    "unplayable": "This media could not be played."
   },
   "library": {
     "sort": "Sort by",
@@ -121,7 +122,7 @@
   "detail": {
     "play": "Play",
     "download": "Download",
-    "soon": "Available in a future version",
+    "soon": "Downloads are coming in a future version",
     "cast": "Cast and crew",
     "episodes": "Episodes",
     "tracks": "Tracks",
@@ -138,5 +139,11 @@
     "Producer": "Producer",
     "Composer": "Composer",
     "GuestStar": "Guest star"
+  },
+  "player": {
+    "subtitles": "Subtitles",
+    "noSubtitles": "No subtitles",
+    "diagnostics": "Playback information",
+    "copy": "Copy"
   }
 }

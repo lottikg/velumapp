@@ -87,7 +87,8 @@
     "duplicateServer": "Este servidor já foi adicionado.",
     "keyring": "Não foi possível acessar o chaveiro do sistema.",
     "storage": "Não foi possível salvar as configurações.",
-    "unknown": "Algo deu errado."
+    "unknown": "Algo deu errado.",
+    "unplayable": "Não foi possível reproduzir esta mídia."
   },
   "library": {
     "sort": "Ordenar por",
@@ -121,7 +122,7 @@
   "detail": {
     "play": "Reproduzir",
     "download": "Baixar",
-    "soon": "Disponível em uma próxima versão",
+    "soon": "Downloads chegam em uma próxima versão",
     "cast": "Elenco e equipe",
     "episodes": "Episódios",
     "tracks": "Faixas",
@@ -138,5 +139,11 @@
     "Producer": "Produção",
     "Composer": "Composição",
     "GuestStar": "Participação especial"
+  },
+  "player": {
+    "subtitles": "Legendas",
+    "noSubtitles": "Sem legendas",
+    "diagnostics": "Informações de reprodução",
+    "copy": "Copiar"
   }
 }
