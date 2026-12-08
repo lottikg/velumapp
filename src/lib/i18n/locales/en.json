@@ -155,6 +155,7 @@
     "unmute": "Unmute",
     "volume": "Volume",
     "fullscreen": "Fullscreen",
-    "exitFullscreen": "Exit fullscreen"
+    "exitFullscreen": "Exit fullscreen",
+    "speed": "Speed"
   }
 }

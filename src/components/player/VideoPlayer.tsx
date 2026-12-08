@@ -12,11 +12,12 @@ interface Props {
   subtitle: number | null;
   volume: number;
   muted: boolean;
+  rate: number;
   onFatalError: (detail: string) => void;
 }
 
 /** HTML5 video, with hls.js for converted streams. */
-export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, volume, muted, onFatalError }: Props) {
+export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, volume, muted, rate, onFatalError }: Props) {
   const url = playback.baseUrl + playback.path;
   // Fixed for the life of this player: later changes must not reload the video.
   const [start] = useState(() => startTicks / TICKS_PER_SECOND);
@@ -80,6 +81,12 @@ export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, 
     videoRef.current!.volume = volume;
     videoRef.current!.muted = muted;
   }, [volume, muted, videoRef]);
+
+  useEffect(() => {
+    // Loading a source resets the rate to the default one, so set both.
+    videoRef.current!.defaultPlaybackRate = rate;
+    videoRef.current!.playbackRate = rate;
+  }, [rate, videoRef]);
 
   return (
     <video

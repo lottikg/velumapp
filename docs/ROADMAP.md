@@ -29,7 +29,7 @@ transcodifica com aceleração de hardware.
 - [x] Escolha da faixa de áudio
 - [ ] Validar a versão instalada
 - [x] Controles próprios, tela cheia e atalhos de teclado
-- [ ] Velocidade de reprodução
+- [x] Velocidade de reprodução (0,5× a 2×)
 - [x] Sincronização de progresso com o servidor
 - [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)
 

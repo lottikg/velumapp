@@ -1,4 +1,4 @@
-import { ArrowLeft, AudioLines, Captions, Info, LoaderCircle } from "lucide-react";
+import { ArrowLeft, AudioLines, Captions, Gauge, Info, LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
@@ -22,6 +22,7 @@ import { actionFor, nextOf } from "@/lib/utils/playerKeys";
 const OFF = "off";
 const HIDE_AFTER_MS = 3000;
 const VOLUME_STEP = 0.05;
+const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 /** Short on-screen confirmation of a keyboard action. */
 function useNotice() {
@@ -57,6 +58,8 @@ export default function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [subtitle, setSubtitle] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(false);
+  // Per visit: the next film starts at normal speed.
+  const [rate, setRate] = useState(1);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useNotice();
   const { volume, muted, setVolume, toggleMuted } = useUiStore();
@@ -190,6 +193,7 @@ export default function Player() {
             subtitle={subtitle}
             volume={volume}
             muted={muted}
+            rate={rate}
             onFatalError={onFatalError}
           />
         )}
@@ -277,6 +281,14 @@ export default function Player() {
                 onOpenChange={setMenuOpen}
               />
             )}
+            <TrackMenu
+              label={t("player.speed")}
+              icon={<Gauge />}
+              value={String(rate)}
+              options={RATES.map((r) => ({ value: String(r), label: `${r}×` }))}
+              onChange={(value) => setRate(Number(value))}
+              onOpenChange={setMenuOpen}
+            />
           </PlayerControls>
         </div>
       )}
