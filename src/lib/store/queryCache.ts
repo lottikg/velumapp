@@ -1,3 +1,5 @@
+import { create } from "zustand";
+
 /** In-memory cache that makes "back" navigation instant. Not persisted. */
 const TTL_MS = 5 * 60 * 1000;
 const MAX_ENTRIES = 100;
@@ -20,3 +22,15 @@ export function dropStale(key: string) {
 }
 
 export const clearCache = () => entries.clear();
+
+/** Changes when cached data became outdated, so mounted screens reload it. */
+export const useCacheVersion = create(() => 0);
+
+/** After playback: progress shown on these screens changed on the server. */
+export function markPlaybackStale() {
+  for (const [key, entry] of entries) {
+    // Still shown while reloading, but no longer considered fresh.
+    if (/\|(home|item|episodes)\|/.test(key)) entry.at = 0;
+  }
+  useCacheVersion.setState((version) => version + 1, true);
+}

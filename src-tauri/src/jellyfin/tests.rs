@@ -230,3 +230,17 @@ async fn non_image_responses_are_refused() {
     let (url, _) = serve("200 OK", "", "<html>");
     assert!(image(&url, false, "/Items/a/Images/Primary").await.is_err());
 }
+
+#[tokio::test]
+async fn tokens_echoed_by_the_server_are_redacted() {
+    let (url, _) = serve(
+        "200 OK",
+        "",
+        r#"{"TranscodingUrl":"/videos/a/master.m3u8?ApiKey=sekret123"}"#,
+    );
+    let response = send(&url, false, "dev1", "sekret123", get(&[]))
+        .await
+        .unwrap();
+    assert!(!response.body.contains("sekret123"));
+    assert!(response.body.contains("ApiKey=REDACTED"));
+}

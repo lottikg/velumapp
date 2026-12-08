@@ -89,3 +89,22 @@ VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --n
 5. Séries: trocar de temporada e abrir um episódio.
 6. Música: abrir um álbum e um artista.
 7. Busca (`Ctrl+K`): buscar um filme, uma série e um artista.
+
+## Roteiro de validação da Fase 3
+
+O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `DirectStream` ou
+`Transcode`).
+
+1. Reproduzir filmes e episódios; avançar para pontos distantes.
+2. Legendas: acentos e sincronia. Áudio: trocar a faixa no meio, mantendo a posição.
+3. Progresso: assistir alguns minutos, sair e conferir "Continuar Assistindo" no Velum e em
+   outro client. Terminar um vídeo e conferir se fica marcado como assistido.
+4. Controles e atalhos: Espaço, ←/→, ↑/↓, M, F, Esc, S, A e duplo clique.
+5. Tela cheia no monitor principal; sair do player deve voltar à janela normal.
+6. Velocidade de 0,5× a 2×.
+7. Abertura/créditos, em um episódio que o servidor tenha marcado.
+   Aparência das legendas (menu de legendas ou Configurações): tamanhos e cores, em janela e
+   em tela cheia; a legenda sobe quando os controles aparecem; a escolha persiste ao reabrir.
+8. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
+9. Repetir com a **versão instalada** (`bun run tauri build`), pois a origem da página muda
+   em relação ao `tauri dev`.

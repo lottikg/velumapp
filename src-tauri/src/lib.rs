@@ -4,6 +4,7 @@ mod credentials;
 mod error;
 mod jellyfin;
 mod media;
+mod stream;
 
 use tauri::Manager;
 
@@ -19,6 +20,7 @@ pub fn run() {
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
             app.manage(config::ConfigStore::load(dir.join("config.json"))?);
+            app.manage(stream::StreamProxy::start()?);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -32,6 +34,8 @@ pub fn run() {
             commands::auth::set_active_user,
             commands::credentials::clear_token,
             commands::api::jellyfin_request,
+            commands::playback::open_stream,
+            commands::playback::close_stream,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

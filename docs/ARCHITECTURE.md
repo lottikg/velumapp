@@ -55,7 +55,7 @@ lista de endpoints permitidos.
 
 ### Certificado inválido
 Opção por servidor, desligada por padrão. Vale para todas as chamadas feitas pelo Rust,
-inclusive imagens. O streaming de vídeo (Fase 3) ainda precisará de solução própria.
+inclusive imagens e streaming de vídeo.
 
 ## Imagens
 
@@ -68,6 +68,59 @@ porta na máquina.
 - Nenhum token é enviado: o Jellyfin serve imagens sem autenticação.
 - A `tag` muda quando a imagem muda, então a resposta é marcada como imutável.
 - Só respostas `image/*` são repassadas.
+
+## Streaming de vídeo (Fase 3)
+
+`<video>` e `hls.js` precisam de uma URL HTTP com suporte a `Range`, então o Rust abre um
+proxy em `127.0.0.1`, em porta aleatória (`src-tauri/src/stream.rs`). O protocolo
+customizado usado nas imagens não faz streaming.
+
+- Cada reprodução tem um segredo aleatório no caminho, descartado ao sair do player.
+- Só `GET`/`HEAD` abaixo de `/videos/`; `api_key` na URL é removido e o token vai no
+  cabeçalho.
+- CORS liberado apenas para as origens da própria aplicação.
+- Redirecionamentos não são seguidos.
+- O `PlaybackInfo` do Jellyfin devolve o token dentro da URL de transcodificação. O Rust
+  **mascara o token em toda resposta** enviada à webview, inclusive em playlists HLS.
+
+### Progresso
+Início, progresso (a cada 10 s, ao pausar e ao avançar) e parada são enviados ao servidor.
+Nada é enviado antes de a reprodução começar de fato, e a posição vai sempre preenchida: uma
+parada sem posição faz o Jellyfin marcar o item como assistido. Se o app for fechado durante
+um vídeo, perdem-se no máximo os últimos 10 s.
+
+O perfil enviado ao servidor é montado a partir do que a webview informa suportar. Direct
+play é preferido; se falhar na reprodução, o app pede um stream convertido.
+
+### Controles
+Controles próprios sobre o `<video>`, ocultos após 3 s sem atividade. A tela cheia é a da
+janela do Tauri (permissão `core:window:allow-set-fullscreen`), porque a da webview não
+redimensiona a janela. Volume e mudo são preferências salvas.
+
+Atalhos (`src/lib/utils/playerKeys.ts`): Espaço (play/pause), ←/→ (10 s), ↑/↓ (volume),
+M (mudo), F (tela cheia), Esc (sair dela), S (próxima legenda), A (próximo áudio).
+
+### Pular abertura e créditos
+Usa a API de Media Segments. O Jellyfin só tem esses dados se algo no servidor os gerar
+(um plug-in de detecção, por exemplo). Sem eles, o app tenta capítulos **nomeados** ("Intro",
+"Abertura", "Credits", "Créditos"...), aceitando aberturas de até 150 s e créditos apenas no
+último quarto do vídeo. O salto automático vem ligado (opção em Configurações) e acontece uma
+vez por trecho: voltando, o trecho é reproduzido e aparece o botão para pular.
+
+### Aparência das legendas
+A faixa fica em modo `hidden` (o navegador carrega e sincroniza) e o app desenha as falas
+em uma camada própria (`SubtitleOverlay`), porque o estilo nativo de `::cue` não controla
+bem posição e contorno. O texto escala com a altura do player e sobe quando os controles
+aparecem. A formatação básica do arquivo (itálico, negrito) é mantida; posicionamento por
+fala é ignorado. É uma preferência do dispositivo, não do usuário do Jellyfin.
+
+### Faixa de áudio
+A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
+quando a faixa desejada é a que a webview tocaria sozinha (a primeira, se nenhuma outra
+estiver marcada como padrão). Nos demais casos o app pede ao servidor um stream com a faixa
+(`MediaSourceId` + `AudioStreamIndex`), normalmente copiando o vídeo e convertendo só o
+áudio. A faixa inicial é a escolhida pelo servidor, que considera o idioma preferido do
+usuário.
 
 ## Biblioteca (Fase 2)
 

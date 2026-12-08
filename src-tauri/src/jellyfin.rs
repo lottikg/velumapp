@@ -242,6 +242,16 @@ pub struct ApiResponse {
 /// Headers the webview is allowed to set. `Authorization` is always ours.
 const FORWARDED_HEADERS: [&str; 3] = ["accept", "accept-language", "content-type"];
 
+pub const REDACTED: &str = "REDACTED";
+
+pub fn redact(text: String, token: &str) -> String {
+    if token.is_empty() || !text.contains(token) {
+        text
+    } else {
+        text.replace(token, REDACTED)
+    }
+}
+
 pub async fn send(
     base: &str,
     allow_invalid_certs: bool,
@@ -272,7 +282,9 @@ pub async fn send(
     Ok(ApiResponse {
         status,
         headers,
-        body: response.text().await?,
+        // Some responses embed the token, e.g. the transcoding URL returned by
+        // PlaybackInfo. It must not reach the webview.
+        body: redact(response.text().await?, token),
     })
 }
 

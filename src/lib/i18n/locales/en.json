@@ -71,7 +71,10 @@
     "description": "This section is planned for a future version."
   },
   "settings": {
-    "servers": "Servers"
+    "servers": "Servers",
+    "playback": "Playback",
+    "autoSkip": "Skip intros and credits automatically",
+    "autoSkipHint": "When off, a button appears instead. Requires the server to mark these parts."
   },
   "errors": {
     "invalidUrl": "Invalid server address.",
@@ -87,7 +90,8 @@
     "duplicateServer": "This server has already been added.",
     "keyring": "Could not access the system's credential store.",
     "storage": "Could not save the settings.",
-    "unknown": "Something went wrong."
+    "unknown": "Something went wrong.",
+    "unplayable": "This media could not be played."
   },
   "library": {
     "sort": "Sort by",
@@ -121,7 +125,7 @@
   "detail": {
     "play": "Play",
     "download": "Download",
-    "soon": "Available in a future version",
+    "soon": "Downloads are coming in a future version",
     "cast": "Cast and crew",
     "episodes": "Episodes",
     "tracks": "Tracks",
@@ -138,5 +142,59 @@
     "Producer": "Producer",
     "Composer": "Composer",
     "GuestStar": "Guest star"
+  },
+  "player": {
+    "subtitles": "Subtitles",
+    "noSubtitles": "No subtitles",
+    "diagnostics": "Playback information",
+    "copy": "Copy",
+    "audio": "Audio",
+    "seek": "Seek",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "volume": "Volume",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "speed": "Speed",
+    "skipIntro": "Skip intro",
+    "skipCredits": "Skip credits",
+    "skippedIntro": "Intro skipped",
+    "skippedCredits": "Credits skipped"
+  },
+  "subtitleStyle": {
+    "title": "Subtitle appearance",
+    "preview": "This is how subtitles look",
+    "size": "Size",
+    "color": "Color",
+    "background": "Background",
+    "edge": "Edge",
+    "font": "Font",
+    "position": "Position",
+    "reset": "Restore defaults",
+    "values": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Very large",
+      "white": "White",
+      "yellow": "Yellow",
+      "cyan": "Cyan",
+      "gray": "Gray",
+      "none": "None",
+      "translucent": "Translucent",
+      "solid": "Solid",
+      "outline": "Outline",
+      "shadow": "Shadow",
+      "sans": "Sans serif",
+      "serif": "Serif",
+      "mono": "Monospace",
+      "bottom": "Bottom",
+      "raised": "Raised",
+      "top": "Top"
+    }
   }
 }

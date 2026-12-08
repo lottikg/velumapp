@@ -1,6 +1,6 @@
 import { Download, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@/hooks/useQuery";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
@@ -75,6 +75,7 @@ function ArtistAlbums({ artistId }: { artistId: string }) {
 export function MediaDetail({ item }: { item: BaseItemDto }) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const music = item.Type === "MusicAlbum" || item.Type === "MusicArtist";
   const backdrop = backdropRef(item);
   const video = item.MediaType === "Video" || item.Type === "Series";
@@ -123,8 +124,12 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
             )}
             {video && (
               <div className="flex items-center gap-2">
-                {/* Enabled by the player (phase 3) and downloads (phase 4). */}
-                <Button size="lg" disabled>
+                {/* A series is played from its episodes; downloads are phase 4. */}
+                <Button
+                  size="lg"
+                  disabled={item.MediaType !== "Video"}
+                  onClick={() => navigate(`/play/${item.Id}`)}
+                >
                   <Play />
                   {t("detail.play")}
                 </Button>

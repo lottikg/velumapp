@@ -77,3 +77,27 @@
     @apply h-full overflow-hidden;
   }
 }
+
+/* Seek and volume bars; the fill is painted by an inline gradient. */
+.player-range {
+  appearance: none;
+  height: 0.3rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.player-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Background follows each line of text, not the whole block. */
+.subtitle-cue {
+  white-space: pre-line;
+  background-color: var(--cue-background);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.35em;
+}

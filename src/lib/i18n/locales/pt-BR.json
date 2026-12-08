@@ -71,7 +71,10 @@
     "description": "Esta seção está planejada para uma próxima versão."
   },
   "settings": {
-    "servers": "Servidores"
+    "servers": "Servidores",
+    "playback": "Reprodução",
+    "autoSkip": "Pular aberturas e créditos automaticamente",
+    "autoSkipHint": "Desligado, aparece um botão. Depende de o servidor marcar esses trechos."
   },
   "errors": {
     "invalidUrl": "Endereço de servidor inválido.",
@@ -87,7 +90,8 @@
     "duplicateServer": "Este servidor já foi adicionado.",
     "keyring": "Não foi possível acessar o chaveiro do sistema.",
     "storage": "Não foi possível salvar as configurações.",
-    "unknown": "Algo deu errado."
+    "unknown": "Algo deu errado.",
+    "unplayable": "Não foi possível reproduzir esta mídia."
   },
   "library": {
     "sort": "Ordenar por",
@@ -121,7 +125,7 @@
   "detail": {
     "play": "Reproduzir",
     "download": "Baixar",
-    "soon": "Disponível em uma próxima versão",
+    "soon": "Downloads chegam em uma próxima versão",
     "cast": "Elenco e equipe",
     "episodes": "Episódios",
     "tracks": "Faixas",
@@ -138,5 +142,59 @@
     "Producer": "Produção",
     "Composer": "Composição",
     "GuestStar": "Participação especial"
+  },
+  "player": {
+    "subtitles": "Legendas",
+    "noSubtitles": "Sem legendas",
+    "diagnostics": "Informações de reprodução",
+    "copy": "Copiar",
+    "audio": "Áudio",
+    "seek": "Posição",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "back10": "Voltar 10 segundos",
+    "forward10": "Avançar 10 segundos",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "volume": "Volume",
+    "fullscreen": "Tela cheia",
+    "exitFullscreen": "Sair da tela cheia",
+    "speed": "Velocidade",
+    "skipIntro": "Pular abertura",
+    "skipCredits": "Pular créditos",
+    "skippedIntro": "Abertura pulada",
+    "skippedCredits": "Créditos pulados"
+  },
+  "subtitleStyle": {
+    "title": "Aparência das legendas",
+    "preview": "Assim ficam as legendas",
+    "size": "Tamanho",
+    "color": "Cor",
+    "background": "Fundo",
+    "edge": "Borda",
+    "font": "Fonte",
+    "position": "Posição",
+    "reset": "Restaurar padrão",
+    "values": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "huge": "Muito grande",
+      "white": "Branco",
+      "yellow": "Amarelo",
+      "cyan": "Ciano",
+      "gray": "Cinza",
+      "none": "Nenhum",
+      "translucent": "Translúcido",
+      "solid": "Sólido",
+      "outline": "Contorno",
+      "shadow": "Sombra",
+      "sans": "Sem serifa",
+      "serif": "Com serifa",
+      "mono": "Monoespaçada",
+      "bottom": "Inferior",
+      "raised": "Elevada",
+      "top": "Superior"
+    }
   }
 }

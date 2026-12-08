@@ -12,6 +12,7 @@ export const ERROR_KINDS = [
   "duplicateServer",
   "keyring",
   "storage",
+  "unplayable",
   "unknown",
 ] as const;
 
