@@ -18,6 +18,13 @@ export interface PlayerState {
   subtitleIndex: number | null;
 }
 
+/** Where playback progress goes: the server, or a download's local record. */
+export interface Reporter {
+  update: (state: PlayerState) => Promise<unknown>;
+  stop: (state: PlayerState) => Promise<unknown>;
+  readonly started: boolean;
+}
+
 /** Reports are sent one at a time, so a stop never overtakes a later start. */
 let queue: Promise<unknown> = Promise.resolve();
 

@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
+import { useSyncProgress } from "@/hooks/useSyncProgress";
 import { useAuthStore } from "@/lib/store/authStore";
 import { Header } from "./Header";
 import { PageTransition } from "./PageTransition";
@@ -9,6 +10,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const userId = useAuthStore((s) => s.user?.id);
   const scroll = useScrollRestoration<HTMLElement>();
+  useSyncProgress();
   return (
     <div className="flex h-full">
       <Sidebar />

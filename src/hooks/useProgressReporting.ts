@@ -1,31 +1,25 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { createReporter } from "@/lib/jellyfin/progress";
-import { markPlaybackStale } from "@/lib/store/queryCache";
+import type { Reporter } from "@/lib/jellyfin/progress";
 import type { ActivePlayback } from "./usePlayer";
-import { useSession } from "./useQuery";
 
 const INTERVAL_MS = 10_000;
 const TICKS_PER_SECOND = 10_000_000;
 
-/** Mirrors what the video element does to the server. */
+export type CreateReporter = (playback: ActivePlayback) => Reporter;
+
+/** Mirrors what the video element does into a reporter. */
 export function useProgressReporting(
   videoRef: RefObject<HTMLVideoElement | null>,
-  itemId: string,
+  createReporter: CreateReporter,
   playback: ActivePlayback,
   subtitleIndex: number | null,
 ) {
-  const { context } = useSession();
-  const latest = useRef({ context, subtitleIndex });
-  latest.current = { context, subtitleIndex };
+  const latest = useRef({ createReporter, subtitleIndex });
+  latest.current = { createReporter, subtitleIndex };
 
   useEffect(() => {
     const video = videoRef.current!;
-    const reporter = createReporter(latest.current.context, {
-      itemId,
-      mediaSourceId: playback.source.Id ?? itemId,
-      playSessionId: playback.playSessionId,
-      method: playback.method,
-    });
+    const reporter = latest.current.createReporter(playback);
     // Remembered, because the element is already reset when the player closes.
     let position = 0;
     const state = () => ({
@@ -58,7 +52,7 @@ export function useProgressReporting(
       video.removeEventListener("playing", update);
       video.removeEventListener("pause", updateIfStarted);
       video.removeEventListener("seeked", updateIfStarted);
-      void reporter.stop(state()).then(markPlaybackStale);
+      void reporter.stop(state());
     };
-  }, [videoRef, itemId, playback]);
+  }, [videoRef, playback]);
 }

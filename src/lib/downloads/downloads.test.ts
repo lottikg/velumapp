@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadTitle, formatBytes, progressOf } from "./format";
+import { compareDownloads, downloadTitle, formatBytes, progressOf } from "./format";
 import { byLanguage, folderTitle } from "./plan";
 import type { Download, DownloadMeta } from "./types";
 
@@ -25,6 +25,15 @@ describe("downloads", () => {
     ).toBe("Dark S01E02 Lies");
     expect(folderTitle({ Type: "Movie", Name: "Duna", ProductionYear: 2021 })).toBe("Duna (2021)");
     expect(downloadTitle({ name: "Duna", year: 2021 } as DownloadMeta)).toBe("Duna (2021)");
+  });
+
+  it("keeps each series together, in episode order", () => {
+    const episode = (seriesName: string, season: number, number: number) =>
+      ({ name: "x", seriesName, season, episode: number }) as DownloadMeta;
+    const sorted = [episode("B", 1, 1), episode("A", 2, 1), { name: "Filme" } as DownloadMeta, episode("A", 1, 2)]
+      .sort(compareDownloads)
+      .map((m) => `${m.seriesName ?? m.name}${m.season ?? ""}${m.episode ?? ""}`);
+    expect(sorted).toEqual(["Filme", "A12", "A21", "B11"]);
   });
 
   it("matches the audio language in each episode", () => {

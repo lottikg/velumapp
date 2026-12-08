@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { DownloadItem } from "@/components/download/DownloadItem";
 import { Empty } from "@/components/media/States";
 import { useDownloads } from "@/hooks/useDownloads";
+import { useSyncProgress } from "@/hooks/useSyncProgress";
+import { compareDownloads } from "@/lib/downloads/format";
 import type { Download } from "@/lib/downloads/types";
 
 function Section({ title, items }: { title: string; items: Download[] }) {
@@ -21,6 +23,8 @@ function Section({ title, items }: { title: string; items: Download[] }) {
 export default function Downloads() {
   const { t } = useTranslation();
   const downloads = useDownloads();
+  // Does nothing without a session.
+  useSyncProgress();
   if (!downloads.length) return <Empty message={t("downloads.empty")} />;
   return (
     <div className="flex max-w-4xl flex-col gap-8">
@@ -32,9 +36,7 @@ export default function Downloads() {
         title={t("downloads.ready")}
         items={downloads
           .filter((d) => d.status === "completed")
-          .sort((a, b) => a.meta.name.localeCompare(b.meta.name))
-          .sort((a, b) => (a.meta.seriesName ?? "").localeCompare(b.meta.seriesName ?? ""))
-          .sort((a, b) => (a.meta.season ?? 0) - (b.meta.season ?? 0) || (a.meta.episode ?? 0) - (b.meta.episode ?? 0))}
+          .sort((a, b) => compareDownloads(a.meta, b.meta))}
       />
     </div>
   );

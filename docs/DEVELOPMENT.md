@@ -108,3 +108,17 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 8. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
 9. Repetir com a **versão instalada** (`bun run tauri build`), pois a origem da página muda
    em relação ao `tauri dev`.
+
+## Roteiro de validação da Fase 4
+
+1. Em Configurações, conferir e trocar a pasta de downloads.
+2. Baixar um filme com o áudio padrão (deve ser "Original") e o mesmo ou outro filme com o
+   outro áudio (deve ser "Convertido").
+3. Pausar, retomar e fechar o app no meio de um download de cada tipo; ao reabrir, deve
+   continuar de onde parou.
+4. Baixar uma temporada e conferir a ordem e a fila.
+5. **Desconectar a rede**, abrir o app e usar "Ver mídias baixadas". Reproduzir um original e um
+   convertido: áudio escolhido, legendas, avançar para pontos distantes.
+6. Assistir alguns minutos offline, reconectar e conferir a posição em outro client.
+7. Excluir e cancelar downloads; conferir os arquivos na pasta.
+8. Conferir no painel do Jellyfin que a transcodificação encerra após um download convertido.

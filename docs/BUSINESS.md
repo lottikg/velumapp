@@ -14,6 +14,11 @@ pelo responsável do projeto.
 | 2026-12-08 | A Home não terá a seção "Populares" |
 | 2026-12-08 | O usuário controla o tamanho e o estilo das legendas |
 | 2026-12-08 | Player web no desktop; mpv adiado |
+| 2026-12-08 | Download híbrido: original quando toca com o áudio desejado, convertido caso contrário |
+| 2026-12-08 | Baixam-se filmes, episódios e temporadas; música fica para depois do player de áudio |
+| 2026-12-08 | O progresso offline é enviado ao servidor; vence o registro mais recente |
+| 2026-12-08 | Cada usuário vê apenas os próprios downloads |
+| 2026-12-08 | "Mídias Baixadas" funciona sem conexão com o servidor |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)

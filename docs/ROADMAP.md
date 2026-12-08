@@ -43,9 +43,16 @@ O player web atendeu à biblioteca atual, então o **mpv** ficou de fora; reaval
 transcodificação frequente. No Linux, a reprodução ainda **não foi validada**: o WebKitGTK
 tem suporte irregular a codecs e HLS.
 
-## Fase 4: download offline
-`src-tauri/src/commands/downloads.rs` está reservado. Requisições em streaming, sem o
-timeout total usado hoje nas chamadas de API.
+## Fase 4: download offline (em andamento)
+
+- [x] Gerenciador no Rust: fila, retomada, exclusão
+- [x] Baixar filme, episódio ou temporada, com original ou convertido
+- [x] Página "Mídias Baixadas" e escolha da pasta
+- [x] Reprodução offline e acesso sem conexão
+- [x] Sincronização do progresso assistido offline
+- [ ] Validar no Windows 11, com o servidor real
+
+Fora do escopo: música; download enquanto o app está fechado.
 
 ## Fase 5: cast
 `src-tauri/src/commands/cast.rs` está reservado. O SDK web do Google Cast não deve

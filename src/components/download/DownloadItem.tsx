@@ -22,7 +22,8 @@ export function DownloadItem({ download }: { download: Download }) {
   const { t, i18n } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<AppError | null>(null);
-  const [noPoster, setNoPoster] = useState(false);
+  // The poster arrives with the download, so a miss is retried when it advances.
+  const [missedAt, setMissedAt] = useState<string | null>(null);
   const { status, meta } = download;
   const completed = status === "completed";
   const progress = progressOf(download);
@@ -36,6 +37,7 @@ export function DownloadItem({ download }: { download: Download }) {
   const details = [
     t(`downloads.kind.${download.kind}`),
     meta.audioLabel,
+    download.played && t("downloads.watched"),
     completed
       ? formatBytes(download.bytesDone, i18n.language)
       : [
@@ -50,16 +52,14 @@ export function DownloadItem({ download }: { download: Download }) {
   return (
     <li className="flex items-center gap-4 rounded-lg border bg-card p-3" aria-label={title}>
       <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-accent">
-        {noPoster ? (
+        {missedAt === status ? (
           <Clapperboard className="size-6 text-muted-foreground" aria-hidden />
         ) : (
           <img
-            // Retried when the download advances, as the poster arrives with it.
-            key={status}
             src={posterUrl(download.id)}
             alt=""
             className="size-full object-cover"
-            onError={() => setNoPoster(true)}
+            onError={() => setMissedAt(status)}
           />
         )}
       </div>

@@ -27,3 +27,10 @@ export function downloadTitle(meta: DownloadMeta): string {
     meta.season != null && meta.episode != null ? `S${pad(meta.season)}E${pad(meta.episode)}` : "";
   return [meta.seriesName, code, meta.name].filter(Boolean).join(" · ");
 }
+
+/** Movies first by name, then each series in episode order. */
+export const compareDownloads = (a: DownloadMeta, b: DownloadMeta) =>
+  (a.seriesName ?? "").localeCompare(b.seriesName ?? "") ||
+  (a.season ?? 0) - (b.season ?? 0) ||
+  (a.episode ?? 0) - (b.episode ?? 0) ||
+  a.name.localeCompare(b.name);

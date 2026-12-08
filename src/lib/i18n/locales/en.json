@@ -229,6 +229,8 @@
       "paused": "Paused",
       "failed": "Failed",
       "completed": "Completed"
-    }
+    },
+    "viewOffline": "Watch downloads",
+    "watched": "Watched"
   }
 }
