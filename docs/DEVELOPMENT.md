@@ -103,6 +103,8 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 5. Tela cheia no monitor principal; sair do player deve voltar à janela normal.
 6. Velocidade de 0,5× a 2×.
 7. Abertura/créditos, em um episódio que o servidor tenha marcado.
+   Aparência das legendas (menu de legendas ou Configurações): tamanhos e cores, em janela e
+   em tela cheia; a legenda sobe quando os controles aparecem; a escolha persiste ao reabrir.
 8. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
 9. Repetir com a **versão instalada** (`bun run tauri build`), pois a origem da página muda
    em relação ao `tauri dev`.

@@ -92,3 +92,12 @@
   border-radius: 999px;
   background: #fff;
 }
+
+/* Background follows each line of text, not the whole block. */
+.subtitle-cue {
+  white-space: pre-line;
+  background-color: var(--cue-background);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.35em;
+}

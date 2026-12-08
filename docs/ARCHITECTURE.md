@@ -107,6 +107,13 @@ Usa a API de Media Segments. O Jellyfin só tem esses dados se algo no servidor 
 último quarto do vídeo. O salto automático vem ligado (opção em Configurações) e acontece uma
 vez por trecho: voltando, o trecho é reproduzido e aparece o botão para pular.
 
+### Aparência das legendas
+A faixa fica em modo `hidden` (o navegador carrega e sincroniza) e o app desenha as falas
+em uma camada própria (`SubtitleOverlay`), porque o estilo nativo de `::cue` não controla
+bem posição e contorno. O texto escala com a altura do player e sobe quando os controles
+aparecem. A formatação básica do arquivo (itálico, negrito) é mantida; posicionamento por
+fala é ignorado. É uma preferência do dispositivo, não do usuário do Jellyfin.
+
 ### Faixa de áudio
 A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
 quando a faixa desejada é a que a webview tocaria sozinha (a primeira, se nenhuma outra

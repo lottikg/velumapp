@@ -5,9 +5,11 @@ import { useNavigate, useParams } from "react-router";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { Diagnostics } from "@/components/player/Diagnostics";
 import { PlayerControls, SEEK_SECONDS } from "@/components/player/PlayerControls";
+import { SubtitleStyleForm } from "@/components/player/SubtitleStyleForm";
 import { TrackMenu } from "@/components/player/TrackMenu";
 import { VideoPlayer } from "@/components/player/VideoPlayer";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useQuery } from "@/hooks/useQuery";
@@ -62,6 +64,7 @@ export default function Player() {
   // Per visit: the next film starts at normal speed.
   const [rate, setRate] = useState(1);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [styling, setStyling] = useState(false);
   const [notice, setNotice] = useNotice();
   const { volume, muted, setVolume, toggleMuted } = useUiStore();
   const fullscreen = useFullscreen();
@@ -135,7 +138,7 @@ export default function Player() {
     const action = actionFor(event);
     const target = event.target as HTMLElement;
     // Open menus handle their own keys; Space and Enter press a focused button.
-    if (!action || menuOpen || (event.key === " " && target.closest("button"))) return;
+    if (!action || menuOpen || styling || (event.key === " " && target.closest("button"))) return;
     event.preventDefault();
     wake();
     const element = video.current;
@@ -184,7 +187,7 @@ export default function Player() {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  const visible = !idle || state.paused || menuOpen || showInfo || !!error;
+  const visible = !idle || state.paused || menuOpen || styling || showInfo || !!error;
   const overlay = cn(
     "absolute inset-x-0 z-10 transition-opacity duration-200",
     visible ? "opacity-100" : "pointer-events-none opacity-0",
@@ -211,6 +214,7 @@ export default function Player() {
             volume={volume}
             muted={muted}
             rate={rate}
+            controlsVisible={visible}
             onFatalError={onFatalError}
           />
         )}
@@ -274,6 +278,15 @@ export default function Player() {
         </Button>
       )}
 
+      <Dialog open={styling} onOpenChange={setStyling}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl" aria-describedby={undefined}>
+          <DialogHeader>
+            <DialogTitle>{t("subtitleStyle.title")}</DialogTitle>
+          </DialogHeader>
+          <SubtitleStyleForm />
+        </DialogContent>
+      </Dialog>
+
       {!error && player.playback && (
         <div className={cn(overlay, "bottom-0 bg-gradient-to-t from-black/90")}>
           <PlayerControls
@@ -308,6 +321,7 @@ export default function Player() {
                 ]}
                 onChange={(value) => setSubtitle(value === OFF ? null : Number(value))}
                 onOpenChange={setMenuOpen}
+                action={{ label: t("subtitleStyle.title"), run: () => setStyling(true) }}
               />
             )}
             <TrackMenu

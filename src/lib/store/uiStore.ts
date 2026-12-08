@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Language } from "@/lib/i18n/languages";
+import { DEFAULT_SUBTITLE_STYLE, type SubtitleStyle } from "@/lib/utils/subtitleStyle";
 
 interface UiState {
   sidebarCollapsed: boolean;
@@ -10,6 +11,8 @@ interface UiState {
   volume: number;
   muted: boolean;
   autoSkip: boolean;
+  subtitleStyle: SubtitleStyle;
+  setSubtitleStyle: (style: SubtitleStyle) => void;
   setAutoSkip: (autoSkip: boolean) => void;
   toggleSidebar: () => void;
   setVolume: (volume: number) => void;
@@ -27,6 +30,8 @@ export const useUiStore = create<UiState>()(
       volume: 1,
       muted: false,
       autoSkip: true,
+      subtitleStyle: DEFAULT_SUBTITLE_STYLE,
+      setSubtitleStyle: (subtitleStyle) => set({ subtitleStyle }),
       setAutoSkip: (autoSkip) => set({ autoSkip }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setLanguage: (language) => set({ language }),

@@ -32,7 +32,9 @@ transcodifica com aceleração de hardware.
 - [x] Velocidade de reprodução (0,5× a 2×)
 - [x] Sincronização de progresso com o servidor
 - [x] Pular intro/créditos (Media Segments, com capítulos nomeados como alternativa)
-- [ ] Validar progresso, controles e saltos no Windows 11
+- [x] Validar progresso, controles e saltos no Windows 11
+- [x] Tamanho e estilo das legendas
+- [ ] Validar a aparência das legendas no Windows 11
 
 **mpv** só entra se o protótipo mostrar problemas, como transcodificação frequente. No
 Linux o risco continua: o WebKitGTK tem suporte irregular a codecs e HLS.

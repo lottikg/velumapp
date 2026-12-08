@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { ActivePlayback } from "@/hooks/usePlayer";
 import { useProgressReporting } from "@/hooks/useProgressReporting";
+import { SubtitleOverlay } from "./SubtitleOverlay";
 
 const TICKS_PER_SECOND = 10_000_000;
 
@@ -13,11 +14,12 @@ interface Props {
   volume: number;
   muted: boolean;
   rate: number;
+  controlsVisible: boolean;
   onFatalError: (detail: string) => void;
 }
 
 /** HTML5 video, with hls.js for converted streams. */
-export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, volume, muted, rate, onFatalError }: Props) {
+export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, volume, muted, rate, controlsVisible, onFatalError }: Props) {
   const url = playback.baseUrl + playback.path;
   // Fixed for the life of this player: later changes must not reload the video.
   const [start] = useState(() => startTicks / TICKS_PER_SECOND);
@@ -72,7 +74,8 @@ export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, 
 
   const showSubtitle = () => {
     for (const track of Array.from(videoRef.current!.textTracks)) {
-      track.mode = track.id === String(subtitle) ? "showing" : "disabled";
+      // "hidden" loads and times the cues; SubtitleOverlay draws them.
+      track.mode = track.id === String(subtitle) ? "hidden" : "disabled";
     }
   };
   useEffect(showSubtitle, [subtitle, videoRef]);
@@ -89,6 +92,7 @@ export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, 
   }, [rate, videoRef]);
 
   return (
+    <>
     <video
       ref={videoRef}
       className="size-full bg-black"
@@ -114,5 +118,7 @@ export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, 
         />
       ))}
     </video>
+    <SubtitleOverlay videoRef={videoRef} subtitle={subtitle} raised={controlsVisible} />
+    </>
   );
 }

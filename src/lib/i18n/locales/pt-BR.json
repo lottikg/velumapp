@@ -164,5 +164,37 @@
     "skipCredits": "Pular créditos",
     "skippedIntro": "Abertura pulada",
     "skippedCredits": "Créditos pulados"
+  },
+  "subtitleStyle": {
+    "title": "Aparência das legendas",
+    "preview": "Assim ficam as legendas",
+    "size": "Tamanho",
+    "color": "Cor",
+    "background": "Fundo",
+    "edge": "Borda",
+    "font": "Fonte",
+    "position": "Posição",
+    "reset": "Restaurar padrão",
+    "values": {
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "huge": "Muito grande",
+      "white": "Branco",
+      "yellow": "Amarelo",
+      "cyan": "Ciano",
+      "gray": "Cinza",
+      "none": "Nenhum",
+      "translucent": "Translúcido",
+      "solid": "Sólido",
+      "outline": "Contorno",
+      "shadow": "Sombra",
+      "sans": "Sem serifa",
+      "serif": "Com serifa",
+      "mono": "Monoespaçada",
+      "bottom": "Inferior",
+      "raised": "Elevada",
+      "top": "Superior"
+    }
   }
 }

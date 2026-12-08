@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { LanguageSelect } from "@/components/LanguageSelect";
+import { SubtitleStyleForm } from "@/components/player/SubtitleStyleForm";
 import { ServerCard } from "@/components/server/ServerCard";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,8 @@ export default function Settings() {
           </div>
           <Switch id="auto-skip" checked={autoSkip} onCheckedChange={setAutoSkip} />
         </div>
+        <h3 className="mt-3 font-medium">{t("subtitleStyle.title")}</h3>
+        <SubtitleStyleForm />
       </section>
       <section className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">{t("common.language")}</h2>

@@ -164,5 +164,37 @@
     "skipCredits": "Skip credits",
     "skippedIntro": "Intro skipped",
     "skippedCredits": "Credits skipped"
+  },
+  "subtitleStyle": {
+    "title": "Subtitle appearance",
+    "preview": "This is how subtitles look",
+    "size": "Size",
+    "color": "Color",
+    "background": "Background",
+    "edge": "Edge",
+    "font": "Font",
+    "position": "Position",
+    "reset": "Restore defaults",
+    "values": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Very large",
+      "white": "White",
+      "yellow": "Yellow",
+      "cyan": "Cyan",
+      "gray": "Gray",
+      "none": "None",
+      "translucent": "Translucent",
+      "solid": "Solid",
+      "outline": "Outline",
+      "shadow": "Shadow",
+      "sans": "Sans serif",
+      "serif": "Serif",
+      "mono": "Monospace",
+      "bottom": "Bottom",
+      "raised": "Raised",
+      "top": "Top"
+    }
   }
 }

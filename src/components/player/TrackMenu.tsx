@@ -4,7 +4,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
+  DropdownMenuItem,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -16,6 +18,7 @@ export function TrackMenu({
   options,
   onChange,
   onOpenChange,
+  action,
 }: {
   label: string;
   icon: ReactNode;
@@ -23,6 +26,8 @@ export function TrackMenu({
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   onOpenChange: (open: boolean) => void;
+  /** Extra entry below the options. */
+  action?: { label: string; run: () => void };
 }) {
   return (
     <DropdownMenu onOpenChange={onOpenChange}>
@@ -45,6 +50,12 @@ export function TrackMenu({
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        {action && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={action.run}>{action.label}</DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
