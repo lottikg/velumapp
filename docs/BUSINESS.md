@@ -13,6 +13,7 @@ pelo responsável do projeto.
 | 2026-12-08 | Visual apenas escuro, no estilo Netflix/Plex |
 | 2026-12-08 | A Home não terá a seção "Populares" |
 | 2026-12-08 | O usuário controla o tamanho e o estilo das legendas |
+| 2026-12-08 | Player web no desktop; mpv adiado |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)

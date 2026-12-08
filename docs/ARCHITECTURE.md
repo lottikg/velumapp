@@ -69,7 +69,7 @@ porta na máquina.
 - A `tag` muda quando a imagem muda, então a resposta é marcada como imutável.
 - Só respostas `image/*` são repassadas.
 
-## Streaming de vídeo (protótipo da Fase 3)
+## Streaming de vídeo (Fase 3)
 
 `<video>` e `hls.js` precisam de uma URL HTTP com suporte a `Range`, então o Rust abre um
 proxy em `127.0.0.1`, em porta aleatória (`src-tauri/src/stream.rs`). O protocolo

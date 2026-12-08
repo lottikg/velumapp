@@ -19,7 +19,7 @@
 "Populares" foi retirada do escopo. Reproduzir e baixar aparecem desativados até as Fases
 3 e 4. A página "Mídias Baixadas" faz parte da Fase 4.
 
-## Fase 3: player (em andamento)
+## Fase 3: player (concluída)
 
 Primeiro o caminho web, porque a biblioteca atual é 1080p com legendas SRT e o servidor
 transcodifica com aceleração de hardware.
@@ -27,17 +27,21 @@ transcodifica com aceleração de hardware.
 - [x] Proxy de streaming, direct play com fallback para transcodificação, legendas externas
 - [x] Filmes e legendas validados no Windows 11 com o player web
 - [x] Escolha da faixa de áudio
-- [ ] Validar a versão instalada
+- [x] Validar a versão instalada
 - [x] Controles próprios, tela cheia e atalhos de teclado
 - [x] Velocidade de reprodução (0,5× a 2×)
 - [x] Sincronização de progresso com o servidor
 - [x] Pular intro/créditos (Media Segments, com capítulos nomeados como alternativa)
 - [x] Validar progresso, controles e saltos no Windows 11
 - [x] Tamanho e estilo das legendas
-- [ ] Validar a aparência das legendas no Windows 11
+- [x] Validar a aparência das legendas no Windows 11
 
-**mpv** só entra se o protótipo mostrar problemas, como transcodificação frequente. No
-Linux o risco continua: o WebKitGTK tem suporte irregular a codecs e HLS.
+Limitações conhecidas: legendas `.ass` perdem a formatação e legendas em imagem (PGS,
+VobSub) não são exibidas.
+
+O player web atendeu à biblioteca atual, então o **mpv** ficou de fora; reavaliar se surgir
+transcodificação frequente. No Linux, a reprodução ainda **não foi validada**: o WebKitGTK
+tem suporte irregular a codecs e HLS.
 
 ## Fase 4: download offline
 `src-tauri/src/commands/downloads.rs` está reservado. Requisições em streaming, sem o
