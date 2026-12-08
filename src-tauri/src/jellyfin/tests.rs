@@ -9,10 +9,23 @@ use super::*;
 
 /// Minimal one-shot HTTP server. Returns its base URL and the raw request.
 fn serve(status: &str, extra_headers: &str, body: &str) -> (String, mpsc::Receiver<String>) {
+    respond_once(status, "application/json", extra_headers, body)
+}
+
+fn serve_typed(status: &str, content_type: &str, body: &str) -> (String, mpsc::Receiver<String>) {
+    respond_once(status, content_type, "", body)
+}
+
+fn respond_once(
+    status: &str,
+    content_type: &str,
+    extra_headers: &str,
+    body: &str,
+) -> (String, mpsc::Receiver<String>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let response = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n{extra_headers}\r\n{body}",
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n{extra_headers}\r\n{body}",
         body.len()
     );
     let (tx, rx) = mpsc::channel();
@@ -196,4 +209,24 @@ async fn probes_a_real_server() {
     let url = std::env::var("VELUM_TEST_SERVER").expect("VELUM_TEST_SERVER");
     let info = probe(&url, false).await.unwrap();
     println!("{info:?}");
+}
+
+#[tokio::test]
+async fn images_are_fetched_without_credentials() {
+    let (url, request) = serve_typed("200 OK", "image/png", "png");
+    let image = image(&url, false, "/Items/a/Images/Primary").await.unwrap();
+    assert_eq!(image.bytes, b"png");
+    assert!(
+        !request
+            .recv()
+            .unwrap()
+            .to_lowercase()
+            .contains("authorization")
+    );
+}
+
+#[tokio::test]
+async fn non_image_responses_are_refused() {
+    let (url, _) = serve("200 OK", "", "<html>");
+    assert!(image(&url, false, "/Items/a/Images/Primary").await.is_err());
 }
