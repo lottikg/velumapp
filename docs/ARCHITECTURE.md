@@ -54,10 +54,32 @@ administradores) chegariam ao JavaScript. Se isso passar a importar, a solução
 lista de endpoints permitidos.
 
 ### Certificado inválido
-Opção por servidor, desligada por padrão. Vale para todas as chamadas feitas pelo Rust.
-`<img>` e `<video>` não passam pelo Rust: na Fase 2 será necessário um proxy local (ou
-protocolo customizado) para pôsteres e streaming. Esse proxy também evita colocar o token
-na URL da mídia.
+Opção por servidor, desligada por padrão. Vale para todas as chamadas feitas pelo Rust,
+inclusive imagens. O streaming de vídeo (Fase 3) ainda precisará de solução própria.
+
+## Imagens
+
+`<img>` usa o protocolo `velum-img` (`src-tauri/src/media.rs`), e o download é feito pelo
+Rust. Foi escolhido um protocolo customizado em vez de um proxy HTTP local, para não abrir
+porta na máquina.
+
+- Formato único aceito: `serverId/itemId/tipo/tag/larguraMáxima`. A webview não consegue
+  usá-lo para buscar URLs arbitrárias.
+- Nenhum token é enviado: o Jellyfin serve imagens sem autenticação.
+- A `tag` muda quando a imagem muda, então a resposta é marcada como imutável.
+- Só respostas `image/*` são repassadas.
+
+## Biblioteca (Fase 2)
+
+- Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.
+- `useQuery` e `usePagedQuery` fazem carga, erro com retry e um cache em memória de 5
+  minutos, apagado a cada troca de sessão. É o que permite voltar à lista na mesma posição.
+  Se as necessidades crescerem (invalidação após reprodução, por exemplo), vale considerar
+  o TanStack Query.
+- Listas carregam 60 itens por vez, conforme a rolagem. Não há virtualização; avaliar se
+  bibliotecas muito grandes ficarem lentas.
+- Filtros e ordenação ficam na URL; o modo grade/lista é uma preferência salva.
+- Um `401` durante a navegação refaz o fluxo de sessão.
 
 ## Fluxo de sessão
 

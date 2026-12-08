@@ -79,3 +79,13 @@ VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --n
 5. Adicionar um segundo usuário e alternar entre os dois.
 6. Desligar a rede, abrir o app e usar "Tentar novamente".
 7. Editar o nome do servidor, trocar o idioma, sair e remover o servidor.
+
+## Roteiro de validação da Fase 2
+
+1. Home: as duas seções mostram pôsteres, e "Continuar Assistindo" mostra o progresso.
+2. Filmes: rolar até o fim; conferir os selos 4K/HDR em itens que você conhece.
+3. Combinar ordenação e filtros; alternar entre grade e lista.
+4. Abrir um item, voltar e conferir se a posição foi mantida.
+5. Séries: trocar de temporada e abrir um episódio.
+6. Música: abrir um álbum e um artista.
+7. Busca (`Ctrl+K`): buscar um filme, uma série e um artista.

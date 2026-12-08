@@ -7,10 +7,17 @@
 - [x] Health check
 - [x] Validação manual no Windows 11 com um servidor real
 
-## Fase 2: biblioteca e navegação
-Home, Filmes, Séries, Música, busca, filtros e detalhe de mídia.
-- Proxy local para imagens (certificado inválido e token fora da URL); ajustar a CSP.
-- "Populares": o Jellyfin não tem um endpoint óbvio; definir critério (nota ou reproduções).
+## Fase 2: biblioteca e navegação (implementada, falta validar no Windows 11)
+- [x] Home com "Continuar Assistindo" e "Adicionados Recentemente"
+- [x] Filmes, Séries e Música (álbuns, artistas e faixas)
+- [x] Selos de qualidade, grade e lista, ordenação e filtros
+- [x] Busca global
+- [x] Detalhe com sinopse, elenco e episódios
+- [x] Imagens via Rust
+- [ ] Validação manual no Windows 11 com um servidor real
+
+"Populares" foi retirada do escopo. Reproduzir e baixar aparecem desativados até as Fases
+3 e 4. A página "Mídias Baixadas" faz parte da Fase 4.
 
 ## Fase 3: player
 - **Maior risco do projeto.** WebKitGTK tem suporte irregular a codecs e HLS. Avaliar mpv

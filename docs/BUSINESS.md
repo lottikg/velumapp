@@ -11,6 +11,8 @@ pelo responsável do projeto.
 | 2026-12-08 | Primeiro Windows 11 e Linux; Android e iOS no futuro |
 | 2026-12-08 | Interface em português (Brasil) e inglês desde o início |
 | 2026-12-08 | Visual apenas escuro, no estilo Netflix/Plex |
+| 2026-12-08 | A Home não terá a seção "Populares" |
+| 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)
 
