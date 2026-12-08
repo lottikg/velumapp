@@ -7,23 +7,32 @@
 - [x] Health check
 - [x] Validação manual no Windows 11 com um servidor real
 
-## Fase 2: biblioteca e navegação (implementada, falta validar no Windows 11)
+## Fase 2: biblioteca e navegação (concluída)
 - [x] Home com "Continuar Assistindo" e "Adicionados Recentemente"
 - [x] Filmes, Séries e Música (álbuns, artistas e faixas)
 - [x] Selos de qualidade, grade e lista, ordenação e filtros
 - [x] Busca global
 - [x] Detalhe com sinopse, elenco e episódios
 - [x] Imagens via Rust
-- [ ] Validação manual no Windows 11 com um servidor real
+- [x] Validação manual no Windows 11 com um servidor real
 
 "Populares" foi retirada do escopo. Reproduzir e baixar aparecem desativados até as Fases
 3 e 4. A página "Mídias Baixadas" faz parte da Fase 4.
 
-## Fase 3: player
-- **Maior risco do projeto.** WebKitGTK tem suporte irregular a codecs e HLS. Avaliar mpv
-  como player principal no desktop, atrás de uma interface comum com o player web.
-  Fazer um protótipo antes de começar a fase.
-- Pular intro/créditos: preferir a API de Media Segments a capítulos.
+## Fase 3: player (protótipo em avaliação)
+
+Primeiro o caminho web, porque a biblioteca atual é 1080p com legendas SRT e o servidor
+transcodifica com aceleração de hardware.
+
+- [x] Proxy de streaming, direct play com fallback para transcodificação, legendas externas
+- [ ] **Decisão:** avaliar o protótipo no Windows 11 (desenvolvimento **e** instalador)
+- [ ] Controles próprios, tela cheia e atalhos de teclado
+- [ ] Faixa de áudio e velocidade de reprodução
+- [ ] Sincronização de progresso com o servidor
+- [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)
+
+**mpv** só entra se o protótipo mostrar problemas, como transcodificação frequente. No
+Linux o risco continua: o WebKitGTK tem suporte irregular a codecs e HLS.
 
 ## Fase 4: download offline
 `src-tauri/src/commands/downloads.rs` está reservado. Requisições em streaming, sem o

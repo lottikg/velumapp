@@ -55,7 +55,7 @@ lista de endpoints permitidos.
 
 ### Certificado inválido
 Opção por servidor, desligada por padrão. Vale para todas as chamadas feitas pelo Rust,
-inclusive imagens. O streaming de vídeo (Fase 3) ainda precisará de solução própria.
+inclusive imagens e streaming de vídeo.
 
 ## Imagens
 
@@ -68,6 +68,24 @@ porta na máquina.
 - Nenhum token é enviado: o Jellyfin serve imagens sem autenticação.
 - A `tag` muda quando a imagem muda, então a resposta é marcada como imutável.
 - Só respostas `image/*` são repassadas.
+
+## Streaming de vídeo (protótipo da Fase 3)
+
+`<video>` e `hls.js` precisam de uma URL HTTP com suporte a `Range`, então o Rust abre um
+proxy em `127.0.0.1`, em porta aleatória (`src-tauri/src/stream.rs`). O protocolo
+customizado usado nas imagens não faz streaming.
+
+- Cada reprodução tem um segredo aleatório no caminho, descartado ao sair do player.
+- Só `GET`/`HEAD` abaixo de `/videos/`; `api_key` na URL é removido e o token vai no
+  cabeçalho.
+- CORS liberado apenas para as origens da própria aplicação.
+- Redirecionamentos não são seguidos.
+- O `PlaybackInfo` do Jellyfin devolve o token dentro da URL de transcodificação. O Rust
+  **mascara o token em toda resposta** enviada à webview, inclusive em playlists HLS.
+
+O perfil enviado ao servidor é montado a partir do que a webview informa suportar. Direct
+play é preferido; se falhar na reprodução, o app pede um stream convertido. O protótipo
+**não altera** o estado "assistido" nem a posição salva: apenas retoma de onde estava.
 
 ## Biblioteca (Fase 2)
 

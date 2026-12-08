@@ -89,3 +89,16 @@ VELUM_TEST_SERVER=https://seu.servidor cargo test probes_a_real -- --ignored --n
 5. Séries: trocar de temporada e abrir um episódio.
 6. Música: abrir um álbum e um artista.
 7. Busca (`Ctrl+K`): buscar um filme, uma série e um artista.
+
+## Avaliação do protótipo do player
+
+Abra um filme ou episódio, clique em **Reproduzir** e use o botão **i** (informações).
+
+1. Testar alguns filmes diferentes e anotar o `method`: `DirectPlay`, `DirectStream`
+   (só troca container ou áudio) ou `Transcode`.
+2. Avançar e voltar na linha do tempo, inclusive para pontos distantes.
+3. Ativar uma legenda e conferir acentos e sincronia.
+4. Começar um item já iniciado em outro client: deve retomar na posição.
+5. Conferir no painel do Jellyfin que a transcodificação para ao sair do player.
+6. Repetir ao menos um filme com a **versão instalada** (`bun run tauri build`), pois a
+   origem da página muda em relação ao `tauri dev`.
