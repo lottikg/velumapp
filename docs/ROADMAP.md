@@ -43,14 +43,14 @@ O player web atendeu à biblioteca atual, então o **mpv** ficou de fora; reaval
 transcodificação frequente. No Linux, a reprodução ainda **não foi validada**: o WebKitGTK
 tem suporte irregular a codecs e HLS.
 
-## Fase 4: download offline (em andamento)
+## Fase 4: download offline (concluída)
 
 - [x] Gerenciador no Rust: fila, retomada, exclusão
 - [x] Baixar filme, episódio ou temporada, com original ou convertido
 - [x] Página "Mídias Baixadas" e escolha da pasta
 - [x] Reprodução offline e acesso sem conexão
 - [x] Sincronização do progresso assistido offline
-- [ ] Validar no Windows 11, com o servidor real
+- [x] Validar no Windows 11, com o servidor real (`tauri dev` e app compilado)
 
 Fora do escopo: música; download enquanto o app está fechado.
 
