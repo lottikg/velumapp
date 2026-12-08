@@ -28,7 +28,7 @@ transcodifica com aceleração de hardware.
 - [x] Filmes e legendas validados no Windows 11 com o player web
 - [x] Escolha da faixa de áudio
 - [ ] Validar a versão instalada
-- [ ] Controles próprios, tela cheia e atalhos de teclado
+- [x] Controles próprios, tela cheia e atalhos de teclado
 - [ ] Velocidade de reprodução
 - [x] Sincronização de progresso com o servidor
 - [ ] Pular intro/créditos (preferir a API de Media Segments a capítulos)

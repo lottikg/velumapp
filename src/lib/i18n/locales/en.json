@@ -145,6 +145,16 @@
     "noSubtitles": "No subtitles",
     "diagnostics": "Playback information",
     "copy": "Copy",
-    "audio": "Audio"
+    "audio": "Audio",
+    "seek": "Seek",
+    "play": "Play",
+    "pause": "Pause",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "volume": "Volume",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen"
   }
 }

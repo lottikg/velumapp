@@ -77,3 +77,18 @@
     @apply h-full overflow-hidden;
   }
 }
+
+/* Seek and volume bars; the fill is painted by an inline gradient. */
+.player-range {
+  appearance: none;
+  height: 0.3rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.player-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 999px;
+  background: #fff;
+}

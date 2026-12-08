@@ -7,7 +7,11 @@ interface UiState {
   /** `null` follows the operating system language. */
   language: Language | null;
   libraryView: "grid" | "list";
+  volume: number;
+  muted: boolean;
   toggleSidebar: () => void;
+  setVolume: (volume: number) => void;
+  toggleMuted: () => void;
   setLibraryView: (view: "grid" | "list") => void;
   setLanguage: (language: Language) => void;
 }
@@ -18,9 +22,14 @@ export const useUiStore = create<UiState>()(
       sidebarCollapsed: false,
       language: null,
       libraryView: "grid",
+      volume: 1,
+      muted: false,
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setLanguage: (language) => set({ language }),
       setLibraryView: (libraryView) => set({ libraryView }),
+      // Changing the volume also unmutes.
+      setVolume: (volume) => set({ volume: Math.min(1, Math.max(0, volume)), muted: false }),
+      toggleMuted: () => set((s) => ({ muted: !s.muted })),
     }),
     { name: "velum.ui" },
   ),

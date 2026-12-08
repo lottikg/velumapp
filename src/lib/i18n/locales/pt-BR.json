@@ -145,6 +145,16 @@
     "noSubtitles": "Sem legendas",
     "diagnostics": "Informações de reprodução",
     "copy": "Copiar",
-    "audio": "Áudio"
+    "audio": "Áudio",
+    "seek": "Posição",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "back10": "Voltar 10 segundos",
+    "forward10": "Avançar 10 segundos",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "volume": "Volume",
+    "fullscreen": "Tela cheia",
+    "exitFullscreen": "Sair da tela cheia"
   }
 }

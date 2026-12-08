@@ -92,6 +92,14 @@ um vídeo, perdem-se no máximo os últimos 10 s.
 O perfil enviado ao servidor é montado a partir do que a webview informa suportar. Direct
 play é preferido; se falhar na reprodução, o app pede um stream convertido.
 
+### Controles
+Controles próprios sobre o `<video>`, ocultos após 3 s sem atividade. A tela cheia é a da
+janela do Tauri (permissão `core:window:allow-set-fullscreen`), porque a da webview não
+redimensiona a janela. Volume e mudo são preferências salvas.
+
+Atalhos (`src/lib/utils/playerKeys.ts`): Espaço (play/pause), ←/→ (10 s), ↑/↓ (volume),
+M (mudo), F (tela cheia), Esc (sair dela), S (próxima legenda), A (próximo áudio).
+
 ### Faixa de áudio
 A webview não permite escolher a faixa dentro do arquivo original. Direct play só é usado
 quando a faixa desejada é a que a webview tocaria sozinha (a primeira, se nenhuma outra

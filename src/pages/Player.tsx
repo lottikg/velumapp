@@ -1,21 +1,55 @@
-import { ArrowLeft, Info } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowLeft, AudioLines, Captions, Info, LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { Diagnostics } from "@/components/player/Diagnostics";
+import { PlayerControls, SEEK_SECONDS } from "@/components/player/PlayerControls";
+import { TrackMenu } from "@/components/player/TrackMenu";
 import { VideoPlayer } from "@/components/player/VideoPlayer";
 import { Button } from "@/components/ui/button";
-import { TrackSelect } from "@/components/player/TrackSelect";
+import { useFullscreen } from "@/hooks/useFullscreen";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useQuery } from "@/hooks/useQuery";
+import { useVideoState } from "@/hooks/useVideoState";
 import { fetchItem } from "@/lib/jellyfin/items";
 import { audioTracks } from "@/lib/jellyfin/playback";
+import { useUiStore } from "@/lib/store/uiStore";
+import { cn } from "@/lib/utils";
 import { titleOf } from "@/lib/utils/media";
+import { actionFor, nextOf } from "@/lib/utils/playerKeys";
 
 const OFF = "off";
+const HIDE_AFTER_MS = 3000;
+const VOLUME_STEP = 0.05;
 
-/** Playback prototype: native controls plus subtitles and diagnostics. */
+/** Short on-screen confirmation of a keyboard action. */
+function useNotice() {
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 1500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  return [notice, setNotice] as const;
+}
+
+/** Controls fade out while playing without mouse or keyboard activity. */
+function useIdle() {
+  const [idle, setIdle] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const wake = useCallback(() => {
+    setIdle(false);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setIdle(true), HIDE_AFTER_MS);
+  }, []);
+  useEffect(() => {
+    wake();
+    return () => clearTimeout(timer.current);
+  }, [wake]);
+  return { idle, wake };
+}
+
 export default function Player() {
   const { id = "" } = useParams();
   const { t } = useTranslation();
@@ -23,12 +57,23 @@ export default function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [subtitle, setSubtitle] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notice, setNotice] = useNotice();
+  const { volume, muted, setVolume, toggleMuted } = useUiStore();
+  const fullscreen = useFullscreen();
+  const { idle, wake } = useIdle();
 
   // Not cached: the resume position must be current.
   const [visit] = useState(() => Date.now());
   const item = useQuery(`play|${id}|${visit}`, (context) => fetchItem(context, id));
-  const startTicks = item.data ? (item.data.UserData?.PlaybackPositionTicks ?? 0) : null;
+  // Fixed at the first load: reloading the item must not restart the stream.
+  const initialTicks = useRef<number | null>(null);
+  if (initialTicks.current === null && item.data) {
+    initialTicks.current = item.data.UserData?.PlaybackPositionTicks ?? 0;
+  }
+  const startTicks = initialTicks.current;
   const player = usePlayer(id, startTicks);
+  const state = useVideoState(video, player.playback);
 
   // Where to resume when the stream has to be requested again.
   const resumeAt = useRef<number | null>(null);
@@ -45,44 +90,127 @@ export default function Player() {
 
   const error = item.error ?? player.error;
   const audio = player.playback ? audioTracks(player.playback.source) : [];
+  const subtitles = player.playback?.subtitles ?? [];
+
+  const togglePlay = () => {
+    const element = video.current;
+    if (!element) return;
+    if (element.paused) void element.play();
+    else element.pause();
+  };
+  const seek = (seconds: number) => {
+    const element = video.current;
+    if (!element?.duration) return;
+    element.currentTime = Math.min(element.duration, Math.max(0, seconds));
+  };
+  const selectAudio = (index: number) => {
+    if (index === player.playback?.audioIndex) return;
+    rememberPosition();
+    player.selectAudio(index);
+  };
+  const subtitleLabel = (index: number | null) =>
+    subtitles.find((s) => s.index === index)?.label ?? t("player.noSubtitles");
+
+  const onKey = (event: KeyboardEvent) => {
+    const action = actionFor(event);
+    const target = event.target as HTMLElement;
+    // Open menus handle their own keys; Space and Enter press a focused button.
+    if (!action || menuOpen || (event.key === " " && target.closest("button"))) return;
+    event.preventDefault();
+    wake();
+    const element = video.current;
+    switch (action) {
+      case "togglePlay":
+        return togglePlay();
+      case "seekBack":
+        return element && seek(element.currentTime - SEEK_SECONDS);
+      case "seekForward":
+        return element && seek(element.currentTime + SEEK_SECONDS);
+      case "volumeUp":
+      case "volumeDown": {
+        const next = volume + (action === "volumeUp" ? VOLUME_STEP : -VOLUME_STEP);
+        setVolume(next);
+        return setNotice(`${t("player.volume")} ${Math.round(Math.min(1, Math.max(0, next)) * 100)}%`);
+      }
+      case "toggleMute":
+        return toggleMuted();
+      case "toggleFullscreen":
+        return fullscreen.toggle();
+      case "exitFullscreen":
+        return fullscreen.exit();
+      case "nextSubtitle": {
+        if (!subtitles.length) return;
+        const next = nextOf([null, ...subtitles.map((s) => s.index)], subtitle);
+        setSubtitle(next);
+        return setNotice(`${t("player.subtitles")}: ${subtitleLabel(next)}`);
+      }
+      case "nextAudio": {
+        const current = player.playback?.audioIndex;
+        if (audio.length < 2 || current == null) return;
+        const next = nextOf(
+          audio.map((a) => a.index),
+          current,
+        );
+        selectAudio(next);
+        return setNotice(`${t("player.audio")}: ${audio.find((a) => a.index === next)?.label}`);
+      }
+    }
+  };
+  const latestKey = useRef(onKey);
+  latestKey.current = onKey;
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => latestKey.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const visible = !idle || state.paused || menuOpen || showInfo || !!error;
+  const overlay = cn(
+    "absolute inset-x-0 z-10 transition-opacity duration-200",
+    visible ? "opacity-100" : "pointer-events-none opacity-0",
+  );
 
   return (
-    <div className="flex h-full flex-col bg-black">
-      <header className="flex items-center gap-3 p-2">
+    <div
+      className={cn("relative h-full overflow-hidden bg-black", !visible && "cursor-none")}
+      onMouseMove={wake}
+      // Mouse clicks must not move focus away from the shortcuts.
+      onMouseDown={(event) => {
+        if ((event.target as HTMLElement).closest("button")) event.preventDefault();
+      }}
+    >
+      <div className="absolute inset-0" onClick={togglePlay} onDoubleClick={fullscreen.toggle}>
+        {!error && player.playback && (
+          <VideoPlayer
+            key={player.playback.baseUrl}
+            itemId={id}
+            playback={player.playback}
+            videoRef={video}
+            startTicks={resumeAt.current ?? startTicks ?? 0}
+            subtitle={subtitle}
+            volume={volume}
+            muted={muted}
+            onFatalError={onFatalError}
+          />
+        )}
+      </div>
+
+      {!error && (!player.playback || state.waiting) && (
+        <div role="status" className="pointer-events-none absolute inset-0 grid place-items-center">
+          <LoaderCircle className="size-10 animate-spin" />
+          <span className="sr-only">{t("common.loading")}</span>
+        </div>
+      )}
+
+      <header className={cn(overlay, "top-0 flex items-center gap-3 bg-gradient-to-b from-black/80 p-2 pb-8")}>
         <Button variant="ghost" onClick={() => navigate(-1)}>
           <ArrowLeft />
           {t("common.back")}
         </Button>
         <h1 className="min-w-0 flex-1 truncate font-medium">
-          {item.data && [titleOf(item.data), item.data.SeriesName && item.data.Name]
-            .filter(Boolean)
-            .join(" · ")}
+          {item.data &&
+            [titleOf(item.data), item.data.SeriesName && item.data.Name].filter(Boolean).join(" · ")}
         </h1>
-        {audio.length > 1 && (
-          <TrackSelect
-            label={t("player.audio")}
-            value={String(player.playback?.audioIndex)}
-            options={audio.map((track) => ({ value: String(track.index), label: track.label }))}
-            onChange={(value) => {
-              rememberPosition();
-              player.selectAudio(Number(value));
-            }}
-          />
-        )}
-        {!!player.playback?.subtitles.length && (
-          <TrackSelect
-            label={t("player.subtitles")}
-            value={subtitle === null ? OFF : String(subtitle)}
-            options={[
-              { value: OFF, label: t("player.noSubtitles") },
-              ...player.playback.subtitles.map((track) => ({
-                value: String(track.index),
-                label: track.label,
-              })),
-            ]}
-            onChange={(value) => setSubtitle(value === OFF ? null : Number(value))}
-          />
-        )}
         <Button
           variant={showInfo ? "secondary" : "ghost"}
           size="icon"
@@ -95,32 +223,63 @@ export default function Player() {
         </Button>
       </header>
 
-      <div className="relative min-h-0 flex-1">
-        {error ? (
-          <div className="mx-auto max-w-md p-6">
-            <ErrorAlert error={error} onRetry={item.error ? item.retry : player.retry} />
-          </div>
-        ) : player.playback ? (
-          <VideoPlayer
-            key={player.playback.baseUrl}
-            itemId={id}
-            playback={player.playback}
-            videoRef={video}
-            startTicks={resumeAt.current ?? startTicks ?? 0}
-            subtitle={subtitle}
-            onFatalError={onFatalError}
-          />
-        ) : (
-          <p role="status" className="p-8 text-center text-muted-foreground">
-            {t("common.loading")}
-          </p>
-        )}
-        {showInfo && player.playback && (
-          <div className="absolute top-2 right-2">
-            <Diagnostics playback={player.playback} videoRef={video} />
-          </div>
-        )}
-      </div>
+      {error && (
+        <div className="relative z-20 mx-auto max-w-md px-6 pt-20">
+          <ErrorAlert error={error} onRetry={item.error ? item.retry : player.retry} />
+        </div>
+      )}
+
+      {showInfo && player.playback && (
+        <div className="absolute top-16 right-2 z-20">
+          <Diagnostics playback={player.playback} videoRef={video} />
+        </div>
+      )}
+
+      {notice && (
+        <p role="status" className="absolute top-20 left-1/2 z-20 -translate-x-1/2 rounded-lg bg-black/80 px-4 py-2">
+          {notice}
+        </p>
+      )}
+
+      {!error && player.playback && (
+        <div className={cn(overlay, "bottom-0 bg-gradient-to-t from-black/90")}>
+          <PlayerControls
+            state={state}
+            volume={volume}
+            muted={muted}
+            fullscreen={fullscreen.fullscreen}
+            onTogglePlay={togglePlay}
+            onSeek={seek}
+            onVolume={setVolume}
+            onToggleMute={toggleMuted}
+            onToggleFullscreen={fullscreen.toggle}
+          >
+            {audio.length > 1 && (
+              <TrackMenu
+                label={t("player.audio")}
+                icon={<AudioLines />}
+                value={String(player.playback.audioIndex)}
+                options={audio.map((a) => ({ value: String(a.index), label: a.label }))}
+                onChange={(value) => selectAudio(Number(value))}
+                onOpenChange={setMenuOpen}
+              />
+            )}
+            {subtitles.length > 0 && (
+              <TrackMenu
+                label={t("player.subtitles")}
+                icon={<Captions />}
+                value={subtitle === null ? OFF : String(subtitle)}
+                options={[
+                  { value: OFF, label: t("player.noSubtitles") },
+                  ...subtitles.map((s) => ({ value: String(s.index), label: s.label })),
+                ]}
+                onChange={(value) => setSubtitle(value === OFF ? null : Number(value))}
+                onOpenChange={setMenuOpen}
+              />
+            )}
+          </PlayerControls>
+        </div>
+      )}
     </div>
   );
 }

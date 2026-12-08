@@ -10,11 +10,13 @@ interface Props {
   videoRef: RefObject<HTMLVideoElement | null>;
   startTicks: number;
   subtitle: number | null;
+  volume: number;
+  muted: boolean;
   onFatalError: (detail: string) => void;
 }
 
 /** HTML5 video, with hls.js for converted streams. */
-export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, onFatalError }: Props) {
+export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, volume, muted, onFatalError }: Props) {
   const url = playback.baseUrl + playback.path;
   // Fixed for the life of this player: later changes must not reload the video.
   const [start] = useState(() => startTicks / TICKS_PER_SECOND);
@@ -74,13 +76,17 @@ export function VideoPlayer({ itemId, playback, videoRef, startTicks, subtitle, 
   };
   useEffect(showSubtitle, [subtitle, videoRef]);
 
+  useEffect(() => {
+    videoRef.current!.volume = volume;
+    videoRef.current!.muted = muted;
+  }, [volume, muted, videoRef]);
+
   return (
     <video
       ref={videoRef}
       className="size-full bg-black"
       // Needed to load subtitle tracks from the proxy's origin.
       crossOrigin="anonymous"
-      controls
       autoPlay
       playsInline
       // Attaching a stream may reset the tracks, e.g. after an audio switch.
