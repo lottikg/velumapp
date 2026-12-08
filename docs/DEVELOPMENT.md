@@ -124,3 +124,17 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 8. Conferir no painel do Jellyfin que a transcodificação encerra após um download convertido.
 9. Com downloads, esquecer um usuário e remover um servidor: testar "Manter", "Apagar" e
    "Cancelar".
+
+## Validação do protótipo de cast (Fase 5)
+
+Na primeira transmissão, o Windows deve pedir para liberar o Velum no firewall: permitir em
+**redes privadas**. A rede do Windows precisa estar como "Privada", e VPNs podem atrapalhar a
+descoberta.
+
+1. Abrir um filme, clicar em **Transmitir** e conferir se o Chromecast aparece na lista.
+2. Transmitir: deve tocar a partir da posição salva.
+3. Pausar, retomar e encerrar pela barra inferior.
+4. Testar um filme que toque direto e outro que precise de conversão.
+5. Se falhar, anotar o texto entre parênteses na barra inferior.
+
+Ainda não fazem parte do protótipo: avançar, volume, escolha de áudio, legendas e progresso.

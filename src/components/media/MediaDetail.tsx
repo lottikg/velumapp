@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { CastButton } from "@/components/cast/CastButton";
 import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@/hooks/useQuery";
@@ -136,6 +137,9 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
                 </Button>
                 {item.MediaType === "Video" && item.Id && (
                   <DownloadButton itemIds={[item.Id]} title={item.Name ?? ""} />
+                )}
+                {item.MediaType === "Video" && item.Id && (
+                  <CastButton itemId={item.Id} title={item.Name ?? ""} />
                 )}
               </div>
             )}

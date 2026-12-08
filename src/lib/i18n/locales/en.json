@@ -90,7 +90,8 @@
     "unknown": "Something went wrong.",
     "unplayable": "This media could not be played.",
     "forbidden": "Your user is not allowed to download on this server.",
-    "unsupported": "This media cannot be downloaded."
+    "unsupported": "This media cannot be downloaded.",
+    "castDevice": "Could not communicate with the device."
   },
   "library": {
     "sort": "Sort by",
@@ -239,5 +240,23 @@
     "keptUser": "Kept downloads reappear if this user signs in again.",
     "keepFiles": "Keep files",
     "deleteFiles": "Delete files"
+  },
+  "cast": {
+    "button": "Cast",
+    "title": "Cast to a device",
+    "searching": "Searching the network…",
+    "none": "No device found. Check that it is on and on the same network, and that the firewall allows Velum.",
+    "again": "Search again",
+    "stop": "Stop casting",
+    "close": "Close",
+    "state": {
+      "connecting": "Connecting",
+      "loading": "Loading",
+      "buffering": "Buffering",
+      "playing": "Playing",
+      "paused": "Paused",
+      "ended": "Ended",
+      "failed": "Failed to play"
+    }
   }
 }

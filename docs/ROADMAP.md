@@ -54,9 +54,14 @@ tem suporte irregular a codecs e HLS.
 
 Fora do escopo: música; download enquanto o app está fechado.
 
-## Fase 5: cast
-`src-tauri/src/commands/cast.rs` está reservado. O SDK web do Google Cast não deve
-funcionar na webview; prever implementação em Rust.
+## Fase 5: cast (em andamento)
+
+- [ ] Protótipo Google Cast: descobrir, transmitir, pausar e encerrar (a validar)
+- [ ] Avançar/voltar e volume
+- [ ] Escolha de áudio e legendas
+- [ ] Salvar o progresso no Jellyfin
+
+Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).

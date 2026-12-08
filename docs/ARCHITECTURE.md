@@ -156,6 +156,19 @@ registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/
 **vence o registro mais recente**, comparando o relógio do computador com o do servidor.
 Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
 
+## Google Cast (Fase 5, protótipo)
+
+- **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.
+- **Protocolo:** cliente próprio do CASTV2 (`src-tauri/src/cast/`), sobre TLS. A biblioteca
+  `rust_cast` foi descartada por não suportar legendas. O certificado do aparelho é autoassinado
+  e não é verificado; nada sigiloso trafega nessa conexão.
+- **Player:** o Default Media Receiver do Google.
+- **Vídeo:** passa pelo computador (`cast/relay.rs`), e o token nunca vai para o aparelho. A
+  porta na rede local só responde ao IP do aparelho, exige um segredo aleatório, entrega apenas
+  o item transmitido e é fechada ao fim da sessão. O trecho é HTTP, sem criptografia.
+- **Formato:** perfil próprio (H.264 até 1080p, para modelos de 1ª e 2ª geração).
+- O computador precisa ficar ligado com o Velum aberto.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.
@@ -199,6 +212,8 @@ usuário não substitua a sessão do primeiro.
 | `open_download` | Sessão do proxy local sobre a pasta de um download |
 | `save_download_progress` / `mark_download_synced` | Progresso offline |
 | `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
+| `discover_cast_devices` | Procura aparelhos Google Cast |
+| `cast_play` / `cast_command` / `get_cast_status` | Transmite, controla e consulta |
 | `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
 
 O evento `downloads-changed` avisa a interface para recarregar a lista.

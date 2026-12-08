@@ -1,0 +1,252 @@
+//! Serves one video to one device on the local network, adding the credentials,
+//! so the access token never leaves this computer.
+//!
+//! Restrictions: only the device's address is answered, the URL carries a random
+//! secret, only the files of the item being cast are reachable, and the listener
+//! lives only as long as the session.
+
+use std::{
+    net::{IpAddr, SocketAddr, TcpListener},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+};
+
+use axum::{
+    Router,
+    body::Body,
+    extract::{ConnectInfo, State},
+    http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header},
+    response::Response,
+};
+use url::Url;
+
+use crate::{
+    error::{Error, ErrorKind, Result},
+    stream::{self, Upstream},
+};
+
+struct Shared {
+    upstream: Upstream,
+    secret: String,
+    device: IpAddr,
+    item_id: String,
+    media_source_id: String,
+    closed: AtomicBool,
+}
+
+pub struct Relay {
+    pub base_url: String,
+    shared: Arc<Shared>,
+    task: tauri::async_runtime::JoinHandle<()>,
+}
+
+impl Drop for Relay {
+    fn drop(&mut self) {
+        // Open connections outlive the listener, so also refuse their requests.
+        self.shared.closed.store(true, Ordering::Relaxed);
+        self.task.abort();
+    }
+}
+
+/// Jellyfin writes the same id with and without dashes.
+fn same_id(a: &str, b: &str) -> bool {
+    let plain = |s: &str| s.replace('-', "").to_ascii_lowercase();
+    plain(a) == plain(b)
+}
+
+/// The server URL for a request, if it belongs to the item being cast.
+fn allowed(
+    base: &str,
+    item_id: &str,
+    media_source_id: &str,
+    path: &str,
+    query: Option<&str>,
+) -> Option<Url> {
+    let url = stream::target(base, path, query).ok()?;
+    let prefix = Url::parse(base).ok()?;
+    // Checked on the resolved path, after any `..`.
+    let relative = url
+        .path()
+        .strip_prefix(prefix.path().trim_end_matches('/'))?;
+    let mut segments = relative.trim_start_matches('/').split('/');
+    let (_videos, item) = (segments.next()?, segments.next()?);
+    let other_source = url.query_pairs().any(|(name, value)| {
+        name.eq_ignore_ascii_case("mediasourceid") && !same_id(&value, media_source_id)
+    });
+    (same_id(item, item_id) && !other_source).then_some(url)
+}
+
+fn reply(status: StatusCode) -> Response {
+    let mut response = Response::new(Body::empty());
+    *response.status_mut() = status;
+    response
+}
+
+/// The receiver is a web page of another origin, so it needs CORS.
+fn cors(mut response: Response) -> Response {
+    let headers = response.headers_mut();
+    headers.insert(
+        header::ACCESS_CONTROL_ALLOW_ORIGIN,
+        HeaderValue::from_static("*"),
+    );
+    headers.insert(
+        header::ACCESS_CONTROL_ALLOW_HEADERS,
+        HeaderValue::from_static("Content-Type, Accept-Encoding, Range"),
+    );
+    headers.insert(
+        header::ACCESS_CONTROL_EXPOSE_HEADERS,
+        HeaderValue::from_static("Content-Length, Content-Range"),
+    );
+    response
+}
+
+async fn handle(
+    State(shared): State<Arc<Shared>>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if shared.closed.load(Ordering::Relaxed) || peer.ip() != shared.device {
+        return reply(StatusCode::FORBIDDEN);
+    }
+    let Some((secret, rest)) = uri.path().trim_start_matches('/').split_once('/') else {
+        return reply(StatusCode::NOT_FOUND);
+    };
+    if secret != shared.secret {
+        return reply(StatusCode::NOT_FOUND);
+    }
+    cors(match method {
+        Method::OPTIONS => reply(StatusCode::NO_CONTENT),
+        Method::GET | Method::HEAD => {
+            match allowed(
+                &shared.upstream.base_url,
+                &shared.item_id,
+                &shared.media_source_id,
+                &format!("/{rest}"),
+                uri.query(),
+            ) {
+                Some(url) => stream::fetch(&shared.upstream, url, method, &headers).await,
+                None => reply(StatusCode::FORBIDDEN),
+            }
+        }
+        _ => reply(StatusCode::METHOD_NOT_ALLOWED),
+    })
+}
+
+impl Relay {
+    /// Listens on `address`, the interface that reaches the device.
+    pub fn start(
+        address: IpAddr,
+        device: IpAddr,
+        upstream: Upstream,
+        item_id: String,
+        media_source_id: String,
+    ) -> Result<Self> {
+        let network = |e: std::io::Error| Error::new(ErrorKind::CastDevice, e.to_string());
+        let listener = TcpListener::bind((address, 0)).map_err(network)?;
+        listener.set_nonblocking(true).map_err(network)?;
+        let local = listener.local_addr().map_err(network)?;
+        let shared = Arc::new(Shared {
+            upstream,
+            secret: uuid::Uuid::new_v4().simple().to_string(),
+            device,
+            item_id,
+            media_source_id,
+            closed: AtomicBool::new(false),
+        });
+        let app = Router::new().fallback(handle).with_state(shared.clone());
+        let task = tauri::async_runtime::spawn(async move {
+            if let Ok(listener) = tokio::net::TcpListener::from_std(listener) {
+                let service = app.into_make_service_with_connect_info::<SocketAddr>();
+                let _ = axum::serve(listener, service).await;
+            }
+        });
+        Ok(Self {
+            base_url: format!("http://{local}/{}", shared.secret),
+            shared,
+            task,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ITEM: &str = "0123456789abcdef0123456789abcdef";
+    const DASHED: &str = "01234567-89ab-cdef-0123-456789abcdef";
+
+    #[test]
+    fn only_the_item_being_cast_is_reachable() {
+        let check = |path: &str, query: &str| {
+            allowed("https://host/jf", ITEM, "src1", path, Some(query)).map(|u| u.to_string())
+        };
+        assert_eq!(
+            check(
+                &format!("/videos/{DASHED}/main.m3u8"),
+                "MediaSourceId=src1&api_key=x"
+            ),
+            Some(format!(
+                "https://host/jf/videos/{DASHED}/main.m3u8?MediaSourceId=src1"
+            ))
+        );
+        assert!(check(&format!("/Videos/{ITEM}/src1/Subtitles/2/0/Stream.vtt"), "").is_some());
+        for (path, query) in [
+            (
+                "/videos/ffffffffffffffffffffffffffffffff/stream".to_string(),
+                "",
+            ),
+            (format!("/videos/{ITEM}/../ffff/stream"), ""),
+            (format!("/videos/{ITEM}/stream"), "mediaSourceId=other"),
+            (format!("/Items/{ITEM}/Download"), ""),
+            ("/Users/Me".to_string(), ""),
+        ] {
+            assert!(check(&path, query).is_none(), "{path}?{query}");
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn answers_only_the_device_with_the_secret() {
+        let upstream = Upstream {
+            base_url: "http://127.0.0.1:9".into(),
+            allow_invalid_certs: false,
+            device_id: "dev".into(),
+            token: "sekret".into(),
+        };
+        let here: IpAddr = "127.0.0.1".parse().unwrap();
+        let start = |device: &str| {
+            Relay::start(
+                here,
+                device.parse().unwrap(),
+                upstream.clone(),
+                ITEM.into(),
+                "src1".into(),
+            )
+            .unwrap()
+        };
+        let client = reqwest::Client::new();
+        let status = async |url: String| client.get(url).send().await.unwrap().status().as_u16();
+
+        let relay = start("127.0.0.1");
+        assert!(!relay.base_url.contains("sekret"));
+        // Reaches the (absent) server only when everything checks out.
+        assert_eq!(
+            status(format!("{}/videos/{ITEM}/stream", relay.base_url)).await,
+            502
+        );
+        let origin = relay.base_url.rsplit_once('/').unwrap().0.to_string();
+        assert_eq!(
+            status(format!("{origin}/guess/videos/{ITEM}/stream")).await,
+            404
+        );
+
+        let other = start("192.0.2.1");
+        assert_eq!(
+            status(format!("{}/videos/{ITEM}/stream", other.base_url)).await,
+            403
+        );
+    }
+}

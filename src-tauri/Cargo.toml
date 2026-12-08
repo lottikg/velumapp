@@ -26,6 +26,8 @@ tauri-plugin-dialog = "2"
 url = "2"
 percent-encoding = "2"
 uuid = { version = "1", features = ["v4"] }
+mdns-sd = "0.22.1"
+tokio-rustls = "0.26"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

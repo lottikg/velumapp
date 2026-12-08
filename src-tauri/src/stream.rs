@@ -195,6 +195,17 @@ async fn forward(sessions: &Sessions, method: Method, uri: &Uri, headers: &Heade
     let Ok(url) = target(&upstream.base_url, &format!("/{rest}"), uri.query()) else {
         return reply(StatusCode::FORBIDDEN);
     };
+    fetch(&upstream, url, method, headers).await
+}
+
+/// Requests an allowed URL with the user's credentials and relays the answer.
+pub(crate) async fn fetch(
+    upstream: &Upstream,
+    url: Url,
+    method: Method,
+    headers: &HeaderMap,
+) -> Response {
+    let is_playlist = url.path().to_ascii_lowercase().ends_with(".m3u8");
     let Ok(client) = client(upstream.allow_invalid_certs) else {
         return reply(StatusCode::BAD_GATEWAY);
     };
@@ -211,7 +222,6 @@ async fn forward(sessions: &Sessions, method: Method, uri: &Uri, headers: &Heade
 
     let status = source.status();
     let source_headers = source.headers().clone();
-    let is_playlist = rest.to_ascii_lowercase().ends_with(".m3u8");
     let body = if is_playlist {
         // Playlists may repeat the token in their segment URLs.
         match source.text().await {

@@ -22,6 +22,8 @@ pub enum ErrorKind {
     Forbidden,
     /// The server answered with something the app cannot save.
     Unsupported,
+    /// Could not reach or talk to a cast device.
+    CastDevice,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
