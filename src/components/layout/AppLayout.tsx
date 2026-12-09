@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router";
 import { CastBar } from "@/components/cast/CastBar";
+import { MusicBar } from "@/components/music/MusicBar";
 import { UpdateNotice } from "@/components/update/UpdateNotice";
 import { useScrollRestoration } from "@/hooks/useScrollRestoration";
 import { useSyncProgress } from "@/hooks/useSyncProgress";
@@ -26,6 +27,7 @@ export function AppLayout() {
           </PageTransition>
         </main>
         <CastBar />
+        <MusicBar />
       </div>
     </div>
   );

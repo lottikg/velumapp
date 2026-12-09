@@ -28,6 +28,8 @@ pelo responsável do projeto.
 | 2026-12-08 | Distribuição por GitHub Releases, com atualização automática desde a v0.1.0 |
 | 2026-12-08 | Lançar sem assinatura do Windows; pedir o SignPath Foundation depois |
 | 2026-12-08 | Linux é publicado como experimental; sem GitHub Pages por enquanto |
+| 2026-12-09 | O player de música vem antes da Fase 6 |
+| 2026-12-09 | A lista de faixas mostra o formato do arquivo |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)

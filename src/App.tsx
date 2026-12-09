@@ -5,6 +5,7 @@ import { HashRouter, Link, Navigate, Route, Routes } from "react-router";
 import { CastController } from "@/components/cast/CastController";
 import { CastGuard, OfflineCastGuard } from "@/components/cast/CastGuard";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { MusicEngine } from "@/components/music/MusicEngine";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
 import { ServerSwitcher } from "@/components/server/ServerSwitcher";
@@ -82,6 +83,7 @@ function AppRoutes() {
   return (
     <>
     {status === "signedIn" && <CastController />}
+    {status === "signedIn" && <MusicEngine />}
     <Routes>
       <Route path="/servers/new" element={<Setup />} />
       {status === "noServer" && <Route path="/setup" element={<Setup />} />}

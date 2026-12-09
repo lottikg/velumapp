@@ -130,6 +130,8 @@ export async function fetchTracks({ api, userId }: Context, albumId: string) {
   const { data } = await getLibraryApi(api).getItems({
     userId,
     parentId: albumId,
+    // For the file format shown in the list.
+    fields: [ItemFields.MediaSources],
     sortBy: [ItemSortBy.ParentIndexNumber, ItemSortBy.IndexNumber, ItemSortBy.SortName],
   });
   return data.Items ?? [];

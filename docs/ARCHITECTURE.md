@@ -190,6 +190,14 @@ consulta o `latest.json` da última release do GitHub ao abrir (nunca em `tauri 
 apenas com a confirmação do usuário. O pacote precisa estar assinado com a nossa chave, e a
 versão assinada precisa bater com a anunciada, o que impede forçar uma versão antiga.
 
+## Música
+
+- Um elemento `<audio>` único (`MusicEngine`), montado enquanto há sessão, segue o
+  `musicStore` (fila, faixa atual, tocar/pausar). Por isso a música continua ao navegar.
+- Arquivo original quando a webview toca; senão, HLS em AAC convertido pelo servidor.
+- Passa pelo mesmo proxy local do vídeo, que aceita caminhos `/videos/` e `/audio/`.
+- Abrir o player de vídeo ou conectar à TV pausa a música.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.

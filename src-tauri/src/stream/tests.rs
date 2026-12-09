@@ -33,7 +33,7 @@ fn upstream(base_url: String) -> Upstream {
 }
 
 #[test]
-fn only_video_paths_are_reachable() {
+fn only_media_paths_are_reachable() {
     let base = "https://host/jellyfin";
     assert_eq!(
         target(
@@ -45,7 +45,9 @@ fn only_video_paths_are_reachable() {
         .as_str(),
         "https://host/jellyfin/videos/a/main.m3u8?x=1"
     );
+    assert!(target(base, "/Audio/a/stream", Some("static=true")).is_ok());
     for bad in [
+        "/audio/../Users/Me",
         "/Users/Me",
         "/videos/../Users/Me",
         "/videos/%2e%2e/Users/Me",

@@ -133,7 +133,13 @@
   },
   "music": {
     "albums": "Albums",
-    "artists": "Artists"
+    "artists": "Artists",
+    "player": "Music player",
+    "previous": "Previous track",
+    "next": "Next track",
+    "close": "Close player",
+    "castTitle": "Music plays on this computer",
+    "castBlocked": "You are connected to {{name}}. Music cannot be cast yet."
   },
   "person": {
     "Actor": "Actor",

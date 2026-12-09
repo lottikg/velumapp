@@ -145,3 +145,12 @@ descoberta.
 10. Em **Sincronia da legenda**, usar − para adiantar até acertar (passos de 0,2 s; o botão
     ao lado zera). Anotar o valor e se aparece
     "Arquivo original" ou "Convertido pelo servidor".
+
+## Validação do protótipo de música
+
+1. Abrir um álbum: cada faixa mostra formato (FLAC/MP3) e qualidade.
+2. Clicar numa faixa FLAC e numa MP3; conferir o som, a posição e o volume.
+3. Deixar uma faixa terminar: a próxima deve tocar sozinha.
+4. Navegar pelo app: a música continua.
+5. Abrir um filme: a música pausa.
+6. Conectado ao Chromecast, clicar numa faixa: o app pede para desconectar.

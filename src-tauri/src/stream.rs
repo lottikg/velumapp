@@ -3,7 +3,7 @@
 //! `127.0.0.1` and this proxy adds the credentials.
 //!
 //! Access requires an unguessable per-playback secret in the path, and only
-//! `GET` requests under `/videos/` are forwarded. A session can also expose one
+//! `GET` requests under `/videos/` and `/audio/` are forwarded. A session can also expose one
 //! download folder, for offline playback.
 
 use std::{
@@ -115,7 +115,8 @@ pub(crate) fn target(base: &str, path: &str, query: Option<&str>) -> Result<Url>
         .to_string();
     // Checked after `..` segments were resolved.
     let relative = url.path().strip_prefix(&prefix).ok_or_else(refused)?;
-    if !relative.to_ascii_lowercase().starts_with("/videos/") {
+    let lower = relative.to_ascii_lowercase();
+    if !(lower.starts_with("/videos/") || lower.starts_with("/audio/")) {
         return Err(refused());
     }
     let kept: Vec<&str> = query

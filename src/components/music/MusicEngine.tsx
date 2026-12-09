@@ -1,0 +1,131 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { useSession } from "@/hooks/useQuery";
+import { closeStream, openStream } from "@/lib/jellyfin/playback";
+import { requestTrack } from "@/lib/music/playback";
+import { useCastStore } from "@/lib/store/castStore";
+import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
+import { useUiStore } from "@/lib/store/uiStore";
+import { toAppError } from "@/lib/utils/errors";
+
+/**
+ * The audio element. Lives as long as the session, so music keeps playing
+ * while browsing; the store says what it should be doing.
+ */
+export function MusicEngine() {
+  const { context, serverId } = useSession();
+  const latest = useRef({ context, serverId });
+  latest.current = { context, serverId };
+  const audio = useRef<HTMLAudioElement>(null);
+  const track = useMusicStore(currentTrack);
+  const load = useMusicStore((s) => s.load);
+  const playing = useMusicStore((s) => s.playing);
+  const seekTo = useMusicStore((s) => s.seekTo);
+  const { volume, muted } = useUiStore();
+  // Number of the source attached to the element, 0 while there is none. Never
+  // repeats: React may merge "none" and the next one into a single render.
+  const [ready, setReady] = useState(0);
+  const attached = useRef(0);
+  const { pathname } = useLocation();
+  const casting = useCastStore((s) => !!s.device);
+
+  // A film takes over the speakers, here or on the television.
+  useEffect(() => {
+    if (casting || pathname.startsWith("/play")) useMusicStore.getState().pause();
+  }, [pathname, casting]);
+
+  // Signing out or switching accounts ends the music.
+  useEffect(() => () => useMusicStore.getState().stop(), []);
+
+  const id = track?.id;
+  useEffect(() => {
+    if (!id) return;
+    const element = audio.current!;
+    let cancelled = false;
+    let release: (() => void) | undefined;
+    const fail = (error: unknown) => {
+      if (!cancelled) useMusicStore.setState({ playing: false, error: toAppError(error) });
+    };
+
+    void (async () => {
+      const { context, serverId } = latest.current;
+      const playback = await requestTrack(context, id);
+      const stream = await openStream(serverId, context.userId);
+      let destroy: (() => void) | undefined;
+      release = () => {
+        destroy?.();
+        void closeStream(stream.sessionId, playback.hls ? playback.playSessionId : null).catch(
+          () => {},
+        );
+      };
+      if (cancelled) return release();
+      const url = stream.baseUrl + playback.path;
+      const Hls = playback.hls ? (await import("hls.js")).default : null;
+      if (cancelled) return;
+      if (Hls?.isSupported()) {
+        const hls = new Hls();
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) fail({ kind: "unplayable", message: data.details });
+        });
+        hls.loadSource(url);
+        hls.attachMedia(element);
+        destroy = () => hls.destroy();
+      } else {
+        element.src = url;
+      }
+      setReady(++attached.current);
+    })().catch(fail);
+
+    return () => {
+      cancelled = true;
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
+      release?.();
+      setReady(0);
+    };
+  }, [id, load]);
+
+  useEffect(() => {
+    const element = audio.current!;
+    if (!ready) return;
+    // Rejected when a newer load interrupts it, which is expected.
+    if (playing) element.play().catch(() => {});
+    else element.pause();
+  }, [playing, ready]);
+
+  useEffect(() => {
+    if (seekTo === null || !ready) return;
+    audio.current!.currentTime = seekTo;
+    useMusicStore.setState({ seekTo: null });
+  }, [seekTo, ready]);
+
+  useEffect(() => {
+    audio.current!.volume = volume;
+    audio.current!.muted = muted;
+  }, [volume, muted]);
+
+  return (
+    <audio
+      ref={audio}
+      // The stream comes from the local proxy's origin.
+      crossOrigin="anonymous"
+      onTimeUpdate={(event) => {
+        const { currentTime } = event.currentTarget;
+        if (useMusicStore.getState().seekTo === null) {
+          useMusicStore.setState({ position: currentTime });
+        }
+      }}
+      onEnded={() => useMusicStore.getState().next()}
+      onError={(event) => {
+        const { error, src } = event.currentTarget;
+        // Removing the source also raises an error.
+        if (!error || !src) return;
+        useMusicStore.setState({
+          playing: false,
+          error: { kind: "unplayable", message: `${error.code}: ${error.message}` },
+        });
+      }}
+    />
+  );
+}
