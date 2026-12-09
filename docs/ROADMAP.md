@@ -116,8 +116,8 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 
 ## Música offline (v0.4.0, em andamento)
 
-- [ ] Baixar e tocar offline (a validar): faixa, álbum, playlist e artista; arquivo original; capa junto
-- [ ] Gerenciar: músicas agrupadas por álbum, apagar faixa ou álbum, espaço ocupado
+- [x] Baixar e tocar offline: faixa, álbum, playlist e artista; arquivo original; capa junto
+- [ ] Gerenciar (a validar): músicas agrupadas por álbum, apagar faixa ou álbum, espaço ocupado
 - [ ] Registrar no Jellyfin as reproduções feitas offline, quando a conexão voltar
 
 ## Fase 6: futuro

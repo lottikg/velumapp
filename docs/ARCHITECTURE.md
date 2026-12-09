@@ -162,7 +162,9 @@ Músicas usam o mesmo gerenciador, com `music` no registro. São baixadas **só 
 `pasta/artista/álbum/faixa [id]/audio.ext`, com a capa do álbum; ao apagar, as pastas de
 álbum e artista saem se ficarem vazias. O `MusicEngine` toca o arquivo pelo proxy local de
 pastas (`QueueTrack.local`) e funciona também sem sessão, na tela offline, que ganhou a barra de
-música. Antes de baixar várias faixas, o app mostra o espaço estimado.
+música. Antes de baixar várias faixas, o app mostra o espaço estimado. Em *Mídias Baixadas* as
+músicas aparecem por álbum (`lib/downloads/albums.ts`), com o espaço de cada álbum e o total;
+apagar uma faixa ou um álbum inteiro sempre pede confirmação e só mexe nos arquivos do computador.
 
 ## Google Cast (Fase 5)
 

@@ -163,7 +163,14 @@
     "downloadTitle_other": "Baixar {{count}} músicas?",
     "downloadSize": "Elas ocupam cerca de {{size}} no seu disco, na qualidade original.",
     "downloadNoSize": "Elas serão salvas na qualidade original.",
-    "offlineTitle": "Músicas"
+    "offlineTitle": "Músicas",
+    "unknownAlbum": "Álbum desconhecido",
+    "songCount_one": "1 música",
+    "songCount_other": "{{count}} músicas",
+    "deleteAlbum": "Excluir o álbum “{{name}}”",
+    "deleteAlbumTitle": "Excluir o álbum baixado “{{name}}”?",
+    "deleteAlbumHint_one": "O arquivo desta música ({{size}}) será removido deste computador. Nada muda no servidor.",
+    "deleteAlbumHint_other": "Os arquivos destas {{count}} músicas ({{size}}) serão removidos deste computador. Nada muda no servidor."
   },
   "person": {
     "Actor": "Elenco",

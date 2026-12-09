@@ -163,7 +163,14 @@
     "downloadTitle_other": "Download {{count}} songs?",
     "downloadSize": "They will take about {{size}} on your disk, in the original quality.",
     "downloadNoSize": "They will be saved in the original quality.",
-    "offlineTitle": "Music"
+    "offlineTitle": "Music",
+    "unknownAlbum": "Unknown album",
+    "songCount_one": "1 song",
+    "songCount_other": "{{count}} songs",
+    "deleteAlbum": "Delete album “{{name}}”",
+    "deleteAlbumTitle": "Delete the downloaded album “{{name}}”?",
+    "deleteAlbumHint_one": "The file of this song ({{size}}) will be removed from this computer. Nothing changes on the server.",
+    "deleteAlbumHint_other": "The files of these {{count}} songs ({{size}}) will be removed from this computer. Nothing changes on the server."
   },
   "person": {
     "Actor": "Actor",

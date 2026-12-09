@@ -225,3 +225,11 @@ vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
 3. Desligar a rede (ou parar o servidor): o app abre a tela offline, onde as músicas tocam, com
    a barra, o controle de mídia do sistema e a capa.
 4. Apagar uma música: os arquivos saem; as pastas vazias também.
+
+### Gerenciar músicas baixadas
+
+1. *Mídias Baixadas* → *Músicas*: o título mostra o espaço total; cada álbum mostra capa, artista,
+   número de músicas e tamanho.
+2. *Reproduzir* e *Aleatório* do álbum; clicar numa faixa toca o álbum a partir dela.
+3. Lixeira de uma faixa: apaga só ela. Lixeira do álbum: confirma e apaga todas as faixas dele;
+   as pastas vazias saem do disco.
