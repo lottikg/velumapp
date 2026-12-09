@@ -98,8 +98,8 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 ## Player de música (v0.2.0, em andamento)
 
 - [x] Protótipo: tocar um álbum, barra persistente e formato na lista
-- [ ] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista (a validar)
-- [ ] Teclas de mídia e controle de mídia do sistema
+- [x] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista
+- [ ] Teclas de mídia e controle de mídia do sistema (a validar)
 - [ ] Progresso e contagem de reproduções no Jellyfin
 
 Depois: playlists, download de músicas, música no Chromecast, letras, equalizador e

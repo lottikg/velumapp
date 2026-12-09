@@ -82,6 +82,9 @@ pub async fn respond(app: &AppHandle, uri_path: &str) -> Response<Vec<u8>> {
     match jellyfin::image(&server.url, server.allow_invalid_certs, &request.api_path).await {
         Ok(image) => Response::builder()
             .header("Content-Type", image.content_type)
+            // The page also fetches covers, for the system's media controls.
+            // Only this app's webview can reach the protocol.
+            .header("Access-Control-Allow-Origin", "*")
             // The tag changes whenever the image does.
             .header("Cache-Control", "private, max-age=31536000, immutable")
             .body(image.bytes)

@@ -162,3 +162,11 @@ descoberta.
 3. Aleatório pelo botão do álbum e pelo da barra; desligar deve restaurar a ordem.
 4. Repetição: desligada, a fila e a faixa.
 5. Na página de um artista: "Reproduzir" e "Aleatório".
+
+### Teclas de mídia
+
+1. Com música tocando e o Velum em segundo plano: play/pausa, anterior e próxima do teclado.
+2. Abrir o painel de mídia do Windows (ícone de volume na barra de tarefas): título, artista,
+   capa e botões.
+3. Abrir um filme e apertar play/pausa: a música não deve voltar.
+4. Repetir com o app instalado (`tauri build`), onde o nome exibido pelo Windows pode diferir.

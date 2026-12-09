@@ -22,6 +22,7 @@ export interface QueueTrack {
   id: string;
   name: string;
   artist: string;
+  album: string;
   albumId: string | null;
   image: ImageRef | null;
   duration: number;
@@ -33,6 +34,7 @@ export const queueTrack = (item: BaseItemDto): QueueTrack => ({
   name: item.Name ?? "",
   artist: item.Artists?.join(", ") || item.AlbumArtist || "",
   albumId: item.AlbumId ?? null,
+  album: item.Album ?? "",
   image: posterRef(item),
   duration: (item.RunTimeTicks ?? 0) / TICKS_PER_SECOND,
   format: audioFormat(item),

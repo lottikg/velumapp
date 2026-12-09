@@ -7,6 +7,7 @@ import { useCastStore } from "@/lib/store/castStore";
 import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
 import { useUiStore } from "@/lib/store/uiStore";
 import { toAppError } from "@/lib/utils/errors";
+import { useMediaSession } from "./useMediaSession";
 
 /**
  * The audio element. Lives as long as the session, so music keeps playing
@@ -29,10 +30,12 @@ export function MusicEngine() {
   const { pathname } = useLocation();
   const casting = useCastStore((s) => !!s.device);
 
-  // A film takes over the speakers, here or on the television.
+  // A film takes over the speakers and the media keys, here or on the television.
+  const watching = casting || pathname.startsWith("/play");
   useEffect(() => {
-    if (casting || pathname.startsWith("/play")) useMusicStore.getState().pause();
-  }, [pathname, casting]);
+    if (watching) useMusicStore.getState().pause();
+  }, [watching]);
+  useMediaSession(serverId, !watching);
 
   // Signing out or switching accounts ends the music.
   useEffect(() => () => useMusicStore.getState().stop(), []);

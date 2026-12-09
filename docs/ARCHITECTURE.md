@@ -200,6 +200,10 @@ versão assinada precisa bater com a anunciada, o que impede forçar uma versão
 - **Fila** (`lib/music/queue.ts`, funções puras): cada entrada guarda a posição na ordem
   original, então desligar o aleatório a restaura. Ligar o aleatório só embaralha o que ainda
   vai tocar. Aleatório e repetição ficam salvos; a fila não sobrevive ao fechar o app.
+- **Controle do sistema** (`useMediaSession`): a API Media Session da webview liga as teclas de
+  mídia e o painel do sistema. A capa é baixada pela página e entregue como `blob:` (por isso a
+  CSP e o `velum-img` permitem `fetch`). Durante um filme ou conectado à TV, o app solta as
+  teclas, para elas não religarem a música.
 
 ## Biblioteca (Fase 2)
 
