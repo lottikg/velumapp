@@ -124,7 +124,7 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 
 - [x] Modo offline nas configurações: o app não usa o servidor e só reproduz o baixado
 - [x] Catálogo atualizado sozinho: aviso do servidor (WebSocket) e ao voltar para a janela
-- [ ] Receptor próprio no Chromecast (a validar): tela de espera e tela de música com a identidade do Velum. Ver [RECEIVER.md](RECEIVER.md)
+- [ ] Receptor próprio no Chromecast (ID 41982366 cadastrado, a validar na TV): tela de espera e tela de música com a identidade do Velum. Ver [RECEIVER.md](RECEIVER.md)
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).

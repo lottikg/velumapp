@@ -16,9 +16,9 @@ use super::protocol::{self, Message};
 const DEFAULT_RECEIVER: &str = "CC1AD845";
 
 /// Velum's own receiver (the `receiver/` folder, published on GitHub Pages),
-/// registered in the Google Cast console. Empty until it is registered; then
+/// registered in the Google Cast console. Empty if none is registered; then
 /// the generic player is used.
-pub const VELUM_RECEIVER: &str = "";
+pub const VELUM_RECEIVER: &str = "41982366";
 
 fn preferred_receiver() -> &'static str {
     if VELUM_RECEIVER.is_empty() {
