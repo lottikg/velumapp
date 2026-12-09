@@ -6,7 +6,7 @@
   --muted: #a8a3c9;
   --accent: #7c3aed;
   --accent-light: #c4b5fd;
-  --cover: min(46vh, 34vw);
+  --cover: min(40vh, 30vw);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,7 +69,7 @@ body[data-view="music"] #music { display: flex; }
 @keyframes rise { from { opacity: 0; transform: translateY(2vh); } }
 
 /* A song. */
-#music { gap: 7vw; padding: 0 8vw; }
+#music { flex-direction: column; gap: 3.5vh; }
 .cover {
   position: relative; flex: none;
   width: var(--cover); height: var(--cover);
@@ -84,13 +84,16 @@ body[data-view="music"] #music { display: flex; }
 }
 .cover img[src] + .cover-empty { display: none; }
 
-.info { flex: 1; min-width: 0; max-width: 52vw; display: flex; flex-direction: column; gap: 1.6vh; }
+.info {
+  flex: none; width: 62vw; text-align: center;
+  display: flex; flex-direction: column; align-items: stretch; gap: 1.6vh;
+}
 .kicker {
   font-size: 2.2vh; letter-spacing: 0.5vh; text-transform: uppercase;
   color: var(--accent-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #title {
-  font-size: 6.4vh; font-weight: 600; line-height: 1.12;
+  font-size: 5.4vh; font-weight: 600; line-height: 1.12;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .artist { font-size: 3.4vh; color: rgb(240 239 255 / 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
