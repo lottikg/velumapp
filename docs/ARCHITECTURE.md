@@ -156,6 +156,33 @@ registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/
 **vence o registro mais recente**, comparando o relógio do computador com o do servidor.
 Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
 
+## Google Cast (Fase 5)
+
+- **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.
+- **Protocolo:** cliente próprio do CASTV2 (`src-tauri/src/cast/`), sobre TLS. A biblioteca
+  `rust_cast` foi descartada por não suportar legendas. O certificado do aparelho é autoassinado
+  e não é verificado; nada sigiloso trafega nessa conexão.
+- **Player:** o Default Media Receiver do Google.
+- **Vídeo:** passa pelo computador (`cast/relay.rs`), e o token nunca vai para o aparelho. A
+  porta na rede local só responde ao IP do aparelho, exige um segredo aleatório, entrega apenas
+  o item transmitido e é fechada ao fim da sessão. O trecho é HTTP, sem criptografia.
+- **Formato:** perfil próprio (H.264 até 1080p, para modelos de 1ª e 2ª geração).
+- O computador precisa ficar ligado com o Velum aberto.
+- **Modo conectado:** com um aparelho escolhido (`castStore`), reproduzir envia para a TV e o
+  player local não abre. A tela `/remote` é o controle remoto; ao navegar, fica um mini controle.
+- **Legendas:** todas vão como faixas WebVTT na carga e são trocadas sem recarregar. A
+  aparência é convertida para o `TextTrackStyle` do protocolo (a posição não tem equivalente).
+- **Áudio:** trocar de faixa pede outro stream ao servidor e substitui o vídeo na mesma sessão,
+  na mesma posição.
+- **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
+  e créditos quando o pulo automático está ligado.
+- **Sincronia:** o Chromecast mostrou as legendas com cerca de 2 s de atraso, de causa ainda
+  não identificada. O controle remoto tem um ajuste manual, salvo separadamente para arquivo
+  original e convertido; o relay reescreve os tempos do WebVTT (`cast/vtt.rs`) e o vídeo é
+  recarregado no mesmo ponto.
+- **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
+- Downloads ainda não podem ser transmitidos.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.
@@ -199,6 +226,8 @@ usuário não substitua a sessão do primeiro.
 | `open_download` | Sessão do proxy local sobre a pasta de um download |
 | `save_download_progress` / `mark_download_synced` | Progresso offline |
 | `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
+| `discover_cast_devices` | Procura aparelhos Google Cast |
+| `cast_play` / `cast_command` | Transmite (ou troca o vídeo) e controla |
 | `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
 
 O evento `downloads-changed` avisa a interface para recarregar a lista.

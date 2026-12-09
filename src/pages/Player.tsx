@@ -67,6 +67,7 @@ export default function Player() {
         else player.fail({ kind: "unplayable", message: detail });
       }}
       onSelectAudio={player.selectAudio}
+      castItemId={id}
     />
   );
 }

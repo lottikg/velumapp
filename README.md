@@ -3,7 +3,7 @@
 Cliente desktop para servidores [Jellyfin](https://jellyfin.org), feito com Tauri 2 e React.
 Suporte inicial a Windows 11 e Linux.
 
-**Estado:** Fases 1 a 4 concluídas (autenticação, biblioteca, player e download offline). Veja o [roadmap](docs/ROADMAP.md).
+**Estado:** Fases 1 a 5 concluídas (autenticação, biblioteca, player, download offline e Google Cast). Veja o [roadmap](docs/ROADMAP.md).
 
 ## Início rápido
 

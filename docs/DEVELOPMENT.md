@@ -124,3 +124,24 @@ O botão **i** mostra como o vídeo está sendo reproduzido (`DirectPlay`, `Dire
 8. Conferir no painel do Jellyfin que a transcodificação encerra após um download convertido.
 9. Com downloads, esquecer um usuário e remover um servidor: testar "Manter", "Apagar" e
    "Cancelar".
+
+## Validação do cast (Fase 5)
+
+Na primeira transmissão, o Windows deve pedir para liberar o Velum no firewall: permitir em
+**redes privadas**. A rede do Windows precisa estar como "Privada", e VPNs podem atrapalhar a
+descoberta.
+
+1. Conectar pelo ícone de cast no topo (ou **Transmitir** na página do título).
+2. Conectado, o botão vira "Reproduzir em ..." e nada deve tocar no computador.
+3. No controle remoto: pausar, ±10 s, arrastar a barra, volume e mudo.
+4. Ligar, trocar e desligar a legenda; conferir a **sincronia**, num filme que toque direto e
+   em outro que precise de conversão. Mudar a aparência.
+5. Trocar o áudio: o filme deve continuar do mesmo ponto, mantendo a legenda.
+6. "Continuar navegando": o mini controle deve ficar embaixo.
+7. Parar no meio e desconectar; a posição deve aparecer em "Continuar assistindo".
+8. Se falhar, anotar o texto entre parênteses abaixo do título.
+9. No player do computador, clicar no ícone de cast: deve continuar na TV do mesmo ponto, com
+   o mesmo áudio e legenda.
+10. Em **Sincronia da legenda**, usar − para adiantar até acertar (passos de 0,2 s; o botão
+    ao lado zera). Anotar o valor e se aparece
+    "Arquivo original" ou "Convertido pelo servidor".

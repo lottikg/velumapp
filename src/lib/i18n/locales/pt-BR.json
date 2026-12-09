@@ -90,7 +90,8 @@
     "unknown": "Algo deu errado.",
     "unplayable": "Não foi possível reproduzir esta mídia.",
     "forbidden": "Seu usuário não tem permissão para baixar neste servidor.",
-    "unsupported": "Não é possível baixar esta mídia."
+    "unsupported": "Não é possível baixar esta mídia.",
+    "castDevice": "Não foi possível se comunicar com o aparelho."
   },
   "library": {
     "sort": "Ordenar por",
@@ -239,5 +240,39 @@
     "keptUser": "Se mantidos, voltam a aparecer quando este usuário entrar novamente.",
     "keepFiles": "Manter arquivos",
     "deleteFiles": "Apagar arquivos"
+  },
+  "cast": {
+    "button": "Transmitir",
+    "title": "Transmitir para um aparelho",
+    "searching": "Procurando na rede…",
+    "none": "Nenhum aparelho encontrado. Verifique se está ligado, na mesma rede e se o firewall permite o Velum.",
+    "again": "Procurar de novo",
+    "stop": "Encerrar transmissão",
+    "state": {
+      "connecting": "Conectando",
+      "loading": "Carregando",
+      "buffering": "Armazenando",
+      "playing": "Reproduzindo",
+      "paused": "Pausado",
+      "ended": "Encerrado",
+      "failed": "Falha na reprodução"
+    },
+    "connect": "Conectar a uma TV",
+    "connected": "Conectado a {{name}}",
+    "disconnect": "Desconectar",
+    "remote": "Controle remoto",
+    "browse": "Continuar navegando",
+    "playOn": "Reproduzir em {{name}}",
+    "offlineBlocked": "Você está conectado a {{name}}. Por enquanto, os downloads só podem ser vistos neste computador.",
+    "watchHere": "Desconectar e assistir aqui",
+    "styleHint": "A TV aplica o que conseguir. A posição não se aplica.",
+    "sync": "Sincronia da legenda",
+    "earlier": "Adiantar a legenda",
+    "later": "Atrasar a legenda",
+    "method": {
+      "direct": "Arquivo original",
+      "converted": "Convertido pelo servidor"
+    },
+    "resetSync": "Zerar a sincronia"
   }
 }

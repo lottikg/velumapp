@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { MediaStream } from "@jellyfin/sdk/lib/generated-client/models/media-stream";
 import type { MediaSourceInfo } from "@jellyfin/sdk/lib/generated-client/models/media-source-info";
 import { getMediaInfoApi } from "@jellyfin/sdk/lib/utils/api/media-info-api";
+import type { DeviceProfile } from "@jellyfin/sdk/lib/generated-client/models/device-profile";
 import { buildDeviceProfile, webviewCanPlay } from "./deviceProfile";
 import type { Context } from "./items";
 
@@ -109,15 +110,17 @@ interface PlaybackOptions {
   directPlay: boolean;
   /** Absent to follow the server's choice, which honors the user's language. */
   audioIndex?: number;
+  /** The player that will receive the stream; the webview by default. */
+  profile?: DeviceProfile;
 }
 
 async function askServer(
   { api, userId }: Context,
   itemId: string,
-  { startTicks, directPlay, audioIndex }: PlaybackOptions,
+  { startTicks, directPlay, audioIndex, profile: target }: PlaybackOptions,
   mediaSourceId?: string,
 ): Promise<Playback> {
-  const profile = buildDeviceProfile(webviewCanPlay);
+  const profile = target ?? buildDeviceProfile(webviewCanPlay);
   const { data } = await getMediaInfoApi(api).getPostedPlaybackInfo({
     itemId,
     playbackInfoDto: {

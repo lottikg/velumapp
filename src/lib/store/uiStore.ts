@@ -3,6 +3,11 @@ import { persist } from "zustand/middleware";
 import type { Language } from "@/lib/i18n/languages";
 import { DEFAULT_SUBTITLE_STYLE, type SubtitleStyle } from "@/lib/utils/subtitleStyle";
 
+/** Televisions may time subtitles differently for each way of streaming. */
+export type CastKind = "direct" | "converted";
+
+export const MAX_SUBTITLE_OFFSET = 10;
+
 interface UiState {
   sidebarCollapsed: boolean;
   /** `null` follows the operating system language. */
@@ -13,6 +18,9 @@ interface UiState {
   autoSkip: boolean;
   subtitleStyle: SubtitleStyle;
   setSubtitleStyle: (style: SubtitleStyle) => void;
+  /** Seconds added to subtitle times on a television; negative shows earlier. */
+  castSubtitleOffset: Record<CastKind, number>;
+  setCastSubtitleOffset: (kind: CastKind, seconds: number) => void;
   setAutoSkip: (autoSkip: boolean) => void;
   toggleSidebar: () => void;
   setVolume: (volume: number) => void;
@@ -32,6 +40,14 @@ export const useUiStore = create<UiState>()(
       autoSkip: true,
       subtitleStyle: DEFAULT_SUBTITLE_STYLE,
       setSubtitleStyle: (subtitleStyle) => set({ subtitleStyle }),
+      castSubtitleOffset: { direct: 0, converted: 0 },
+      setCastSubtitleOffset: (kind, seconds) =>
+        set((s) => ({
+          castSubtitleOffset: {
+            ...s.castSubtitleOffset,
+            [kind]: Math.min(MAX_SUBTITLE_OFFSET, Math.max(-MAX_SUBTITLE_OFFSET, seconds)),
+          },
+        })),
       setAutoSkip: (autoSkip) => set({ autoSkip }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setLanguage: (language) => set({ language }),

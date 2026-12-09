@@ -25,6 +25,8 @@ const AUDIO_PROBES = {
 };
 
 const MAX_BITRATE = 120_000_000;
+/** Their Wi-Fi cannot keep up with much more. */
+const CAST_BITRATE = 20_000_000;
 
 const supported = (probes: Record<string, string>, canPlay: CanPlay) =>
   Object.entries(probes)
@@ -76,6 +78,47 @@ export function buildDeviceProfile(canPlay: CanPlay): DeviceProfile {
       },
     ],
     // The server converts SRT to WebVTT, the only format `<track>` reads.
+    SubtitleProfiles: [{ Format: "vtt", Method: "External" }],
+  };
+}
+
+/**
+ * What the oldest Chromecasts still in use (1st and 2nd generation) decode:
+ * H.264 up to 1080p (level 4.1) and VP8. Everything else is converted.
+ */
+export function chromecastProfile(): DeviceProfile {
+  return {
+    Name: "Velum (Chromecast)",
+    MaxStreamingBitrate: CAST_BITRATE,
+    MaxStaticBitrate: CAST_BITRATE,
+    DirectPlayProfiles: [
+      { Type: "Video", Container: "mp4,m4v", VideoCodec: "h264", AudioCodec: "aac,mp3" },
+      { Type: "Video", Container: "webm", VideoCodec: "vp8", AudioCodec: "vorbis,opus" },
+    ],
+    TranscodingProfiles: [
+      {
+        Type: "Video",
+        Container: "ts",
+        Protocol: "hls",
+        VideoCodec: "h264",
+        AudioCodec: "aac",
+        Context: "Streaming",
+        MaxAudioChannels: "2",
+        MinSegments: 1,
+        BreakOnNonKeyFrames: true,
+      },
+    ],
+    CodecProfiles: [
+      {
+        Type: "Video",
+        Codec: "h264",
+        Conditions: [
+          { Condition: "LessThanEqual", Property: "VideoBitDepth", Value: "8", IsRequired: false },
+          { Condition: "LessThanEqual", Property: "VideoLevel", Value: "41", IsRequired: false },
+          { Condition: "LessThanEqual", Property: "Width", Value: "1920", IsRequired: false },
+        ],
+      },
+    ],
     SubtitleProfiles: [{ Format: "vtt", Method: "External" }],
   };
 }

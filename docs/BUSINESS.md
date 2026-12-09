@@ -20,6 +20,10 @@ pelo responsável do projeto.
 | 2026-12-08 | Cada usuário vê apenas os próprios downloads |
 | 2026-12-08 | "Mídias Baixadas" funciona sem conexão com o servidor |
 | 2026-12-08 | Ao remover servidor ou usuário com downloads, o app pergunta se apaga os arquivos |
+| 2026-12-08 | Cast começa pelo Google Cast; DLNA fica para depois |
+| 2026-12-08 | No cast o vídeo passa pelo computador, para o token não sair dele |
+| 2026-12-08 | A sincronia manual das legendas no cast é suficiente por ora; ajustar sem interromper fica para depois |
+| 2026-12-08 | Conectado à TV, o app vira controle remoto e não reproduz no computador, como nos serviços de streaming |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)

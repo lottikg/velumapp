@@ -2,6 +2,8 @@ import { Download } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { HashRouter, Link, Navigate, Route, Routes } from "react-router";
+import { CastController } from "@/components/cast/CastController";
+import { CastGuard, OfflineCastGuard } from "@/components/cast/CastGuard";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
@@ -19,6 +21,7 @@ import Music from "@/pages/Music";
 import Offline from "@/pages/Offline";
 import OfflinePlayer from "@/pages/OfflinePlayer";
 import Player from "@/pages/Player";
+import Remote from "@/pages/Remote";
 import Search from "@/pages/Search";
 import Settings from "@/pages/Settings";
 import Setup from "@/pages/Setup";
@@ -76,6 +79,8 @@ function AppRoutes() {
     status === "noServer" ? "/setup" : status === "signedOut" ? "/login" : "/";
 
   return (
+    <>
+    {status === "signedIn" && <CastController />}
     <Routes>
       <Route path="/servers/new" element={<Setup />} />
       {status === "noServer" && <Route path="/setup" element={<Setup />} />}
@@ -84,9 +89,26 @@ function AppRoutes() {
       )}
       {status === "error" && <Route path="/" element={<ConnectionError />} />}
       {status === "error" && <Route path="/offline" element={<Offline />} />}
-      <Route path="/play-offline/:id" element={<OfflinePlayer />} />
+      <Route
+        path="/play-offline/:id"
+        element={
+          <OfflineCastGuard>
+            <OfflinePlayer />
+          </OfflineCastGuard>
+        }
+      />
       {/* Outside the layout: the player uses the whole window. */}
-      {status === "signedIn" && <Route path="/play/:id" element={<Player />} />}
+      {status === "signedIn" && (
+        <Route
+          path="/play/:id"
+          element={
+            <CastGuard>
+              <Player />
+            </CastGuard>
+          }
+        />
+      )}
+      {status === "signedIn" && <Route path="/remote" element={<Remote />} />}
       {status === "signedIn" && (
         <Route element={<AppLayout />}>
           <Route index element={<Home />} />
@@ -101,6 +123,7 @@ function AppRoutes() {
       )}
       <Route path="*" element={<Navigate to={fallback} replace />} />
     </Routes>
+    </>
   );
 }
 

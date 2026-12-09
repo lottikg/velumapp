@@ -54,9 +54,38 @@ tem suporte irregular a codecs e HLS.
 
 Fora do escopo: música; download enquanto o app está fechado.
 
-## Fase 5: cast
-`src-tauri/src/commands/cast.rs` está reservado. O SDK web do Google Cast não deve
-funcionar na webview; prever implementação em Rust.
+## Fase 5: cast (concluída)
+
+- [x] Protótipo Google Cast: descobrir e transmitir
+- [x] Controle remoto: pausar, avançar/voltar, volume e encerrar
+- [x] Escolha de áudio e legendas
+- [x] Player local bloqueado enquanto conectado à TV
+- [x] Salvar o progresso no Jellyfin
+- [x] Transmitir a partir do player
+- [x] Sincronia das legendas por ajuste manual (suficiente por ora)
+
+Validada em um Chromecast de 2ª geração, no Windows 11, em `dev` e `build`.
+
+Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
+
+### Melhorias futuras do cast
+
+- [ ] Ajustar a sincronia da legenda **sem interromper o filme** (ver abaixo)
+- [ ] Descobrir a causa do atraso das legendas, para dispensar o ajuste manual
+- [ ] Transmitir filmes baixados
+
+#### Sincronia sem interromper o filme
+
+Hoje cada ajuste recarrega o vídeo. A lista de faixas é fixada na carga, mas trocar a faixa
+ativa (`EDIT_TRACKS_INFO`) não exige recarregar.
+
+| Caminho | Como funciona | Custo e riscos |
+|---|---|---|
+| **A. Variantes pré-declaradas** (tentar primeiro) | Na carga, declarar várias cópias da legenda, uma por deslocamento (o relay já gera qualquer um por `velumShiftMs`). Ajustar vira só trocar a faixa ativa | Mantém o receptor padrão do Google. Faixa limitada (ex.: −4 a +4 s); mensagem de carga tem tamanho máximo (64 KiB), então as variantes valeriam só para parte das legendas, e trocar de idioma poderia recarregar. Pode piscar na troca. Não testado no aparelho |
+| **B. Receptor próprio** | Uma página nossa, rodando no Chromecast, desloca os tempos das legendas já carregadas | Ajuste contínuo e imediato, em teoria. Exige conta no Cast Developer Console (taxa única de US$ 5), hospedar a página e registrar o aparelho para testes; vira mais uma peça a manter. A alteração dos tempos não está documentada pelo Google |
+
+Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/web_receiver/tracks),
+[registro no Cast](https://developers.google.com/cast/docs/registration).
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).

@@ -1,3 +1,4 @@
+mod cast;
 mod commands;
 mod config;
 mod credentials;
@@ -13,6 +14,9 @@ use tauri::{AppHandle, Emitter, Manager};
 
 /// Event telling the interface to reload the download list.
 const DOWNLOADS_CHANGED: &str = "downloads-changed";
+
+/// Event carrying the state of the cast session.
+const CAST_STATUS: &str = "cast-status";
 
 /// Processes the download queue for as long as the app runs.
 async fn download_worker(app: AppHandle) {
@@ -68,6 +72,11 @@ pub fn run() {
                 },
             )?));
             tauri::async_runtime::spawn(download_worker(app.handle().clone()));
+
+            let handle = app.handle().clone();
+            app.manage(cast::Cast::new(move |status| {
+                let _ = handle.emit(CAST_STATUS, status);
+            }));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -95,6 +104,9 @@ pub fn run() {
             commands::downloads::release_downloads,
             commands::downloads::get_download_dir,
             commands::downloads::choose_download_dir,
+            commands::cast::discover_cast_devices,
+            commands::cast::cast_play,
+            commands::cast::cast_command,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
