@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { CastButton } from "@/components/cast/CastButton";
 import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
+import { ArtistPlay } from "@/components/music/ArtistPlay";
 import { useQuery } from "@/hooks/useQuery";
 import { useCastStore } from "@/lib/store/castStore";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
@@ -162,7 +163,12 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
         />
       )}
       {item.Type === "MusicAlbum" && item.Id && <TrackList albumId={item.Id} />}
-      {item.Type === "MusicArtist" && item.Id && <ArtistAlbums artistId={item.Id} />}
+      {item.Type === "MusicArtist" && item.Id && (
+        <>
+          <ArtistPlay artistId={item.Id} />
+          <ArtistAlbums artistId={item.Id} />
+        </>
+      )}
       <Cast item={item} />
     </div>
   );

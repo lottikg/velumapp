@@ -97,8 +97,8 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 
 ## Player de música (v0.2.0, em andamento)
 
-- [ ] Protótipo: tocar um álbum, barra persistente e formato na lista (a validar)
-- [ ] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista
+- [x] Protótipo: tocar um álbum, barra persistente e formato na lista
+- [ ] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista (a validar)
 - [ ] Teclas de mídia e controle de mídia do sistema
 - [ ] Progresso e contagem de reproduções no Jellyfin
 

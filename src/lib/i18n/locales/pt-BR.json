@@ -139,7 +139,19 @@
     "next": "Próxima faixa",
     "close": "Fechar o player",
     "castTitle": "A música toca neste computador",
-    "castBlocked": "Você está conectado a {{name}}. Ainda não é possível transmitir música."
+    "castBlocked": "Você está conectado a {{name}}. Ainda não é possível transmitir música.",
+    "shuffle": "Aleatório",
+    "queue": "Fila",
+    "enqueue": "Adicionar à fila",
+    "playNext": "Tocar em seguida",
+    "options": "Opções de {{name}}",
+    "remove": "Remover {{name}} da fila",
+    "clear": "Limpar o que vem a seguir",
+    "repeat": {
+      "off": "Repetir: desligado",
+      "all": "Repetir: a fila",
+      "one": "Repetir: esta faixa"
+    }
   },
   "person": {
     "Actor": "Elenco",

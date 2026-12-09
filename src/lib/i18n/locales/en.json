@@ -139,7 +139,19 @@
     "next": "Next track",
     "close": "Close player",
     "castTitle": "Music plays on this computer",
-    "castBlocked": "You are connected to {{name}}. Music cannot be cast yet."
+    "castBlocked": "You are connected to {{name}}. Music cannot be cast yet.",
+    "shuffle": "Shuffle",
+    "queue": "Queue",
+    "enqueue": "Add to queue",
+    "playNext": "Play next",
+    "options": "Options for {{name}}",
+    "remove": "Remove {{name}} from the queue",
+    "clear": "Clear upcoming",
+    "repeat": {
+      "off": "Repeat: off",
+      "all": "Repeat: queue",
+      "one": "Repeat: this track"
+    }
   },
   "person": {
     "Actor": "Actor",

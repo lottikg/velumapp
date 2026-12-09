@@ -1,5 +1,17 @@
-import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ListMusic,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErrorAlert } from "@/components/ErrorAlert";
@@ -8,8 +20,10 @@ import { Button } from "@/components/ui/button";
 import { useCastStore } from "@/lib/store/castStore";
 import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
 import { useUiStore } from "@/lib/store/uiStore";
+import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
 import { FormatBadge } from "./FormatBadge";
+import { QueueDialog } from "./QueueDialog";
 
 const clock = (seconds: number) => formatDuration(seconds * 10_000_000);
 
@@ -20,12 +34,22 @@ export function MusicBar() {
   const { t } = useTranslation();
   const track = useMusicStore(currentTrack);
   const { playing, position, error, toggle, next, previous, seek, retry, stop } = useMusicStore();
-  const { volume, muted, setVolume, toggleMuted } = useUiStore();
+  const { toggleShuffle, cycleRepeat } = useMusicStore();
+  const { volume, muted, setVolume, toggleMuted, musicShuffle, musicRepeat } = useUiStore();
+  const [queueOpen, setQueueOpen] = useState(false);
   const casting = useCastStore((s) => !!s.device);
   if (!track || casting) return null;
 
-  const button = (label: string, onClick: () => void, icon: ReactNode) => (
-    <Button variant="ghost" size="icon" aria-label={label} title={label} onClick={onClick}>
+  const button = (label: string, onClick: () => void, icon: ReactNode, pressed?: boolean) => (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      className={cn(pressed && "text-primary-hover")}
+      onClick={onClick}
+    >
       {icon}
     </Button>
   );
@@ -51,6 +75,7 @@ export function MusicBar() {
 
         <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
           <div className="flex items-center gap-2">
+            {button(t("music.shuffle"), toggleShuffle, <Shuffle />, musicShuffle)}
             {button(t("music.previous"), previous, <SkipBack />)}
             <Button
               size="icon"
@@ -61,6 +86,12 @@ export function MusicBar() {
               {playing ? <Pause /> : <Play />}
             </Button>
             {button(t("music.next"), next, <SkipForward />)}
+            {button(
+              t(`music.repeat.${musicRepeat}`),
+              cycleRepeat,
+              musicRepeat === "one" ? <Repeat1 /> : <Repeat />,
+              musicRepeat !== "off",
+            )}
           </div>
           <div className="flex w-full items-center gap-2 text-xs tabular-nums text-muted-foreground">
             <span className="w-10 text-right">{clock(position)}</span>
@@ -85,6 +116,7 @@ export function MusicBar() {
               <FormatBadge format={track.format} />
             </span>
           )}
+          {button(t("music.queue"), () => setQueueOpen(true), <ListMusic />)}
           {button(
             t(muted ? "player.unmute" : "player.mute"),
             toggleMuted,
@@ -104,6 +136,7 @@ export function MusicBar() {
           {button(t("music.close"), stop, <X />)}
         </div>
       </div>
+      {queueOpen && <QueueDialog onClose={() => setQueueOpen(false)} />}
     </aside>
   );
 }

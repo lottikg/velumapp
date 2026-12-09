@@ -197,6 +197,9 @@ versão assinada precisa bater com a anunciada, o que impede forçar uma versão
 - Arquivo original quando a webview toca; senão, HLS em AAC convertido pelo servidor.
 - Passa pelo mesmo proxy local do vídeo, que aceita caminhos `/videos/` e `/audio/`.
 - Abrir o player de vídeo ou conectar à TV pausa a música.
+- **Fila** (`lib/music/queue.ts`, funções puras): cada entrada guarda a posição na ordem
+  original, então desligar o aleatório a restaura. Ligar o aleatório só embaralha o que ainda
+  vai tocar. Aleatório e repetição ficam salvos; a fila não sobrevive ao fechar o app.
 
 ## Biblioteca (Fase 2)
 

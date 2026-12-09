@@ -38,6 +38,7 @@ export function MusicEngine() {
   useEffect(() => () => useMusicStore.getState().stop(), []);
 
   const id = track?.id;
+  const key = track?.key;
   useEffect(() => {
     if (!id) return;
     const element = audio.current!;
@@ -84,7 +85,7 @@ export function MusicEngine() {
       release?.();
       setReady(0);
     };
-  }, [id, load]);
+  }, [key, id, load]);
 
   useEffect(() => {
     const element = audio.current!;
@@ -116,7 +117,7 @@ export function MusicEngine() {
           useMusicStore.setState({ position: currentTime });
         }
       }}
-      onEnded={() => useMusicStore.getState().next()}
+      onEnded={() => useMusicStore.getState().ended()}
       onError={(event) => {
         const { error, src } = event.currentTarget;
         // Removing the source also raises an error.

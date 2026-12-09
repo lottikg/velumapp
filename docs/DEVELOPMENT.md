@@ -154,3 +154,11 @@ descoberta.
 4. Navegar pelo app: a música continua.
 5. Abrir um filme: a música pausa.
 6. Conectado ao Chromecast, clicar numa faixa: o app pede para desconectar.
+
+### Fila, aleatório e repetição
+
+1. No menu ⋮ de uma faixa: "Tocar em seguida" e "Adicionar à fila".
+2. Abrir a fila (ícone na barra): pular para um item, remover e limpar o restante.
+3. Aleatório pelo botão do álbum e pelo da barra; desligar deve restaurar a ordem.
+4. Repetição: desligada, a fila e a faixa.
+5. Na página de um artista: "Reproduzir" e "Aleatório".

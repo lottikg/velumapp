@@ -8,7 +8,12 @@ export type CastKind = "direct" | "converted";
 
 export const MAX_SUBTITLE_OFFSET = 10;
 
+export const REPEAT_MODES = ["off", "all", "one"] as const;
+export type RepeatMode = (typeof REPEAT_MODES)[number];
+
 interface UiState {
+  musicShuffle: boolean;
+  musicRepeat: RepeatMode;
   sidebarCollapsed: boolean;
   /** `null` follows the operating system language. */
   language: Language | null;
@@ -39,6 +44,8 @@ export const useUiStore = create<UiState>()(
       muted: false,
       autoSkip: true,
       subtitleStyle: DEFAULT_SUBTITLE_STYLE,
+      musicShuffle: false,
+      musicRepeat: "off",
       setSubtitleStyle: (subtitleStyle) => set({ subtitleStyle }),
       castSubtitleOffset: { direct: 0, converted: 0 },
       setCastSubtitleOffset: (kind, seconds) =>

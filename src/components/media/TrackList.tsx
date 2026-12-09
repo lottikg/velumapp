@@ -1,19 +1,17 @@
-import { Play, Volume2 } from "lucide-react";
-import { useState } from "react";
+import { EllipsisVertical, ListEnd, ListStart, Play, Shuffle, Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FormatBadge } from "@/components/music/FormatBadge";
+import { useMusicActions } from "@/components/music/useMusicActions";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useQuery } from "@/hooks/useQuery";
 import { fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
 import { audioFormat } from "@/lib/music/format";
-import { useCastStore } from "@/lib/store/castStore";
 import { currentTrack, queueTrack, useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
@@ -22,31 +20,37 @@ import { Empty, QueryState } from "./States";
 function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
   const { t } = useTranslation();
   const current = useMusicStore((s) => currentTrack(s)?.id);
-  const device = useCastStore((s) => s.device);
-  /** Track waiting for the television to be disconnected. */
-  const [blocked, setBlocked] = useState<number | null>(null);
-
-  const playNow = (index: number) =>
-    useMusicStore.getState().play(tracks.map(queueTrack), index);
-  const play = (index: number) => (device ? setBlocked(index) : playNow(index));
+  const music = useMusicActions();
+  const all = () => tracks.map(queueTrack);
 
   return (
     <>
-      <Button size="lg" className="self-start" onClick={() => play(0)}>
-        <Play />
-        {t("detail.play")}
-      </Button>
+      <div className="flex gap-2">
+        <Button size="lg" onClick={() => music.playAll(all())}>
+          <Play />
+          {t("detail.play")}
+        </Button>
+        <Button size="lg" variant="outline" onClick={() => music.shuffleAll(all())}>
+          <Shuffle />
+          {t("music.shuffle")}
+        </Button>
+        <Button size="lg" variant="outline" onClick={() => music.enqueue(all())}>
+          <ListEnd />
+          {t("music.enqueue")}
+        </Button>
+      </div>
       <ol className="flex flex-col divide-y">
         {tracks.map((track, index) => {
           const format = audioFormat(track);
           const active = track.Id === current;
+          const options = t("music.options", { name: track.Name ?? "" });
           return (
-            <li key={track.Id}>
+            <li key={track.Id} className="flex items-center gap-1">
               <button
                 type="button"
                 aria-current={active || undefined}
-                onClick={() => play(index)}
-                className="flex w-full items-center gap-4 rounded px-2 py-2 text-left text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                onClick={() => music.playFrom(all(), index)}
+                className="flex min-w-0 flex-1 items-center gap-4 rounded px-2 py-2 text-left text-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="flex w-8 justify-end text-muted-foreground tabular-nums">
                   {active ? (
@@ -73,29 +77,28 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
                   {!!track.RunTimeTicks && formatDuration(track.RunTimeTicks)}
                 </span>
               </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label={options} title={options}>
+                    <EllipsisVertical />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-48">
+                  <DropdownMenuItem onSelect={() => music.playNext([queueTrack(track)])}>
+                    <ListStart />
+                    {t("music.playNext")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => music.enqueue([queueTrack(track)])}>
+                    <ListEnd />
+                    {t("music.enqueue")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </li>
           );
         })}
       </ol>
-      <Dialog open={blocked !== null} onOpenChange={(open) => !open && setBlocked(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("music.castTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("music.castBlocked", { name: device?.name ?? "" })}
-            </DialogDescription>
-          </DialogHeader>
-          <Button
-            onClick={() => {
-              useCastStore.getState().disconnect();
-              if (blocked !== null) playNow(blocked);
-              setBlocked(null);
-            }}
-          >
-            {t("cast.watchHere")}
-          </Button>
-        </DialogContent>
-      </Dialog>
+      {music.dialog}
     </>
   );
 }
