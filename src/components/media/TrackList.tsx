@@ -1,7 +1,20 @@
-import { EllipsisVertical, ListEnd, ListStart, Play, Shuffle, Volume2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  EllipsisVertical,
+  ListEnd,
+  ListMusic,
+  ListStart,
+  Play,
+  Shuffle,
+  Trash2,
+  Volume2,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormatBadge } from "@/components/music/FormatBadge";
 import { useMusicActions } from "@/components/music/useMusicActions";
+import { usePlaylistPicker } from "@/components/music/usePlaylistPicker";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,16 +22,28 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useQuery } from "@/hooks/useQuery";
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { useQuery, useSession } from "@/hooks/useQuery";
 import { fetchPlaylistTracks, fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
+import { moveInPlaylist, removeFromPlaylist } from "@/lib/jellyfin/playlists";
+import { toAppError, type AppError } from "@/lib/utils/errors";
 import { audioFormat } from "@/lib/music/format";
 import { currentTrack, queueTrack, useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
 import { Empty, QueryState } from "./States";
 
-function Tracks({ tracks, numbered }: { tracks: BaseItemDto[]; numbered: boolean }) {
+function Tracks({ tracks, playlistId }: { tracks: BaseItemDto[]; playlistId?: string }) {
   const { t } = useTranslation();
+  const { context } = useSession();
+  const picker = usePlaylistPicker();
+  const [failure, setFailure] = useState<AppError | null>(null);
+  const numbered = !!playlistId;
+  /** Edits the playlist; the list reloads by itself once the server answers. */
+  const edit = (change: () => Promise<void>) => {
+    setFailure(null);
+    change().catch((error) => setFailure(toAppError(error)));
+  };
   const current = useMusicStore((s) => currentTrack(s)?.id);
   const music = useMusicActions();
   const all = () => tracks.map(queueTrack);
@@ -92,13 +117,49 @@ function Tracks({ tracks, numbered }: { tracks: BaseItemDto[]; numbered: boolean
                     <ListEnd />
                     {t("music.enqueue")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => track.Id && picker.open([track.Id])}>
+                    <ListMusic />
+                    {t("playlists.addTo")}
+                  </DropdownMenuItem>
+                  {playlistId && track.PlaylistItemId && (
+                    <>
+                      <DropdownMenuItem
+                        disabled={index === 0}
+                        onSelect={() =>
+                          edit(() => moveInPlaylist(context, playlistId, track.PlaylistItemId!, index - 1))
+                        }
+                      >
+                        <ArrowUp />
+                        {t("playlists.moveUp")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={index === tracks.length - 1}
+                        onSelect={() =>
+                          edit(() => moveInPlaylist(context, playlistId, track.PlaylistItemId!, index + 1))
+                        }
+                      >
+                        <ArrowDown />
+                        {t("playlists.moveDown")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          edit(() => removeFromPlaylist(context, playlistId, [track.PlaylistItemId!]))
+                        }
+                      >
+                        <Trash2 />
+                        {t("playlists.remove")}
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </li>
           );
         })}
       </ol>
+      {failure && <ErrorAlert error={failure} />}
       {music.dialog}
+      {picker.dialog}
     </>
   );
 }
@@ -114,7 +175,11 @@ export function TrackList({ albumId, playlist = false }: { albumId: string; play
       <h2 className="text-lg font-semibold">{t("detail.tracks")}</h2>
       <QueryState query={query}>
         {(tracks) =>
-          tracks.length === 0 ? <Empty message={t("library.empty")} /> : <Tracks tracks={tracks} numbered={playlist} />
+          tracks.length === 0 ? (
+            <Empty message={t(playlist ? "playlists.emptyPlaylist" : "library.empty")} />
+          ) : (
+            <Tracks tracks={tracks} playlistId={playlist ? albumId : undefined} />
+          )
         }
       </QueryState>
     </section>

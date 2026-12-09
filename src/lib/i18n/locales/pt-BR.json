@@ -309,5 +309,22 @@
     "check": "Verificar atualizações",
     "upToDate": "você está na versão mais recente",
     "notice": "Cliente não oficial do Jellyfin. Software livre sob a licença GPL-3.0, sem garantias. Código-fonte:"
+  },
+  "playlists": {
+    "name": "Nome da playlist",
+    "new": "Nova playlist",
+    "create": "Criar",
+    "rename": "Renomear",
+    "delete": "Apagar playlist",
+    "deleteTitle": "Apagar “{{name}}”?",
+    "deleteBody": "Só a playlist é apagada. As músicas continuam na sua biblioteca.",
+    "addTo": "Adicionar à playlist",
+    "none": "Você ainda não tem playlists.",
+    "added_one": "Adicionada a “{{name}}”",
+    "added_other": "{{count}} faixas adicionadas a “{{name}}”",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "remove": "Remover da playlist",
+    "emptyPlaylist": "Esta playlist ainda não tem faixas."
   }
 }

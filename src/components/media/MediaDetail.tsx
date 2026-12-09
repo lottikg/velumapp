@@ -5,6 +5,7 @@ import { CastButton } from "@/components/cast/CastButton";
 import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { ArtistPlay } from "@/components/music/ArtistPlay";
+import { PlaylistActions } from "@/components/music/PlaylistActions";
 import { useQuery } from "@/hooks/useQuery";
 import { useCastStore } from "@/lib/store/castStore";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
@@ -120,6 +121,9 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
             <ParentLink id={item.AlbumArtists?.[0]?.Id} name={item.AlbumArtist} />
             {item.Type === "Playlist" && (
               <p className="text-sm text-muted-foreground">{t("music.playlist")}</p>
+            )}
+            {item.Type === "Playlist" && item.Id && (
+              <PlaylistActions id={item.Id} name={item.Name ?? ""} />
             )}
             <h1 className="text-3xl font-semibold">{item.Name}</h1>
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">

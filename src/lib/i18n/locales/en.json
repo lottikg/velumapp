@@ -309,5 +309,22 @@
     "check": "Check for updates",
     "upToDate": "you are up to date",
     "notice": "Unofficial Jellyfin client. Free software under the GPL-3.0 license, with no warranty. Source code:"
+  },
+  "playlists": {
+    "name": "Playlist name",
+    "new": "New playlist",
+    "create": "Create",
+    "rename": "Rename",
+    "delete": "Delete playlist",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "Only the playlist is deleted. The songs stay in your library.",
+    "addTo": "Add to playlist",
+    "none": "You have no playlists yet.",
+    "added_one": "Added to “{{name}}”",
+    "added_other": "{{count}} tracks added to “{{name}}”",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove from playlist",
+    "emptyPlaylist": "This playlist has no tracks yet."
   }
 }

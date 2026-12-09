@@ -192,3 +192,12 @@ descoberta.
 1. Música → aba *Playlists*: só as de música aparecem, não as de filmes.
 2. Abrir uma: as faixas seguem a ordem da playlist, com formato e duração.
 3. Tocar uma faixa, *Reproduzir* e *Aleatório*; com a TV conectada também.
+
+### Playlists (edição)
+
+Use uma playlist de teste: estes passos alteram o servidor.
+1. *Nova playlist* em Música → Playlists: abre a página dela, vazia.
+2. No ⋮ de uma faixa de um álbum, *Adicionar à playlist*: escolher a playlist e criar outra.
+3. Na playlist: subir, descer e remover uma faixa; conferir a ordem no Jellyfin.
+4. Renomear; apagar (confirma e as músicas continuam na biblioteca).
+5. Confirmar que a playlist criada no Velum aparece como privada no Jellyfin.
