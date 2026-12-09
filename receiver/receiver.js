@@ -25,23 +25,10 @@
     $("album").textContent = info.albumName || "";
     const cover = (info.images && info.images[0] && info.images[0].url) || "";
     const img = $("cover");
-    // A cover that cannot be loaded leaves the placeholder, and no backdrop.
-    img.onerror = () => {
-      img.removeAttribute("src");
-      $("backdrop").classList.remove("has-cover");
-    };
+    // A cover that cannot be loaded leaves the placeholder.
+    img.onerror = () => img.removeAttribute("src");
     if (cover) img.src = cover;
     else img.removeAttribute("src");
-    const backdrop = $("backdrop");
-    backdrop.classList.remove("has-cover");
-    // Drawn small and dimmed, once the cover is there.
-    img.onload = () => {
-      const g = backdrop.getContext("2d");
-      g.drawImage(img, 0, 0, backdrop.width, backdrop.height);
-      g.fillStyle = "rgba(12, 12, 18, 0.55)";
-      g.fillRect(0, 0, backdrop.width, backdrop.height);
-      backdrop.classList.add("has-cover");
-    };
     $("fill").style.width = "0";
     $("position").textContent = "0:00";
     $("duration").textContent = "0:00";

@@ -39,15 +39,9 @@ body {
 @keyframes drift-a { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
 @keyframes drift-b { to { transform: translate(-12vmax, -8vmax) scale(1.2); } }
 
-/* The cover, shrunk to a few pixels and stretched back: a blur that costs the
-   television nothing (a real blur of the whole screen froze it). */
-#backdrop {
-  position: fixed; inset: 0; width: 100%; height: 100%;
-  opacity: 0; transition: opacity 1.2s ease;
-}
-body[data-view="music"] #backdrop.has-cover { opacity: 1; }
-/* Nothing moves behind a song: the screen has only the progress to draw. */
-body[data-view="music"] .veils { display: none; }
+/* The same night as the waiting screen, so that everything played has one look.
+   Still behind a song: the light only moves while nothing plays. */
+body[data-view="music"] .veils i { animation: none; opacity: 0.45; }
 
 .view {
   position: fixed; inset: 0;
@@ -81,7 +75,7 @@ body[data-view="music"] #music { display: flex; }
   width: var(--cover); height: var(--cover);
   border-radius: 2.2vh; overflow: hidden;
   background: linear-gradient(135deg, #1b1830, #0c0c12);
-  box-shadow: 0 0 0 0.2vh rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 0.2vh rgb(255 255 255 / 0.1), 0 1.5vh 5vh rgb(124 58 237 / 0.35);
 }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-empty {
