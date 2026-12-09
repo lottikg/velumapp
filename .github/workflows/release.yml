@@ -43,11 +43,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "Velum ${GITHUB_REF_NAME#v}" \
-            --notes-file .github/release-notes.md --generate-notes
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
-            --jq "map(select(.draft and .tag_name == \"$GITHUB_REF_NAME\"))[0].id")
+          # The id comes from the creation itself: a draft may not be listed yet
+          # right after being created.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --method POST \
+            -f tag_name="$GITHUB_REF_NAME" -f name="Velum ${GITHUB_REF_NAME#v}" \
+            -F body=@.github/release-notes.md \
+            -F draft=true -F generate_release_notes=true --jq .id)
+          [ -n "$id" ] || { echo "::error::No release id"; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -97,6 +99,11 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
 
+      # Without it the action builds, uploads nothing and still succeeds.
+      - name: Require the draft release
+        if: needs.draft.outputs.release_id == ''
+        run: exit 1
+
       # No build cache: published binaries are built from scratch.
       - run: bun install --frozen-lockfile
 
@@ -111,3 +118,29 @@ jobs:
           args: --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.conf.json
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
+
+  verify:
+    name: Check the draft
+    needs: [draft, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      # Drafts are only visible with write access.
+      contents: write
+    steps:
+      - name: Check the uploaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.draft.outputs.release_id }}
+        run: |
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.assets[].name')
+          echo "$assets"
+          for expected in -setup.exe -setup.exe.sig .AppImage .deb .rpm latest.json; do
+            grep -qF -- "$expected" <<< "$assets" || { echo "::error::Missing $expected"; exit 1; }
+          done
+          platforms=$(gh api -H "Accept: application/octet-stream" \
+            "$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+              --jq '.assets[] | select(.name == "latest.json") | .url')" | jq -r '.platforms | keys[]')
+          echo "$platforms"
+          for platform in windows-x86_64 linux-x86_64; do
+            grep -q "^$platform" <<< "$platforms" || { echo "::error::latest.json lacks $platform"; exit 1; }
+          done
