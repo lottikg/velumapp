@@ -318,6 +318,21 @@ em `status: "offline"` **antes** de qualquer chamada ao servidor, sem verificar 
 porque ela toca a partir do servidor. As reproduções ouvidas são guardadas e enviadas depois. O
 atualizador do Velum não depende do servidor e continua verificando.
 
+## Catálogo atualizado sozinho
+
+O Rust (`src-tauri/src/library.rs`) mantém uma conexão WebSocket com `/socket` do servidor, que
+manda `LibraryChanged` quando a biblioteca muda. O token vai na URL só dentro do Rust e erros da
+conexão nunca o repetem. Várias mensagens seguidas (uma varredura) viram **um** evento
+`library-changed`, com 1,5 s de espera para o servidor terminar. O `LibraryWatcher` (montado
+enquanto há sessão, inclusive durante um filme) ouve esse evento e chama `markLibraryStale()`: todo
+o cache fica desatualizado, as telas abertas continuam mostrando o que têm e recarregam por baixo
+(`useQuery` e, para as listas paginadas, `usePagedQuery`, que recarrega o que já estava carregado,
+até 600 itens). Ao voltar para a janela depois de mais de 30 s, o mesmo é feito. A reconexão tem
+espera crescente (2 s a 30 s). Em servidor com certificado inválido aceito pelo usuário, a
+conexão usa a mesma exceção. O atraso final depende do servidor: o Jellyfin só avisa depois de
+processar o conteúdo novo, e só quando a biblioteca é varrida (monitoramento em tempo real ou
+varredura agendada).
+
 ## Portabilidade (Android/iOS)
 
 A lógica de rede e configuração está em Rust, reaproveitável pelo Tauri mobile. Falta

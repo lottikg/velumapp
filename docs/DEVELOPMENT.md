@@ -249,3 +249,12 @@ vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
 2. Tocar músicas e vídeos baixados. Com uma TV conectada, ela é desconectada ao ligar o modo.
 3. Fechar e abrir o app: continua offline.
 4. *Voltar a ficar online*: volta à Home, e as músicas ouvidas offline são contadas no servidor.
+
+### Catálogo atualizado sozinho
+
+1. Com o app aberto em *Filmes* (ou *Música*), colocar um arquivo novo na pasta da biblioteca e
+   fazer o Jellyfin varrê-la (ou esperar o monitoramento em tempo real). O item novo deve aparecer
+   sem fechar o app, alguns segundos depois de o Jellyfin terminar.
+2. Com um filme em reprodução, adicionar conteúdo: ao voltar para a lista, ele já está lá.
+3. Deixar o app minimizado por mais de 30 s e voltar: as listas se atualizam.
+4. Parar e iniciar o Jellyfin: o app volta a ouvir sozinho.

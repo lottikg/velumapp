@@ -122,8 +122,8 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 
 ## Melhorias do desktop (v0.5.0, em andamento)
 
-- [ ] Modo offline nas configurações (a validar): o app não usa o servidor e só reproduz o baixado
-- [ ] Catálogo atualizado sozinho: aviso do servidor (WebSocket) e ao voltar para a janela
+- [x] Modo offline nas configurações: o app não usa o servidor e só reproduz o baixado
+- [ ] Catálogo atualizado sozinho (a validar): aviso do servidor (WebSocket) e ao voltar para a janela
 - [ ] Receptor próprio no Chromecast: tela de espera e tela de música com a identidade do Velum
 
 ## Fase 6: futuro

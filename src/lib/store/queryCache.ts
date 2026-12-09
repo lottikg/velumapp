@@ -26,6 +26,15 @@ export const clearCache = () => entries.clear();
 /** Changes when cached data became outdated, so mounted screens reload it. */
 export const useCacheVersion = create(() => 0);
 
+/**
+ * The library changed on the server (or a while passed): everything cached may
+ * be outdated. What is on screen shows its old data until the new arrives.
+ */
+export function markLibraryStale() {
+  for (const entry of entries.values()) entry.at = 0;
+  useCacheVersion.setState((version) => version + 1, true);
+}
+
 /** After editing a playlist: its list, its page and its tracks are outdated. */
 export function markPlaylistsStale() {
   for (const [key, entry] of entries) {

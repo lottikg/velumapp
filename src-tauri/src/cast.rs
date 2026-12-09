@@ -239,16 +239,23 @@ impl ServerCertVerifier for SelfSigned {
     }
 }
 
-async fn connect(
-    address: SocketAddr,
-) -> Result<tokio_rustls::client::TlsStream<tokio::net::TcpStream>> {
+/// TLS that accepts any certificate. Only for what the user chose to trust:
+/// a device on the local network, or a server marked as having an invalid
+/// certificate.
+pub(crate) fn lenient_tls() -> Result<ClientConfig> {
     let provider = Arc::new(crypto::aws_lc_rs::default_provider());
-    let config = ClientConfig::builder_with_provider(provider.clone())
+    Ok(ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .map_err(device_error)?
         .dangerous()
         .with_custom_certificate_verifier(Arc::new(SelfSigned(provider)))
-        .with_no_client_auth();
+        .with_no_client_auth())
+}
+
+async fn connect(
+    address: SocketAddr,
+) -> Result<tokio_rustls::client::TlsStream<tokio::net::TcpStream>> {
+    let config = lenient_tls()?;
     let timeout = |_| Error::new(ErrorKind::CastDevice, "the device did not answer");
     let connecting = async {
         let tcp = tokio::net::TcpStream::connect(address).await?;

@@ -5,6 +5,7 @@ mod credentials;
 mod downloads;
 mod error;
 mod jellyfin;
+mod library;
 mod media;
 mod stream;
 
@@ -59,6 +60,7 @@ pub fn run() {
             let dir = app.path().app_config_dir()?;
             app.manage(config::ConfigStore::load(dir.join("config.json"))?);
             app.manage(stream::StreamProxy::start()?);
+            app.manage(library::Watcher::default());
 
             let default_dir = app
                 .path()
@@ -100,6 +102,8 @@ pub fn run() {
             commands::downloads::resume_download,
             commands::downloads::delete_download,
             commands::downloads::open_download,
+            commands::library::watch_library,
+            commands::library::unwatch_library,
             commands::downloads::save_download_progress,
             commands::downloads::mark_download_synced,
             commands::downloads::record_download_play,

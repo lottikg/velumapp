@@ -5,6 +5,7 @@ import { HashRouter, Link, Navigate, Route, Routes } from "react-router";
 import { CastController } from "@/components/cast/CastController";
 import { CastGuard, OfflineCastGuard } from "@/components/cast/CastGuard";
 import { ErrorAlert } from "@/components/ErrorAlert";
+import { LibraryWatcher } from "@/components/library/LibraryWatcher";
 import { MusicEngine } from "@/components/music/MusicEngine";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
@@ -83,6 +84,7 @@ function AppRoutes() {
   return (
     <>
     {status === "signedIn" && <CastController />}
+    {status === "signedIn" && <LibraryWatcher />}
     {/* Also without the server, to play what was downloaded. */}
     {(status === "signedIn" || status === "error" || status === "offline") && <MusicEngine />}
     <Routes>
