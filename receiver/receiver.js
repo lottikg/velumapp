@@ -29,17 +29,22 @@
     img.onerror = () => img.removeAttribute("src");
     if (cover) img.src = cover;
     else img.removeAttribute("src");
-    $("fill").style.width = "0";
+    $("fill").style.transform = "scaleX(0)";
     $("position").textContent = "0:00";
     $("duration").textContent = "0:00";
     setView("music");
   };
 
   const progress = (position, duration, state) => {
-    $("position").textContent = clock(position);
-    $("duration").textContent = clock(duration);
-    $("fill").style.width = duration > 0 ? `${Math.min(100, (position / duration) * 100)}%` : "0";
-    $("state").textContent = state === "PAUSED" ? "Pausado" : state === "BUFFERING" ? "Carregando…" : "";
+    // Written only when it changed: the television has little to spare.
+    const text = (id, value) => {
+      const node = $(id);
+      if (node.textContent !== value) node.textContent = value;
+    };
+    text("position", clock(position));
+    text("duration", clock(duration));
+    $("fill").style.transform = `scaleX(${duration > 0 ? Math.min(1, position / duration) : 0})`;
+    text("state", state === "PAUSED" ? "Pausado" : state === "BUFFERING" ? "Carregando…" : "");
   };
 
   // A page opened in a browser, to look at each screen: ?view=idle|music|video
