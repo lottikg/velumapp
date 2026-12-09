@@ -58,8 +58,10 @@ export async function prepareMusicCast(
   context: Context,
   track: QueueTrack,
   startSeconds: number,
+  /** After the device failed to read the file as it is. */
+  forceTranscode = false,
 ): Promise<{ loadId: string; target: ReportTarget; request: CastRequest }> {
-  const playback = await requestTrack(context, track.id, castAudioProfile());
+  const playback = await requestTrack(context, track.id, castAudioProfile(), forceTranscode);
   const loadId = crypto.randomUUID();
   return {
     loadId,

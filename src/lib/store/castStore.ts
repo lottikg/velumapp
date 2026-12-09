@@ -34,6 +34,8 @@ interface CastStore {
     serverId: string,
     track: QueueTrack & { key: string },
     startSeconds: number,
+    /** Converted by the server instead of sent as it is. */
+    forceTranscode?: boolean,
   ) => Promise<{ target: ReportTarget; error: null } | { target: null; error: AppError }>;
   setSubtitle: (index: number | null) => void;
   setStatus: (status: CastStatus) => void;
@@ -88,12 +90,17 @@ export const useCastStore = create<CastStore>()((set, get) => ({
     }
   },
 
-  playTrack: async (context, serverId, track, startSeconds) => {
+  playTrack: async (context, serverId, track, startSeconds, forceTranscode) => {
     const { device } = get();
     const current = ++generation;
     try {
       if (!device) throw new Error("no device");
-      const { loadId, target, request } = await prepareMusicCast(context, track, startSeconds);
+      const { loadId, target, request } = await prepareMusicCast(
+        context,
+        track,
+        startSeconds,
+        forceTranscode,
+      );
       if (current !== generation) throw new Error("replaced");
       // Set first, so the updates about this song find it.
       set({ track: { loadId, key: track.key, target }, media: null, status: null, preparing: null, error: null });

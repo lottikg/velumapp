@@ -36,6 +36,8 @@ export function useMusicOnDevice(
   /** Which song, on which device, was last sent. */
   const sent = useRef<string | null>(null);
   const previous = useRef<string | null>(null);
+  /** Songs the television could not read as they are, already tried converted. */
+  const converted = useRef(new Set<string>());
 
   const mine = !!device && !!cast && status?.loadId === cast.loadId;
 
@@ -103,14 +105,34 @@ export function useMusicOnDevice(
         sent.current = null;
         store.pause();
         break;
-      case "failed":
+      case "failed": {
         reports.ended();
+        // Some files the television cannot read as they are: the server converts them.
+        const { context: ctx, serverId: server } = latest.current;
+        if (cast?.target.method === "DirectPlay" && entry && ctx && !converted.current.has(entry.key)) {
+          converted.current.add(entry.key);
+          const signature = `${device?.id}|${entry.key}|${load}`;
+          sent.current = signature;
+          void useCastStore
+            .getState()
+            .playTrack(ctx, server, entry, store.position, true)
+            .then(({ target, error }) => {
+              if (sent.current !== signature) return;
+              if (error) {
+                sent.current = null;
+                return useMusicStore.setState({ playing: false, error });
+              }
+              latest.current.reports.load(ctx, target);
+            });
+          break;
+        }
         sent.current = null;
         useMusicStore.setState({
           playing: false,
           error: { kind: "castDevice", message: status.detail ?? "" },
         });
         break;
+      }
     }
   }, [status]);
 
