@@ -103,7 +103,7 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 - [x] Progresso e contagem de reproduções no Jellyfin
 - [x] Música no Chromecast: faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
 
-Depois: playlists, download de músicas, música no Chromecast, letras, equalizador e
+Depois: playlists, download de músicas, letras, equalizador e
 reprodução sem intervalo.
 
 ## Fase 6: futuro
