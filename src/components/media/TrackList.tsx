@@ -10,14 +10,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useQuery } from "@/hooks/useQuery";
-import { fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
+import { fetchPlaylistTracks, fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
 import { audioFormat } from "@/lib/music/format";
 import { currentTrack, queueTrack, useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
 import { Empty, QueryState } from "./States";
 
-function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
+function Tracks({ tracks, numbered }: { tracks: BaseItemDto[]; numbered: boolean }) {
   const { t } = useTranslation();
   const current = useMusicStore((s) => currentTrack(s)?.id);
   const music = useMusicActions();
@@ -45,7 +45,7 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
           const active = track.Id === current;
           const options = t("music.options", { name: track.Name ?? "" });
           return (
-            <li key={track.Id} className="flex items-center gap-1">
+            <li key={`${track.Id}-${index}`} className="flex items-center gap-1">
               <button
                 type="button"
                 aria-current={active || undefined}
@@ -56,7 +56,7 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
                   {active ? (
                     <Volume2 className="size-4 text-primary-hover" aria-hidden />
                   ) : (
-                    track.IndexNumber
+                    numbered ? index + 1 : track.IndexNumber
                   )}
                 </span>
                 <span className={cn("min-w-0 flex-1 truncate", active && "text-primary-hover")}>
@@ -103,15 +103,18 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
   );
 }
 
-export function TrackList({ albumId }: { albumId: string }) {
+/** The tracks of an album, or of a playlist in its own order. */
+export function TrackList({ albumId, playlist = false }: { albumId: string; playlist?: boolean }) {
   const { t } = useTranslation();
-  const query = useQuery(`tracks|${albumId}`, (c) => fetchTracks(c, albumId));
+  const query = useQuery(`tracks|${albumId}`, (c) =>
+    playlist ? fetchPlaylistTracks(c, albumId) : fetchTracks(c, albumId),
+  );
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{t("detail.tracks")}</h2>
       <QueryState query={query}>
         {(tracks) =>
-          tracks.length === 0 ? <Empty message={t("library.empty")} /> : <Tracks tracks={tracks} />
+          tracks.length === 0 ? <Empty message={t("library.empty")} /> : <Tracks tracks={tracks} numbered={playlist} />
         }
       </QueryState>
     </section>

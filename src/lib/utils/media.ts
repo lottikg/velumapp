@@ -45,6 +45,8 @@ export function subtitleOf(item: BaseItemDto): string {
     case "MusicAlbum":
     case "Audio":
       return item.AlbumArtist ?? item.Artists?.join(", ") ?? "";
+    case "Playlist":
+      return item.ChildCount != null ? `${item.ChildCount}` : "";
     default:
       return item.ProductionYear ? String(item.ProductionYear) : "";
   }

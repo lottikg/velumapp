@@ -186,3 +186,9 @@ descoberta.
 4. Desconectar no meio da faixa: ela continua no PC.
 5. Com um filme na TV, tocar música: deve pedir confirmação.
 6. Conferir o histórico do Jellyfin.
+
+### Playlists (ver e tocar)
+
+1. Música → aba *Playlists*: só as de música aparecem, não as de filmes.
+2. Abrir uma: as faixas seguem a ordem da playlist, com formato e duração.
+3. Tocar uma faixa, *Reproduzir* e *Aleatório*; com a TV conectada também.

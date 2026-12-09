@@ -106,6 +106,14 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 Depois: playlists, download de músicas, letras, equalizador e
 reprodução sem intervalo.
 
+## Playlists (v0.3.0, em andamento)
+
+- [ ] Ver e tocar (a validar): aba Playlists em Música, página da playlist, Reproduzir e Aleatório
+- [ ] Editar: criar, renomear, apagar (com confirmação), adicionar e remover faixas, reordenar
+- [ ] Adicionar um álbum inteiro ou a fila atual a uma playlist
+
+Só playlists de música. As criadas no Velum são privadas; o compartilhamento fica no Jellyfin.
+
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
 

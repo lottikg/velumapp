@@ -153,7 +153,9 @@
     "replaceTitle": "Substituir o que está na TV?",
     "replaceBody": "A TV {{name}} está reproduzindo “{{title}}”. Tocar esta música vai substituí-lo.",
     "replace": "Tocar a música",
-    "onDevice": "Tocando em {{name}}"
+    "onDevice": "Tocando em {{name}}",
+    "playlists": "Playlists",
+    "playlist": "Playlist"
   },
   "person": {
     "Actor": "Elenco",
