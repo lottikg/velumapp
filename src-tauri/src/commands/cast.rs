@@ -86,6 +86,19 @@ pub async fn discover_cast_devices(cast: State<'_, Cast>) -> Result<Vec<Device>>
 
 /// The webview names a device found by the search and server video paths; it
 /// cannot choose network addresses.
+/// Opens the receiver on the device and leaves it on its waiting screen.
+#[tauri::command]
+pub async fn cast_connect(
+    store: State<'_, ConfigStore>,
+    cast: State<'_, Cast>,
+    server_id: String,
+    user_id: String,
+    device_id: String,
+) -> Result<()> {
+    let upstream = upstream_for(&store, &server_id, &user_id).await?;
+    cast.connect_idle(&device_id, upstream).await
+}
+
 #[tauri::command]
 pub async fn cast_play(
     store: State<'_, ConfigStore>,

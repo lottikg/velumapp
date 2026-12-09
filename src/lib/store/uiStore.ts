@@ -21,12 +21,15 @@ interface UiState {
   volume: number;
   muted: boolean;
   autoSkip: boolean;
+  /** The app does not use the server, only what was downloaded. */
+  offlineMode: boolean;
   subtitleStyle: SubtitleStyle;
   setSubtitleStyle: (style: SubtitleStyle) => void;
   /** Seconds added to subtitle times on a television; negative shows earlier. */
   castSubtitleOffset: Record<CastKind, number>;
   setCastSubtitleOffset: (kind: CastKind, seconds: number) => void;
   setAutoSkip: (autoSkip: boolean) => void;
+  setOfflineMode: (offlineMode: boolean) => void;
   toggleSidebar: () => void;
   setVolume: (volume: number) => void;
   toggleMuted: () => void;
@@ -43,6 +46,7 @@ export const useUiStore = create<UiState>()(
       volume: 1,
       muted: false,
       autoSkip: true,
+      offlineMode: false,
       subtitleStyle: DEFAULT_SUBTITLE_STYLE,
       musicShuffle: false,
       musicRepeat: "off",
@@ -56,6 +60,7 @@ export const useUiStore = create<UiState>()(
           },
         })),
       setAutoSkip: (autoSkip) => set({ autoSkip }),
+      setOfflineMode: (offlineMode) => set({ offlineMode }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setLanguage: (language) => set({ language }),
       setLibraryView: (libraryView) => set({ libraryView }),

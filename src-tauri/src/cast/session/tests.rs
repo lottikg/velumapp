@@ -12,6 +12,7 @@ fn load() -> Load {
         active_track: None,
         text_style: json!({ "fontScale": 1.2 }),
         music: None,
+        idle: false,
         url: "http://pc/x/videos/a/master.m3u8".into(),
         content_type: "application/x-mpegURL".into(),
         title: "Filme".into(),
@@ -36,7 +37,7 @@ fn running_app() -> Message {
     from_device(
         RECEIVER,
         json!({ "type": "RECEIVER_STATUS", "status": { "applications": [
-            { "appId": RECEIVER_APP, "transportId": "app-1", "sessionId": "s-1" }
+            { "appId": preferred_receiver(), "transportId": "app-1", "sessionId": "s-1" }
         ] } }),
     )
 }
@@ -54,7 +55,7 @@ fn media_status(state: &str, time: f64, reason: Option<&str>) -> Message {
 fn launches_the_receiver_and_loads_from_the_resume_point() {
     let mut controller = Controller::new(load());
     let start = controller.start();
-    assert_eq!(payload(&start[1])["appId"], RECEIVER_APP);
+    assert_eq!(payload(&start[1])["appId"], preferred_receiver());
 
     let out = controller.handle(&running_app());
 
@@ -297,4 +298,50 @@ fn a_finished_song_leaves_the_session_open_for_the_next() {
     film.handle(&media_status("PLAYING", 20.0, None));
     film.handle(&media_status("IDLE", 0.0, Some("FINISHED")));
     assert_eq!(film.update.state, State::Ended);
+}
+
+#[test]
+fn waits_with_nothing_to_play_until_something_is_loaded() {
+    let mut controller = Controller::new(Load::idle());
+    controller.start();
+    let out = controller.handle(&running_app());
+    // Only the connection to the app: no LOAD.
+    assert_eq!(out.len(), 1);
+    assert_eq!(payload(&out[0])["type"], "CONNECT");
+    assert_eq!(controller.update.state, State::Idle);
+    assert!(!controller.finished());
+
+    let out = controller.command(Command::Load(Box::new(load())));
+    assert_eq!(payload(&out[0])["type"], "LOAD");
+    assert_eq!(controller.update.load_id, "l1");
+}
+
+#[test]
+fn falls_back_to_the_generic_player_if_velum_s_receiver_is_refused() {
+    let mut controller = Controller::with_receiver(load(), "ABC12345");
+    let start = controller.start();
+    assert_eq!(payload(&start[1])["appId"], "ABC12345");
+
+    let refused = from_device(
+        RECEIVER,
+        json!({ "type": "LAUNCH_ERROR", "reason": "NOT_ALLOWED" }),
+    );
+    let again = controller.handle(&refused);
+    assert_eq!(payload(&again[0])["appId"], DEFAULT_RECEIVER);
+    assert!(!controller.finished());
+
+    // The generic player answers like any other.
+    let app = from_device(
+        RECEIVER,
+        json!({ "type": "RECEIVER_STATUS", "status": { "applications": [
+            { "appId": DEFAULT_RECEIVER, "transportId": "app-1", "sessionId": "s-1" }
+        ] } }),
+    );
+    assert_eq!(payload(&controller.handle(&app)[1])["type"], "LOAD");
+
+    // Refused twice, there is nothing else to try.
+    let mut stuck = Controller::with_receiver(load(), DEFAULT_RECEIVER);
+    stuck.start();
+    stuck.handle(&refused);
+    assert!(stuck.finished());
 }

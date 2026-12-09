@@ -13,7 +13,20 @@ use tokio::{
 use super::protocol::{self, Message};
 
 /// Google's generic player, present on every device.
-const RECEIVER_APP: &str = "CC1AD845";
+const DEFAULT_RECEIVER: &str = "CC1AD845";
+
+/// Velum's own receiver (the `receiver/` folder, published on GitHub Pages),
+/// registered in the Google Cast console. Empty if none is registered; then
+/// the generic player is used.
+pub const VELUM_RECEIVER: &str = "41982366";
+
+fn preferred_receiver() -> &'static str {
+    if VELUM_RECEIVER.is_empty() {
+        DEFAULT_RECEIVER
+    } else {
+        VELUM_RECEIVER
+    }
+}
 const SENDER: &str = "sender-0";
 const PLATFORM: &str = "receiver-0";
 const CONNECTION: &str = "urn:x-cast:com.google.cast.tp.connection";
@@ -29,6 +42,8 @@ const SILENCE: Duration = Duration::from_secs(20);
 #[serde(rename_all = "camelCase")]
 pub enum State {
     Connecting,
+    /// Connected, with nothing to play yet.
+    Idle,
     Loading,
     Buffering,
     Playing,
@@ -86,6 +101,25 @@ pub struct Load {
     pub text_style: Value,
     /// A song, not a film: shown with its cover, and followed by another.
     pub music: Option<Music>,
+    /// Only open the receiver and wait: there is nothing to load yet.
+    pub idle: bool,
+}
+
+impl Load {
+    pub fn idle() -> Self {
+        Self {
+            id: "idle".into(),
+            url: String::new(),
+            content_type: String::new(),
+            title: String::new(),
+            start_seconds: 0.0,
+            tracks: vec![],
+            active_track: None,
+            text_style: Value::Null,
+            music: None,
+            idle: true,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -106,6 +140,8 @@ pub struct Controller {
     request_id: u32,
     /// Request that loaded the current video.
     load_request: u32,
+    /// The receiver being asked for; the generic one if Velum's is refused.
+    receiver: &'static str,
     /// Address of the running receiver app, and its session.
     app: Option<(String, String)>,
     media_session: Option<i64>,
@@ -116,6 +152,10 @@ pub struct Controller {
 
 impl Controller {
     pub fn new(load: Load) -> Self {
+        Self::with_receiver(load, preferred_receiver())
+    }
+
+    fn with_receiver(load: Load, receiver: &'static str) -> Self {
         let update = Update {
             load_id: load.id.clone(),
             state: State::Connecting,
@@ -127,6 +167,7 @@ impl Controller {
         };
         Self {
             load,
+            receiver,
             request_id: 0,
             load_request: 0,
             app: None,
@@ -164,12 +205,17 @@ impl Controller {
     pub fn start(&mut self) -> Vec<Message> {
         vec![
             Self::message(PLATFORM, CONNECTION, json!({ "type": "CONNECT" })),
-            self.request(
-                PLATFORM,
-                RECEIVER,
-                json!({ "type": "LAUNCH", "appId": RECEIVER_APP }),
-            ),
+            self.launch(),
         ]
+    }
+
+    fn launch(&mut self) -> Message {
+        let receiver = self.receiver;
+        self.request(
+            PLATFORM,
+            RECEIVER,
+            json!({ "type": "LAUNCH", "appId": receiver }),
+        )
     }
 
     /// Periodic keep-alive, also refreshing the position.
@@ -321,6 +367,12 @@ impl Controller {
             }
             (RECEIVER, "RECEIVER_STATUS") => self.receiver_status(&payload),
             (RECEIVER, "LAUNCH_ERROR") => {
+                // Velum's receiver may not be allowed here (not yet published, or
+                // the device is not registered): the generic player still works.
+                if self.receiver != DEFAULT_RECEIVER && self.app.is_none() {
+                    self.receiver = DEFAULT_RECEIVER;
+                    return vec![self.launch()];
+                }
                 self.fail(format!("LAUNCH_ERROR {}", payload["reason"]));
                 vec![]
             }
@@ -368,7 +420,7 @@ impl Controller {
         }
         let ours = payload["status"]["applications"]
             .as_array()
-            .and_then(|apps| apps.iter().find(|a| a["appId"] == RECEIVER_APP))
+            .and_then(|apps| apps.iter().find(|a| a["appId"] == self.receiver))
             .and_then(|a| {
                 Some((
                     a["transportId"].as_str()?.to_string(),
@@ -378,10 +430,12 @@ impl Controller {
         match (&self.app, ours) {
             (None, Some((transport, session))) => {
                 self.app = Some((transport.clone(), session.clone()));
-                vec![
-                    Self::message(&transport, CONNECTION, json!({ "type": "CONNECT" })),
-                    self.load_message(&transport, &session),
-                ]
+                let connect = Self::message(&transport, CONNECTION, json!({ "type": "CONNECT" }));
+                if self.load.idle {
+                    self.update.state = State::Idle;
+                    return vec![connect];
+                }
+                vec![connect, self.load_message(&transport, &session)]
             }
             // Our app is gone: stopped, or someone else is using the device.
             // With nothing running, the status carries no application list.

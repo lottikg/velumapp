@@ -71,6 +71,10 @@ fn allowed(
     path: &str,
     query: Option<&str>,
 ) -> Option<Url> {
+    // A device waiting for something to play has nothing to be given.
+    if item_id.is_empty() {
+        return None;
+    }
     let url = stream::target(base, path, query).ok()?;
     let prefix = Url::parse(base).ok()?;
     // Checked on the resolved path, after any `..`.

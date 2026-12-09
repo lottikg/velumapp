@@ -309,6 +309,39 @@ Erros voltam como `{ kind, message }`. O texto exibido é traduzido no frontend 
 No SDK 1.x, `getItem`/`getItems` estão em `LibraryApi` e os relatórios de reprodução em
 `SessionApi`. Servidor mínimo: Jellyfin 10.10.
 
+## Receptor próprio do Chromecast
+
+Ao conectar a uma TV, o app abre o receptor em modo de espera (`Cast::connect_idle`,
+`Load::idle()`, estado `idle`), com a mesma sessão e o mesmo relay que depois toca a mídia: tocar
+algo apenas carrega a mídia nessa sessão. Enquanto não há item, o relay não libera nenhum caminho
+(`item_id` vazio). O receptor (`receiver/`, ver [RECEIVER.md](RECEIVER.md)) é publicado em HTTPS no
+GitHub Pages e registrado no Cast Developer Console. Se o ID do Velum não puder ser aberto na TV
+(`LAUNCH_ERROR`), a sessão tenta o receptor genérico do Google uma vez.
+
+## Modo offline
+
+Uma opção em Configurações (`uiStore.offlineMode`, guardada no disco). Ligada, `restore()` termina
+em `status: "offline"` **antes** de qualquer chamada ao servidor, sem verificar a conexão e sem
+`user`, então nada monta o cliente do servidor. A tela é a de downloads, com a barra de música
+(`Offline`), e um botão para voltar a ficar online. Ao ligar, uma TV conectada é desconectada,
+porque ela toca a partir do servidor. As reproduções ouvidas são guardadas e enviadas depois. O
+atualizador do Velum não depende do servidor e continua verificando.
+
+## Catálogo atualizado sozinho
+
+O Rust (`src-tauri/src/library.rs`) mantém uma conexão WebSocket com `/socket` do servidor, que
+manda `LibraryChanged` quando a biblioteca muda. O token vai na URL só dentro do Rust e erros da
+conexão nunca o repetem. Várias mensagens seguidas (uma varredura) viram **um** evento
+`library-changed`, com 1,5 s de espera para o servidor terminar. O `LibraryWatcher` (montado
+enquanto há sessão, inclusive durante um filme) ouve esse evento e chama `markLibraryStale()`: todo
+o cache fica desatualizado, as telas abertas continuam mostrando o que têm e recarregam por baixo
+(`useQuery` e, para as listas paginadas, `usePagedQuery`, que recarrega o que já estava carregado,
+até 600 itens). Ao voltar para a janela depois de mais de 30 s, o mesmo é feito. A reconexão tem
+espera crescente (2 s a 30 s). Em servidor com certificado inválido aceito pelo usuário, a
+conexão usa a mesma exceção. O atraso final depende do servidor: o Jellyfin só avisa depois de
+processar o conteúdo novo, e só quando a biblioteca é varrida (monitoramento em tempo real ou
+varredura agendada).
+
 ## Portabilidade (Android/iOS)
 
 A lógica de rede e configuração está em Rust, reaproveitável pelo Tauri mobile. Falta

@@ -74,6 +74,8 @@ export function useQuery<T>(key: string, load: (context: Context) => Promise<T>)
 }
 
 export const PAGE_SIZE = 60;
+/** Most items a refresh of a long list loads at once. */
+const MAX_REFRESH = 600;
 
 /** Like `useQuery`, for lists loaded page by page as the user scrolls. */
 export function usePagedQuery(
@@ -110,6 +112,26 @@ export function usePagedQuery(
         setVersion((n) => n + 1);
       });
   };
+
+  // The list changed on the server: reload what is shown, in place.
+  const version = useCacheVersion();
+  const latest = useRef({ load, context });
+  latest.current = { load, context };
+  useEffect(() => {
+    const cached = readCache<Page>(fullKey);
+    if (!version || !cached?.stale || pending.current === fullKey) return;
+    pending.current = fullKey;
+    const size = Math.min(Math.max(cached.value.items.length, PAGE_SIZE), MAX_REFRESH);
+    latest.current
+      .load(latest.current.context, 0, size)
+      .then((next) => writeCache(fullKey, { items: next.items, total: next.total }))
+      // The old list stays; the next change tries again.
+      .catch(() => {})
+      .finally(() => {
+        if (pending.current === fullKey) pending.current = null;
+        setVersion((n) => n + 1);
+      });
+  }, [version, fullKey]);
 
   const first = useRef(loadMore);
   first.current = loadMore;

@@ -71,7 +71,13 @@
     "servers": "Servidores",
     "playback": "Reprodução",
     "autoSkip": "Pular aberturas e créditos automaticamente",
-    "autoSkipHint": "Desligado, aparece um botão. Depende de o servidor marcar esses trechos."
+    "autoSkipHint": "Desligado, aparece um botão. Depende de o servidor marcar esses trechos.",
+    "connection": "Conexão",
+    "offlineMode": "Modo offline",
+    "offlineModeHint": "O app deixa de usar o servidor e só reproduz o que foi baixado. O dispositivo pode continuar conectado à internet. Desligue para voltar.",
+    "offlineTitle": "Modo offline",
+    "offlineNotice": "O servidor não está sendo usado. As músicas que você ouvir são contadas e enviadas quando voltar a ficar online.",
+    "goOnline": "Voltar a ficar online"
   },
   "errors": {
     "invalidUrl": "Endereço de servidor inválido.",
@@ -294,7 +300,8 @@
       "paused": "Pausado",
       "ended": "Encerrado",
       "failed": "Falha na reprodução",
-      "finished": "Faixa concluída"
+      "finished": "Faixa concluída",
+      "idle": "Aguardando"
     },
     "connect": "Conectar a uma TV",
     "connected": "Conectado a {{name}}",
