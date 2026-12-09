@@ -164,9 +164,9 @@ export default function Remote() {
         </p>
       </header>
 
-      <main className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 p-6">
+      <main className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-2">
         {media && (
-          <MediaImage image={media.poster} width={480} className="aspect-[2/3] w-44 rounded-lg border" />
+          <MediaImage image={media.poster} width={480} className="aspect-[2/3] w-28 shrink-0 rounded-lg border" />
         )}
         <h1 className="text-center text-xl font-semibold">{media?.title}</h1>
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
