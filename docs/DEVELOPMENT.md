@@ -145,3 +145,44 @@ descoberta.
 10. Em **Sincronia da legenda**, usar − para adiantar até acertar (passos de 0,2 s; o botão
     ao lado zera). Anotar o valor e se aparece
     "Arquivo original" ou "Convertido pelo servidor".
+
+## Validação do protótipo de música
+
+1. Abrir um álbum: cada faixa mostra formato (FLAC/MP3) e qualidade.
+2. Clicar numa faixa FLAC e numa MP3; conferir o som, a posição e o volume.
+3. Deixar uma faixa terminar: a próxima deve tocar sozinha.
+4. Navegar pelo app: a música continua.
+5. Abrir um filme: a música pausa.
+6. Conectado ao Chromecast, clicar numa faixa: o app pede para desconectar.
+
+### Fila, aleatório e repetição
+
+1. No menu ⋮ de uma faixa: "Tocar em seguida" e "Adicionar à fila".
+2. Abrir a fila (ícone na barra): pular para um item, remover e limpar o restante.
+3. Aleatório pelo botão do álbum e pelo da barra; desligar deve restaurar a ordem.
+4. Repetição: desligada, a fila e a faixa.
+5. Na página de um artista: "Reproduzir" e "Aleatório".
+
+### Teclas de mídia
+
+1. Com música tocando e o Velum em segundo plano: play/pausa, anterior e próxima do teclado.
+2. Abrir o painel de mídia do Windows (ícone de volume na barra de tarefas): título, artista,
+   capa e botões.
+3. Abrir um filme e apertar play/pausa: a música não deve voltar.
+4. Repetir com o app instalado (`tauri build`), onde o nome exibido pelo Windows pode diferir.
+
+### Registro das reproduções
+
+1. Tocar uma faixa até o fim e, em outra, pular no meio.
+2. No Jellyfin (painel do servidor, *Atividade*/*Dispositivos*, ou o histórico de reprodução do
+   usuário), conferir se as faixas aparecem e se a contagem aumentou.
+3. Durante a reprodução, o painel do servidor deve mostrar o Velum tocando a faixa atual.
+
+### Música no Chromecast
+
+1. Conectar à TV e tocar uma faixa (MP3 e FLAC): capa, título e artista na TV; o PC fica mudo.
+2. Pausar, retomar, mover a posição e mudar o volume pela barra; pausar pelo controle da TV.
+3. Deixar uma faixa acabar: a próxima deve começar sozinha. Testar aleatório e repetição.
+4. Desconectar no meio da faixa: ela continua no PC.
+5. Com um filme na TV, tocar música: deve pedir confirmação.
+6. Conferir o histórico do Jellyfin.

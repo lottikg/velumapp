@@ -34,6 +34,8 @@ pub struct Target {
     pub upstream: Upstream,
     pub item_id: String,
     pub media_source_id: String,
+    /// Server path of a cover image the device may also fetch.
+    pub cover: Option<String>,
 }
 
 struct Shared {
@@ -118,6 +120,18 @@ async fn shifted(response: Response, offset: i64) -> Response {
     Response::from_parts(parts, Body::from(text))
 }
 
+/// The cover of the song being cast: one exact path, nothing around it.
+fn cover_url(base: &str, cover: Option<&str>, path: &str, query: Option<&str>) -> Option<Url> {
+    let cover_path = cover?.split('?').next()?;
+    let refused = query.is_some_and(|q| q.to_ascii_lowercase().contains("api_key"));
+    if refused || !path.eq_ignore_ascii_case(cover_path) {
+        return None;
+    }
+    let mut url = crate::jellyfin::api_url(base, path).ok()?;
+    url.set_query(query.filter(|q| !q.is_empty()));
+    Some(url)
+}
+
 fn reply(status: StatusCode) -> Response {
     let mut response = Response::new(Body::empty());
     *response.status_mut() = status;
@@ -163,13 +177,21 @@ async fn handle(
         Method::GET | Method::HEAD => {
             let target = shared.target.read().expect("target lock").clone();
             let (query, shift) = split_shift(uri.query());
-            match allowed(
+            let path = format!("/{rest}");
+            let cover = cover_url(
+                &target.upstream.base_url,
+                target.cover.as_deref(),
+                &path,
+                query.as_deref(),
+            );
+            let media = allowed(
                 &target.upstream.base_url,
                 &target.item_id,
                 &target.media_source_id,
-                &format!("/{rest}"),
+                &path,
                 query.as_deref(),
-            ) {
+            );
+            match cover.or(media) {
                 Some(url) => match shift {
                     // The whole file is needed, so no partial requests.
                     Some(offset) if method == Method::GET && url.path().ends_with(".vtt") => {
@@ -263,6 +285,28 @@ mod tests {
     }
 
     #[test]
+    fn only_the_cover_of_the_song_is_added() {
+        let base = "https://host/jf";
+        let cover = Some("/Items/al/Images/Primary?tag=t&maxWidth=512");
+        let get = |path: &str, query: Option<&str>| {
+            cover_url(base, cover, path, query).map(|u| u.to_string())
+        };
+        assert_eq!(
+            get("/items/al/images/primary", Some("tag=t&maxWidth=512")),
+            Some("https://host/jf/items/al/images/primary?tag=t&maxWidth=512".into())
+        );
+        for (path, query) in [
+            ("/Items/other/Images/Primary", None),
+            ("/Items/al/Images/Backdrop", None),
+            ("/Items/al/Images/Primary", Some("api_key=x")),
+            ("/Users/Me", None),
+        ] {
+            assert!(get(path, query).is_none(), "{path}");
+        }
+        assert!(cover_url(base, None, "/Items/al/Images/Primary", None).is_none());
+    }
+
+    #[test]
     fn the_time_shift_is_not_forwarded() {
         assert_eq!(
             split_shift(Some("a=1&velumShiftMs=-1500&b=2")),
@@ -286,6 +330,7 @@ mod tests {
                 upstream: upstream.clone(),
                 item_id: ITEM.into(),
                 media_source_id: "src1".into(),
+                cover: None,
             };
             Relay::start(here, device.parse().unwrap(), target).unwrap()
         };
@@ -309,6 +354,7 @@ mod tests {
             upstream: upstream.clone(),
             item_id: "ffff".into(),
             media_source_id: "src2".into(),
+            cover: None,
         });
         assert_eq!(
             status(format!("{}/videos/{ITEM}/stream", relay.base_url)).await,

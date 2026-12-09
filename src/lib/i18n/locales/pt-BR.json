@@ -133,7 +133,27 @@
   },
   "music": {
     "albums": "Álbuns",
-    "artists": "Artistas"
+    "artists": "Artistas",
+    "player": "Player de música",
+    "previous": "Faixa anterior",
+    "next": "Próxima faixa",
+    "close": "Fechar o player",
+    "shuffle": "Aleatório",
+    "queue": "Fila",
+    "enqueue": "Adicionar à fila",
+    "playNext": "Tocar em seguida",
+    "options": "Opções de {{name}}",
+    "remove": "Remover {{name}} da fila",
+    "clear": "Limpar o que vem a seguir",
+    "repeat": {
+      "off": "Repetir: desligado",
+      "all": "Repetir: a fila",
+      "one": "Repetir: esta faixa"
+    },
+    "replaceTitle": "Substituir o que está na TV?",
+    "replaceBody": "A TV {{name}} está reproduzindo “{{title}}”. Tocar esta música vai substituí-lo.",
+    "replace": "Tocar a música",
+    "onDevice": "Tocando em {{name}}"
   },
   "person": {
     "Actor": "Elenco",
@@ -256,7 +276,8 @@
       "playing": "Reproduzindo",
       "paused": "Pausado",
       "ended": "Encerrado",
-      "failed": "Falha na reprodução"
+      "failed": "Falha na reprodução",
+      "finished": "Faixa concluída"
     },
     "connect": "Conectar a uma TV",
     "connected": "Conectado a {{name}}",

@@ -2,13 +2,18 @@ import { create } from "zustand";
 import { castCommand, castPlay, type CastDevice, type CastStatus } from "@/lib/cast/commands";
 import { prepareCast, trackId, type CastMedia, type CastOptions } from "@/lib/cast/prepare";
 import type { Context } from "@/lib/jellyfin/items";
+import type { ReportTarget } from "@/lib/jellyfin/progress";
+import { prepareMusicCast } from "@/lib/music/cast";
 import { toAppError, type AppError } from "@/lib/utils/errors";
+import { useMusicStore, type QueueTrack } from "./musicStore";
 import { useUiStore } from "./uiStore";
 
 interface CastStore {
   /** The chosen television. While set, videos play there and not here. */
   device: CastDevice | null;
   media: CastMedia | null;
+  /** The song on the device, when it is music and not a video. */
+  track: { loadId: string; key: string; target: ReportTarget } | null;
   status: CastStatus | null;
   /** When `status` arrived, to count time between updates. */
   receivedAt: number;
@@ -23,6 +28,13 @@ interface CastStore {
     itemId: string,
     options?: CastOptions,
   ) => Promise<void>;
+  /** Plays a song on the device, replacing what it was doing. */
+  playTrack: (
+    context: Context,
+    serverId: string,
+    track: QueueTrack & { key: string },
+    startSeconds: number,
+  ) => Promise<{ target: ReportTarget; error: null } | { target: null; error: AppError }>;
   setSubtitle: (index: number | null) => void;
   setStatus: (status: CastStatus) => void;
 }
@@ -36,6 +48,7 @@ export const isActive = (status: CastStatus | null) =>
 export const useCastStore = create<CastStore>()((set, get) => ({
   device: null,
   media: null,
+  track: null,
   status: null,
   receivedAt: 0,
   preparing: null,
@@ -46,14 +59,16 @@ export const useCastStore = create<CastStore>()((set, get) => ({
   disconnect: () => {
     generation++;
     void castCommand({ type: "stop" }).catch(() => {});
-    set({ device: null, media: null, status: null, preparing: null, error: null });
+    set({ device: null, media: null, track: null, status: null, preparing: null, error: null });
   },
 
   play: async (context, serverId, itemId, options = {}) => {
     const { device } = get();
     if (!device) return;
     const current = ++generation;
-    set({ preparing: itemId, error: null });
+    // The device is about to be taken by the video.
+    useMusicStore.getState().pause();
+    set({ preparing: itemId, track: null, error: null });
     try {
       const { subtitleStyle, castSubtitleOffset } = useUiStore.getState();
       const { media, request } = await prepareCast(
@@ -73,6 +88,22 @@ export const useCastStore = create<CastStore>()((set, get) => ({
     }
   },
 
+  playTrack: async (context, serverId, track, startSeconds) => {
+    const { device } = get();
+    const current = ++generation;
+    try {
+      if (!device) throw new Error("no device");
+      const { loadId, target, request } = await prepareMusicCast(context, track, startSeconds);
+      if (current !== generation) throw new Error("replaced");
+      // Set first, so the updates about this song find it.
+      set({ track: { loadId, key: track.key, target }, media: null, status: null, preparing: null, error: null });
+      await castPlay(serverId, context.userId, device.id, request);
+      return { target, error: null };
+    } catch (error) {
+      return { target: null, error: toAppError(error) };
+    }
+  },
+
   setSubtitle: (index) => {
     const { media } = get();
     if (!media) return;
@@ -81,7 +112,10 @@ export const useCastStore = create<CastStore>()((set, get) => ({
   },
 
   setStatus: (status) => {
-    // Updates about a replaced video are of no interest.
-    if (status.loadId === get().media?.loadId) set({ status, receivedAt: Date.now() });
+    // Updates about a replaced video or song are of no interest.
+    const { media, track } = get();
+    if (status.loadId === media?.loadId || status.loadId === track?.loadId) {
+      set({ status, receivedAt: Date.now() });
+    }
   },
 }));

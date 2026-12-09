@@ -25,6 +25,7 @@ import { TrackMenu } from "@/components/player/TrackMenu";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCastPosition } from "@/hooks/useCastPosition";
+import { useSlider } from "@/hooks/useSlider";
 import { useSession } from "@/hooks/useQuery";
 import { castCommand, type CastCommand } from "@/lib/cast/commands";
 import { castKind } from "@/lib/cast/prepare";
@@ -37,26 +38,6 @@ const OFF = "off";
 const VOLUME_STEP = 0.05;
 const send = (command: CastCommand) => void castCommand(command).catch(() => {});
 const clock = (seconds: number) => formatDuration(seconds * 10_000_000);
-
-/**
- * A slider that follows the television, but while being dragged shows the new
- * value and sends it only once the hand stops.
- */
-function useSlider(actual: number, commit: (value: number) => void) {
-  const [dragged, setDragged] = useState<number | null>(null);
-  const latest = useRef(commit);
-  latest.current = commit;
-  useEffect(() => {
-    if (dragged === null) return;
-    const timer = setTimeout(() => {
-      latest.current(dragged);
-      // Long enough for the television to report the new value.
-      setTimeout(() => setDragged((v) => (v === dragged ? null : v)), 1500);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [dragged]);
-  return [dragged ?? actual, setDragged] as const;
-}
 
 /** Remote control of what is playing on the television. */
 export default function Remote() {

@@ -190,6 +190,32 @@ consulta o `latest.json` da última release do GitHub ao abrir (nunca em `tauri 
 apenas com a confirmação do usuário. O pacote precisa estar assinado com a nossa chave, e a
 versão assinada precisa bater com a anunciada, o que impede forçar uma versão antiga.
 
+## Música
+
+- Um elemento `<audio>` único (`MusicEngine`), montado enquanto há sessão, segue o
+  `musicStore` (fila, faixa atual, tocar/pausar). Por isso a música continua ao navegar.
+- Arquivo original quando a webview toca; senão, HLS em AAC convertido pelo servidor.
+- Passa pelo mesmo proxy local do vídeo, que aceita caminhos `/videos/` e `/audio/`.
+- Abrir o player de vídeo ou conectar à TV pausa a música.
+- **Fila** (`lib/music/queue.ts`, funções puras): cada entrada guarda a posição na ordem
+  original, então desligar o aleatório a restaura. Ligar o aleatório só embaralha o que ainda
+  vai tocar. Aleatório e repetição ficam salvos; a fila não sobrevive ao fechar o app.
+- **Controle do sistema** (`useMediaSession`): a API Media Session da webview liga as teclas de
+  mídia e o painel do sistema. A capa é baixada pela página e entregue como `blob:` (por isso a
+  CSP e o `velum-img` permitem `fetch`). Durante um filme ou conectado à TV, o app solta as
+  teclas, para elas não religarem a música.
+- **Registro no Jellyfin** (`useTrackReports`): o mesmo relatório do vídeo (início, progresso a
+  cada 10 s e na pausa ou salto, parada). Cada faixa é uma sessão: começa quando o som começa e
+  termina ao acabar, ser pulada, ou fechar o player. Quem conta a reprodução e monta o
+  histórico é o servidor.
+- **Música no Chromecast** (`useMusicOnDevice`, `lib/music/cast.ts`): com uma TV conectada, a
+  fila continua no app e cada faixa é enviada à TV (metadados de música com capa; o relay libera
+  só o caminho exato da capa). Perfil próprio: arquivo original (MP3, FLAC…) e HLS só quando
+  necessário. Ao fim da faixa a sessão continua aberta (`finished`) e o app envia a próxima, por
+  isso há uma pequena pausa entre faixas. A barra passa a controlar a TV e o volume dela;
+  desconectar devolve a faixa ao computador na mesma posição. Um filme na TV só é substituído
+  após confirmação.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.

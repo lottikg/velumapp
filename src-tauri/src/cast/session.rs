@@ -33,6 +33,8 @@ pub enum State {
     Buffering,
     Playing,
     Paused,
+    /// A track played to its end. The device stays connected, ready for the next one.
+    Finished,
     /// Finished, stopped or taken over by someone else.
     Ended,
     Failed,
@@ -63,6 +65,13 @@ pub struct Track {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct Music {
+    pub artist: String,
+    pub album: String,
+    pub cover_url: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Load {
     /// Chosen by the caller, echoed in every update about this video.
     pub id: String,
@@ -75,6 +84,8 @@ pub struct Load {
     pub active_track: Option<u32>,
     /// Subtitle appearance, in the protocol's `TextTrackStyle` shape.
     pub text_style: Value,
+    /// A song, not a film: shown with its cover, and followed by another.
+    pub music: Option<Music>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -191,20 +202,33 @@ impl Controller {
                 })
             })
             .collect();
+        let metadata = match &self.load.music {
+            Some(music) => json!({
+                "metadataType": 3,
+                "title": self.load.title,
+                "artist": music.artist,
+                "albumName": music.album,
+                "images": music.cover_url.iter().map(|url| json!({ "url": url })).collect::<Vec<_>>(),
+            }),
+            None => json!({ "metadataType": 0, "title": self.load.title }),
+        };
+        let mut media = json!({
+            "contentId": self.load.url,
+            "contentType": self.load.content_type,
+            "streamType": "BUFFERED",
+            "metadata": metadata,
+        });
+        if !tracks.is_empty() {
+            media["tracks"] = tracks.into();
+            media["textTrackStyle"] = self.load.text_style.clone();
+        }
         let payload = json!({
             "type": "LOAD",
             "sessionId": session,
             "autoplay": true,
             "currentTime": self.load.start_seconds,
             "activeTrackIds": self.load.active_track.into_iter().collect::<Vec<_>>(),
-            "media": {
-                "contentId": self.load.url,
-                "contentType": self.load.content_type,
-                "streamType": "BUFFERED",
-                "metadata": { "metadataType": 0, "title": self.load.title },
-                "tracks": tracks,
-                "textTrackStyle": self.load.text_style,
-            },
+            "media": media,
         });
         let message = self.request(transport, MEDIA, payload);
         self.load_request = self.request_id;
@@ -396,6 +420,8 @@ impl Controller {
             Some("BUFFERING") => State::Buffering,
             Some("IDLE") => match status["idleReason"].as_str() {
                 Some("ERROR") => return self.fail("IDLE ERROR"),
+                // One song ending is not the end of the session.
+                Some("FINISHED") if self.load.music.is_some() => State::Finished,
                 Some("FINISHED" | "CANCELLED" | "INTERRUPTED") => State::Ended,
                 _ => return,
             },

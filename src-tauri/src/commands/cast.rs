@@ -3,7 +3,7 @@ use serde_json::Value;
 use tauri::State;
 
 use crate::{
-    cast::{Cast, Command, Device, Media, Subtitle},
+    cast::{Cast, Command, Device, Media, Music, Subtitle},
     config::ConfigStore,
     error::{Error, ErrorKind, Result},
 };
@@ -21,6 +21,15 @@ pub struct CastSubtitle {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct CastMusic {
+    artist: String,
+    album: String,
+    /// Server path of the cover.
+    cover: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CastRequest {
     load_id: String,
     item_id: String,
@@ -31,9 +40,30 @@ pub struct CastRequest {
     container: Option<String>,
     title: String,
     start_seconds: f64,
+    #[serde(default)]
     subtitles: Vec<CastSubtitle>,
+    #[serde(default)]
     active_subtitle: Option<u32>,
+    #[serde(default)]
     text_style: Value,
+    /// Present when casting a song.
+    music: Option<CastMusic>,
+}
+
+/// What the device is told it is receiving.
+fn content_type(hls: bool, container: Option<&str>, music: bool) -> &'static str {
+    let has = |name: &str| container.is_some_and(|c| c.to_ascii_lowercase().contains(name));
+    match (hls, music) {
+        (true, _) => "application/x-mpegURL",
+        (false, true) if has("mp3") => "audio/mpeg",
+        (false, true) if has("flac") => "audio/flac",
+        (false, true) if has("wav") => "audio/wav",
+        (false, true) if has("ogg") || has("oga") || has("opus") => "audio/ogg",
+        (false, true) if has("webm") => "audio/webm",
+        (false, true) => "audio/mp4",
+        (false, false) if has("webm") => "video/webm",
+        (false, false) => "video/mp4",
+    }
 }
 
 #[derive(Deserialize)]
@@ -66,21 +96,20 @@ pub async fn cast_play(
     request: CastRequest,
 ) -> Result<()> {
     let paths = request.subtitles.iter().map(|s| &s.path);
-    if !paths.chain([&request.path]).all(|p| p.starts_with('/')) {
+    let cover = request.music.iter().filter_map(|m| m.cover.as_ref());
+    if !paths
+        .chain(cover)
+        .chain([&request.path])
+        .all(|p| p.starts_with('/'))
+    {
         return Err(Error::new(ErrorKind::InvalidUrl, "invalid path"));
     }
     let upstream = upstream_for(&store, &server_id, &user_id).await?;
-    let content_type = if request.hls {
-        "application/x-mpegURL"
-    } else if request
-        .container
-        .as_deref()
-        .is_some_and(|c| c.contains("webm"))
-    {
-        "video/webm"
-    } else {
-        "video/mp4"
-    };
+    let content_type = content_type(
+        request.hls,
+        request.container.as_deref(),
+        request.music.is_some(),
+    );
     let media = Media {
         load_id: request.load_id,
         item_id: request.item_id,
@@ -101,6 +130,11 @@ pub async fn cast_play(
             .collect(),
         active_subtitle: request.active_subtitle,
         text_style: request.text_style,
+        music: request.music.map(|m| Music {
+            artist: m.artist,
+            album: m.album,
+            cover: m.cover,
+        }),
     };
     let server = upstream.clone();
     let transcoding = request.play_session_id.filter(|_| request.hls);
@@ -126,4 +160,26 @@ pub async fn cast_command(cast: State<'_, Cast>, command: CastCommand) -> Result
     })
     .await;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::content_type;
+
+    #[test]
+    fn names_what_the_device_receives() {
+        assert_eq!(content_type(true, None, true), "application/x-mpegURL");
+        assert_eq!(content_type(false, Some("mp3"), true), "audio/mpeg");
+        assert_eq!(content_type(false, Some("FLAC"), true), "audio/flac");
+        assert_eq!(
+            content_type(false, Some("mov,mp4,m4a,3gp,3g2,mj2"), true),
+            "audio/mp4"
+        );
+        assert_eq!(content_type(false, Some("webm"), false), "video/webm");
+        assert_eq!(
+            content_type(false, Some("matroska,webm"), false),
+            "video/webm"
+        );
+        assert_eq!(content_type(false, None, false), "video/mp4");
+    }
 }

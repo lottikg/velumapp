@@ -130,7 +130,27 @@ export async function fetchTracks({ api, userId }: Context, albumId: string) {
   const { data } = await getLibraryApi(api).getItems({
     userId,
     parentId: albumId,
+    // For the file format shown in the list.
+    fields: [ItemFields.MediaSources],
     sortBy: [ItemSortBy.ParentIndexNumber, ItemSortBy.IndexNumber, ItemSortBy.SortName],
+  });
+  return data.Items ?? [];
+}
+
+/** Every track by an artist, album by album. */
+export async function fetchArtistTracks({ api, userId }: Context, artistId: string) {
+  const { data } = await getLibraryApi(api).getItems({
+    userId,
+    albumArtistIds: [artistId],
+    includeItemTypes: [BaseItemKind.Audio],
+    recursive: true,
+    fields: [ItemFields.MediaSources],
+    sortBy: [
+      ItemSortBy.ProductionYear,
+      ItemSortBy.Album,
+      ItemSortBy.ParentIndexNumber,
+      ItemSortBy.IndexNumber,
+    ],
   });
   return data.Items ?? [];
 }

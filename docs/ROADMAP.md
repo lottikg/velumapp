@@ -90,10 +90,21 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 ## Distribuição (antes da Fase 6)
 
 - [x] Licença GPL-3.0, ícone próprio e README para usuários
-- [ ] Atualizador no app (a validar entre duas versões publicadas)
+- [x] Atualizador no app, validado no Windows ao atualizar da v0.1.0 para a v0.1.1
 - [x] Workflow de release, validado com a v0.1.0 (publicada em 2026-12-08); ver [RELEASE.md](RELEASE.md)
 - [ ] Pedir assinatura gratuita ao SignPath Foundation, depois de lançar
 - [ ] Capturas de tela no README
+
+## Player de música (v0.2.0)
+
+- [x] Protótipo: tocar um álbum, barra persistente e formato na lista
+- [x] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista
+- [x] Teclas de mídia e controle de mídia do sistema
+- [x] Progresso e contagem de reproduções no Jellyfin
+- [x] Música no Chromecast: faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
+
+Depois: playlists, download de músicas, letras, equalizador e
+reprodução sem intervalo.
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
