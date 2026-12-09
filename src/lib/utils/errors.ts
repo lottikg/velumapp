@@ -16,6 +16,7 @@ export const ERROR_KINDS = [
   "forbidden",
   "unsupported",
   "castDevice",
+  "update",
   "unknown",
 ] as const;
 

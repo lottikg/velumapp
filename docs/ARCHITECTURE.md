@@ -183,6 +183,13 @@ Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário
 - **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
 - Downloads ainda não podem ser transmitidos.
 
+## Atualizações
+
+`tauri-plugin-updater`, chamado só pelo Rust (a webview não ganha permissão nova). O app
+consulta o `latest.json` da última release do GitHub ao abrir (nunca em `tauri dev`) e instala
+apenas com a confirmação do usuário. O pacote precisa estar assinado com a nossa chave, e a
+versão assinada precisa bater com a anunciada, o que impede forçar uma versão antiga.
+
 ## Biblioteca (Fase 2)
 
 - Consultas em `src/lib/jellyfin/items.ts`, todas pelo SDK.
@@ -228,6 +235,7 @@ usuário não substitua a sessão do primeiro.
 | `count_downloads` / `release_downloads` | Usados ao remover servidor ou usuário |
 | `discover_cast_devices` | Procura aparelhos Google Cast |
 | `cast_play` / `cast_command` | Transmite (ou troca o vídeo) e controla |
+| `check_update` / `install_update` | Procura e instala uma versão nova |
 | `get_download_dir` / `choose_download_dir` | Pasta de destino (diálogo nativo) |
 
 O evento `downloads-changed` avisa a interface para recarregar a lista.

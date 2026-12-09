@@ -24,6 +24,10 @@ pelo responsável do projeto.
 | 2026-12-08 | No cast o vídeo passa pelo computador, para o token não sair dele |
 | 2026-12-08 | A sincronia manual das legendas no cast é suficiente por ora; ajustar sem interromper fica para depois |
 | 2026-12-08 | Conectado à TV, o app vira controle remoto e não reproduz no computador, como nos serviços de streaming |
+| 2026-12-08 | Licença GPL-3.0 |
+| 2026-12-08 | Distribuição por GitHub Releases, com atualização automática desde a v0.1.0 |
+| 2026-12-08 | Lançar sem assinatura do Windows; pedir o SignPath Foundation depois |
+| 2026-12-08 | Linux é publicado como experimental; sem GitHub Pages por enquanto |
 | 2026-12-08 | Música permite navegar por álbuns, artistas e faixas antes de existir player |
 
 ## Escopo futuro registrado (não implementar agora)
@@ -37,12 +41,12 @@ pelo responsável do projeto.
 **Ainda não definido.** Perguntas em aberto:
 
 1. O Velum é um projeto pessoal, open source para a comunidade ou um produto comercial?
-2. Qual será a licença? (O repositório ainda não tem arquivo `LICENSE`.)
-3. Haverá monetização (doações, versão paga, nada)?
-4. Qual o público: você e pessoas próximas, ou qualquer usuário de Jellyfin?
-5. Como será a distribuição (GitHub Releases, winget, Flathub, lojas mobile)?
-6. Haverá telemetria ou relatório de erros? Hoje o app não envia nada a terceiros.
-7. As avaliações ficarão só no dispositivo, no servidor Jellyfin ou em um serviço próprio?
+2. Haverá monetização (doações, versão paga, nada)?
+3. Qual o público: você e pessoas próximas, ou qualquer usuário de Jellyfin?
+4. Além do GitHub, haverá winget, Flathub ou lojas mobile?
+5. Haverá telemetria ou relatório de erros? Hoje a única consulta a terceiros é a de
+   atualizações, no GitHub.
+6. As avaliações ficarão só no dispositivo, no servidor Jellyfin ou em um serviço próprio?
    Um serviço próprio muda custos e obrigações de privacidade (LGPD).
 
 ## Pontos a verificar antes de publicar

@@ -8,6 +8,7 @@ import { ErrorAlert } from "@/components/ErrorAlert";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CenteredScreen } from "@/components/layout/CenteredScreen";
 import { ServerSwitcher } from "@/components/server/ServerSwitcher";
+import { useUpdateCheck } from "@/components/update/UpdateNotice";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/useDownloads";
 import { useAuthStore } from "@/lib/store/authStore";
@@ -128,6 +129,7 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useUpdateCheck();
   useEffect(() => {
     void useAuthStore.getState().restore();
   }, []);

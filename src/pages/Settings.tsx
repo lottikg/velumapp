@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useServerStore } from "@/lib/store/serverStore";
 import { useUiStore } from "@/lib/store/uiStore";
+import { About } from "@/components/update/About";
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -50,6 +51,7 @@ export default function Settings() {
         <h2 className="text-lg font-semibold">{t("common.language")}</h2>
         <LanguageSelect />
       </section>
+      <About />
     </div>
   );
 }
