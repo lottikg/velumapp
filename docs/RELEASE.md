@@ -36,6 +36,8 @@ O app só instala atualizações assinadas com esta chave. Ela não é a assinat
 
 Não marcar como *pre-release*: o app não a encontraria.
 
+O último job confere se o rascunho tem os instaladores, as assinaturas e o `latest.json`.
+
 Se o workflow falhar, apagar o rascunho e a tag antes de tentar de novo:
 `gh release delete v0.1.0 --yes && git push origin :v0.1.0 && git tag -d v0.1.0`.
 Nunca reutilizar o número de uma versão já publicada.
