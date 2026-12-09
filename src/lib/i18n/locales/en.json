@@ -325,6 +325,7 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "remove": "Remove from playlist",
-    "emptyPlaylist": "This playlist has no tracks yet."
+    "emptyPlaylist": "This playlist has no tracks yet.",
+    "saveQueue": "Save queue to playlist"
   }
 }

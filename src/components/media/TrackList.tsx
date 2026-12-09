@@ -63,6 +63,14 @@ function Tracks({ tracks, playlistId }: { tracks: BaseItemDto[]; playlistId?: st
           <ListEnd />
           {t("music.enqueue")}
         </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          onClick={() => picker.open(tracks.flatMap((track) => (track.Id ? [track.Id] : [])))}
+        >
+          <ListMusic />
+          {t("playlists.addTo")}
+        </Button>
       </div>
       <ol className="flex flex-col divide-y">
         {tracks.map((track, index) => {

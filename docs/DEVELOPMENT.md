@@ -201,3 +201,10 @@ Use uma playlist de teste: estes passos alteram o servidor.
 3. Na playlist: subir, descer e remover uma faixa; conferir a ordem no Jellyfin.
 4. Renomear; apagar (confirma e as músicas continuam na biblioteca).
 5. Confirmar que a playlist criada no Velum aparece como privada no Jellyfin.
+
+### Playlists em bloco
+
+1. Em um álbum, *Adicionar à playlist*: todas as faixas entram, na ordem do álbum.
+2. Na página de um artista: o mesmo, com todas as faixas dele.
+3. Com música tocando, abrir a fila e *Salvar a fila em playlist*: escolher uma existente ou
+   criar. Faixas repetidas na fila entram uma vez só.

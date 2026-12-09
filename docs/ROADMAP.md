@@ -109,8 +109,8 @@ reprodução sem intervalo.
 ## Playlists (v0.3.0, em andamento)
 
 - [x] Ver e tocar: aba Playlists em Música, página da playlist, Reproduzir e Aleatório
-- [ ] Editar (a validar): criar, renomear, apagar (com confirmação), adicionar e remover faixas, reordenar (subir/descer)
-- [ ] Adicionar um álbum inteiro ou a fila atual a uma playlist
+- [x] Editar: criar, renomear, apagar (com confirmação), adicionar e remover faixas, reordenar (subir/descer)
+- [ ] Adicionar um álbum inteiro, todas as faixas de um artista ou a fila atual a uma playlist (a validar)
 
 Só playlists de música. As criadas no Velum são privadas; o compartilhamento fica no Jellyfin.
 
