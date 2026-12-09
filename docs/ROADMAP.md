@@ -90,7 +90,7 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 ## Distribuição (antes da Fase 6)
 
 - [x] Licença GPL-3.0, ícone próprio e README para usuários
-- [ ] Atualizador no app (a validar entre duas versões publicadas)
+- [x] Atualizador no app, validado no Windows ao atualizar da v0.1.0 para a v0.1.1
 - [x] Workflow de release, validado com a v0.1.0 (publicada em 2026-12-08); ver [RELEASE.md](RELEASE.md)
 - [ ] Pedir assinatura gratuita ao SignPath Foundation, depois de lançar
 - [ ] Capturas de tela no README
