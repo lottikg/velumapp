@@ -39,14 +39,15 @@ body {
 @keyframes drift-a { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
 @keyframes drift-b { to { transform: translate(-12vmax, -8vmax) scale(1.2); } }
 
+/* The cover, shrunk to a few pixels and stretched back: a blur that costs the
+   television nothing (a real blur of the whole screen froze it). */
 #backdrop {
-  position: fixed; inset: -6vmax;
-  background-size: cover; background-position: center;
-  filter: blur(7vmax) saturate(1.3) brightness(0.45);
+  position: fixed; inset: 0; width: 100%; height: 100%;
   opacity: 0; transition: opacity 1.2s ease;
 }
 body[data-view="music"] #backdrop.has-cover { opacity: 1; }
-body[data-view="music"] .veils { opacity: 0.5; }
+/* Nothing moves behind a song: the screen has only the progress to draw. */
+body[data-view="music"] .veils { display: none; }
 
 .view {
   position: fixed; inset: 0;
@@ -74,13 +75,13 @@ body[data-view="music"] #music { display: flex; }
 @keyframes rise { from { opacity: 0; transform: translateY(2vh); } }
 
 /* A song. */
-#music { gap: 7vw; padding: 0 8vw; animation: rise 0.8s ease both; }
+#music { gap: 7vw; padding: 0 8vw; }
 .cover {
   position: relative; flex: none;
   width: var(--cover); height: var(--cover);
   border-radius: 2.2vh; overflow: hidden;
   background: linear-gradient(135deg, #1b1830, #0c0c12);
-  box-shadow: 0 4vh 10vh rgb(0 0 0 / 0.6), 0 0 0 0.2vh rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 0.2vh rgb(255 255 255 / 0.1);
 }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-empty {
@@ -104,7 +105,6 @@ body[data-view="music"] #music { display: flex; }
 #fill {
   width: 0; height: 100%; border-radius: 1vh;
   background: linear-gradient(90deg, var(--accent), var(--accent-light));
-  box-shadow: 0 0 2vh rgb(124 58 237 / 0.8);
 }
 .times {
   display: flex; justify-content: space-between; margin-top: 1.4vh;

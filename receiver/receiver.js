@@ -33,8 +33,15 @@
     if (cover) img.src = cover;
     else img.removeAttribute("src");
     const backdrop = $("backdrop");
-    backdrop.style.backgroundImage = cover ? `url("${cover}")` : "";
-    backdrop.classList.toggle("has-cover", !!cover);
+    backdrop.classList.remove("has-cover");
+    // Drawn small and dimmed, once the cover is there.
+    img.onload = () => {
+      const g = backdrop.getContext("2d");
+      g.drawImage(img, 0, 0, backdrop.width, backdrop.height);
+      g.fillStyle = "rgba(12, 12, 18, 0.55)";
+      g.fillRect(0, 0, backdrop.width, backdrop.height);
+      backdrop.classList.add("has-cover");
+    };
     $("fill").style.width = "0";
     $("position").textContent = "0:00";
     $("duration").textContent = "0:00";
