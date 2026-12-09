@@ -204,6 +204,10 @@ versão assinada precisa bater com a anunciada, o que impede forçar uma versão
   mídia e o painel do sistema. A capa é baixada pela página e entregue como `blob:` (por isso a
   CSP e o `velum-img` permitem `fetch`). Durante um filme ou conectado à TV, o app solta as
   teclas, para elas não religarem a música.
+- **Registro no Jellyfin** (`useTrackReports`): o mesmo relatório do vídeo (início, progresso a
+  cada 10 s e na pausa ou salto, parada). Cada faixa é uma sessão: começa quando o som começa e
+  termina ao acabar, ser pulada, ou fechar o player. Quem conta a reprodução e monta o
+  histórico é o servidor.
 
 ## Biblioteca (Fase 2)
 

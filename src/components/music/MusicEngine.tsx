@@ -8,6 +8,7 @@ import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
 import { useUiStore } from "@/lib/store/uiStore";
 import { toAppError } from "@/lib/utils/errors";
 import { useMediaSession } from "./useMediaSession";
+import { useTrackReports } from "./useTrackReports";
 
 /**
  * The audio element. Lives as long as the session, so music keeps playing
@@ -18,6 +19,7 @@ export function MusicEngine() {
   const latest = useRef({ context, serverId });
   latest.current = { context, serverId };
   const audio = useRef<HTMLAudioElement>(null);
+  const reports = useTrackReports(audio);
   const track = useMusicStore(currentTrack);
   const load = useMusicStore((s) => s.load);
   const playing = useMusicStore((s) => s.playing);
@@ -77,11 +79,19 @@ export function MusicEngine() {
       } else {
         element.src = url;
       }
+      reports.load(context, {
+        itemId: id,
+        mediaSourceId: playback.mediaSourceId,
+        playSessionId: playback.playSessionId,
+        method: playback.hls ? "Transcode" : "DirectPlay",
+      });
       setReady(++attached.current);
     })().catch(fail);
 
     return () => {
       cancelled = true;
+      // While the element still knows the position.
+      reports.unload();
       element.pause();
       element.removeAttribute("src");
       element.load();
@@ -114,13 +124,20 @@ export function MusicEngine() {
       ref={audio}
       // The stream comes from the local proxy's origin.
       crossOrigin="anonymous"
+      onPlaying={reports.playing}
+      onPause={reports.changed}
+      onSeeked={reports.changed}
       onTimeUpdate={(event) => {
+        reports.tick();
         const { currentTime } = event.currentTarget;
         if (useMusicStore.getState().seekTo === null) {
           useMusicStore.setState({ position: currentTime });
         }
       }}
-      onEnded={() => useMusicStore.getState().ended()}
+      onEnded={() => {
+        reports.ended();
+        useMusicStore.getState().ended();
+      }}
       onError={(event) => {
         const { error, src } = event.currentTarget;
         // Removing the source also raises an error.

@@ -43,6 +43,7 @@ export interface TrackPlayback {
   path: string;
   hls: boolean;
   playSessionId: string | null;
+  mediaSourceId: string;
 }
 
 export async function requestTrack(
@@ -67,7 +68,12 @@ export async function requestTrack(
   if (source?.SupportsDirectPlay) {
     const query = new URLSearchParams({ static: "true", mediaSourceId: source.Id ?? itemId });
     if (source.ETag) query.set("tag", source.ETag);
-    return { path: `/Audio/${itemId}/stream?${query}`, hls: false, playSessionId };
+    return {
+      path: `/Audio/${itemId}/stream?${query}`,
+      hls: false,
+      playSessionId,
+      mediaSourceId: source.Id ?? itemId,
+    };
   }
   const url = source?.TranscodingUrl;
   if (!url) throw { kind: "unplayable", message: data.ErrorCode ?? "" };
@@ -75,5 +81,6 @@ export async function requestTrack(
     path: url,
     hls: source.TranscodingSubProtocol === "hls" || url.includes(".m3u8"),
     playSessionId,
+    mediaSourceId: source.Id ?? itemId,
   };
 }

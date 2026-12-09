@@ -170,3 +170,10 @@ descoberta.
    capa e botões.
 3. Abrir um filme e apertar play/pausa: a música não deve voltar.
 4. Repetir com o app instalado (`tauri build`), onde o nome exibido pelo Windows pode diferir.
+
+### Registro das reproduções
+
+1. Tocar uma faixa até o fim e, em outra, pular no meio.
+2. No Jellyfin (painel do servidor, *Atividade*/*Dispositivos*, ou o histórico de reprodução do
+   usuário), conferir se as faixas aparecem e se a contagem aumentou.
+3. Durante a reprodução, o painel do servidor deve mostrar o Velum tocando a faixa atual.
