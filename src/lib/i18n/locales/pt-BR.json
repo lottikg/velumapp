@@ -129,7 +129,8 @@
     "cast": "Elenco e equipe",
     "episodes": "Episódios",
     "tracks": "Faixas",
-    "minutes": "{{value}} min"
+    "minutes": "{{value}} min",
+    "disc": "Disco {{number}}"
   },
   "music": {
     "albums": "Álbuns",

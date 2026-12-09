@@ -129,7 +129,8 @@
     "cast": "Cast and crew",
     "episodes": "Episodes",
     "tracks": "Tracks",
-    "minutes": "{{value}} min"
+    "minutes": "{{value}} min",
+    "disc": "Disc {{number}}"
   },
   "music": {
     "albums": "Albums",
