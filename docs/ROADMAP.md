@@ -123,6 +123,28 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
 
+## Mobile: Android e iOS (futuro, ainda não iniciado)
+
+Objetivo: o Velum em celular e tablet, nas duas plataformas, com o Tauri mobile. Decidido em
+2026-12-09: antes disso vêm melhorias no app desktop, porque o mobile exige mudanças grandes.
+
+Dispositivos de teste: emuladores do Android Studio, Samsung Galaxy Tab S9 FE+ (tablet) e
+Poco X3 NFC (celular). Para iOS será preciso um Mac, a ser definido.
+
+Pontos já conhecidos (detalhes em [ARCHITECTURE.md](ARCHITECTURE.md#portabilidade-androidios)):
+- [ ] Preparar o ambiente no Windows: Android SDK/NDK, `ANDROID_HOME`, `NDK_HOME`, `JAVA_HOME`
+  e os alvos do Rust para Android; gerar o projeto com `tauri android init`
+- [ ] Credenciais: `keyring` não cobre Android nem iOS; usar Keystore (Android) e Keychain (iOS),
+  mantendo a regra de nunca guardar o token em texto plano
+- [ ] Isolar o que só vale no computador: atualizador, escolha de pasta de downloads, janela
+  mínima de 1024×640
+- [ ] Layout de celular: barra lateral, listas, barra de música e player com toque
+- [ ] Downloads em pastas do próprio app; permissões de rede local para descobrir TVs
+- [ ] Primeiro teste: APK de depuração em tablet e celular, sem publicar
+- [ ] Verificar no WebView do Android: HLS, Media Session e áudio em segundo plano
+- [ ] iOS: as mesmas questões, mais o WKWebView (HLS nativo) e as regras da App Store
+- [ ] Publicação (Google Play, App Store) só depois de validar, ver [BUSINESS.md](BUSINESS.md)
+
 ## Pendências gerais
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
 - [x] CI com build para Windows e Linux
