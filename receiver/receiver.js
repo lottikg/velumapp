@@ -65,9 +65,7 @@
 
   const context = cast.framework.CastReceiverContext.getInstance();
   const player = context.getPlayerManager();
-  const { EventType, MessageType } = cast.framework.messages
-    ? { EventType: cast.framework.events.EventType, MessageType: cast.framework.messages.MessageType }
-    : {};
+  const { MessageType } = cast.framework.messages;
 
   let current = null; // "song" | "video" | null
   let idleTimer = 0;
@@ -77,12 +75,16 @@
   };
   const keepForNextSong = () => {
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(showIdle, BETWEEN_SONGS_MS);
+    idleTimer = setTimeout(() => {
+      idleTimer = 0;
+      showIdle();
+    }, BETWEEN_SONGS_MS);
   };
 
   // What is about to play decides which screen is shown.
   player.setMessageInterceptor(MessageType.LOAD, (request) => {
     clearTimeout(idleTimer);
+    idleTimer = 0;
     const info = request.media && request.media.metadata;
     if (info && info.metadataType === SONG) {
       current = "song";
@@ -94,17 +96,19 @@
     return request;
   });
 
-  player.addEventListener(EventType.PLAYER_STATE_CHANGED, () => {
-    if (current !== "song") return;
-    const state = player.getPlayerState();
-    // Between two songs the sender loads the next one within a moment.
-    if (state === cast.framework.messages.PlayerState.IDLE) keepForNextSong();
-    else clearTimeout(idleTimer);
-  });
-
+  // Checked on a timer: the state is read, not subscribed to, so that a name
+  // the framework does not know cannot stop the receiver from starting.
   setInterval(() => {
     if (current !== "song") return;
-    progress(player.getCurrentTimeSec(), player.getDurationSec(), player.getPlayerState());
+    const state = player.getPlayerState();
+    progress(player.getCurrentTimeSec(), player.getDurationSec(), state);
+    // Between two songs the sender loads the next one within a moment.
+    if (state === cast.framework.messages.PlayerState.IDLE) {
+      if (!idleTimer) keepForNextSong();
+    } else if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = 0;
+    }
   }, 500);
 
   // Nobody is connected any more: leave the screen.
