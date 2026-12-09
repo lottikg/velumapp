@@ -120,11 +120,11 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 - [x] Gerenciar: músicas agrupadas por álbum, apagar faixa ou álbum, espaço ocupado
 - [x] Registrar no Jellyfin as reproduções feitas offline, quando a conexão voltar
 
-## Melhorias do desktop (v0.5.0, em andamento)
+## Melhorias do desktop (v0.5.0)
 
 - [x] Modo offline nas configurações: o app não usa o servidor e só reproduz o baixado
 - [x] Catálogo atualizado sozinho: aviso do servidor (WebSocket) e ao voltar para a janela
-- [ ] Receptor próprio no Chromecast (ID 41982366 cadastrado, a validar na TV): tela de espera e tela de música com a identidade do Velum. Ver [RECEIVER.md](RECEIVER.md)
+- [x] Receptor próprio no Chromecast (ID 41982366; publicação no console pendente): tela de espera e tela de música com a identidade do Velum. Ver [RECEIVER.md](RECEIVER.md)
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
