@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { posterUrl } from "@/lib/downloads/commands";
 import { imageUrl, type ImageRef } from "@/lib/jellyfin/images";
 import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
 
@@ -6,8 +7,10 @@ const SKIP_SECONDS = 10;
 const ARTWORK_WIDTH = 512;
 
 /** The system cannot read the app's image protocol, so hand it a copy. */
-function useArtwork(serverId: string, image: ImageRef | null) {
-  const url = image && imageUrl(serverId, image.itemId, image.type, image.tag, ARTWORK_WIDTH);
+function useArtwork(serverId: string, image: ImageRef | null, downloadId?: string) {
+  const url = downloadId
+    ? posterUrl(downloadId)
+    : image && imageUrl(serverId, image.itemId, image.type, image.tag, ARTWORK_WIDTH);
   const [artwork, setArtwork] = useState<{ url: string; src: string; type: string } | null>(null);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function useMediaSession(serverId: string, active: boolean) {
   const track = useMusicStore(currentTrack);
   const playing = useMusicStore((s) => s.playing);
   const position = useMusicStore((s) => s.position);
-  const artwork = useArtwork(serverId, track?.image ?? null);
+  const artwork = useArtwork(serverId, track?.image ?? null, track?.local?.downloadId);
   const enabled = active && !!track;
 
   useEffect(() => {

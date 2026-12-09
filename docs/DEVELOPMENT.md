@@ -215,3 +215,13 @@ quantas já estavam lá.
 Um álbum que o servidor montou juntando arquivos de álbuns diferentes (por exemplo, MP3 de um e
 FLAC de outro) aparece separado por título, pelo nome do álbum gravado em cada arquivo. Álbuns de
 vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
+
+### Música offline
+
+1. Em uma faixa (⋮), um álbum, uma playlist ou um artista: *Baixar*. Vários pedem confirmação,
+   com o espaço estimado. Conferir as pastas `artista/álbum/faixa` no disco, com `audio.mp3` ou
+   `audio.flac` e `poster.jpg`.
+2. *Mídias Baixadas* → *Músicas*: tocar uma faixa baixada; a fila segue as baixadas.
+3. Desligar a rede (ou parar o servidor): o app abre a tela offline, onde as músicas tocam, com
+   a barra, o controle de mídia do sistema e a capa.
+4. Apagar uma música: os arquivos saem; as pastas vazias também.

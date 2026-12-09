@@ -60,6 +60,16 @@ pub struct Subtitle {
     pub file: String,
 }
 
+/// What a song needs besides its file.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Music {
+    pub artist: String,
+    pub album: String,
+    /// Item whose picture is the cover: the album, usually.
+    pub cover_item_id: Option<String>,
+}
+
 /// What the webview asks to download.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -78,6 +88,9 @@ pub struct NewDownload {
     pub meta: serde_json::Value,
     pub position_ticks: i64,
     pub played: bool,
+    /// Present for a song: it is kept under its artist and album.
+    #[serde(default)]
+    pub music: Option<Music>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -110,6 +123,8 @@ pub struct Download {
     /// Changed offline and not yet sent to the server.
     pub dirty: bool,
     pub created_at: u64,
+    #[serde(default)]
+    pub music: Option<Music>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -154,9 +169,9 @@ fn now() -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
-/// A folder name valid on Windows and Linux.
-fn folder_name(title: &str, id: &str) -> String {
-    let clean: String = title
+/// Text as a single file or folder name valid on Windows and Linux. May be empty.
+fn sanitize(text: &str) -> String {
+    let clean: String = text
         .chars()
         .map(|c| {
             if c.is_control() || "<>:\"/\\|?*".contains(c) {
@@ -168,13 +183,44 @@ fn folder_name(title: &str, id: &str) -> String {
         .take(80)
         .collect();
     let clean = clean.split_whitespace().collect::<Vec<_>>().join(" ");
-    let clean = clean.trim_matches(['.', ' ']);
+    clean.trim_matches(['.', ' ']).to_string()
+}
+
+/// A folder name valid on Windows and Linux.
+fn folder_name(title: &str, id: &str) -> String {
+    let clean = sanitize(title);
     let short = &id[..8.min(id.len())];
     if clean.is_empty() {
         format!("download [{short}]")
     } else {
         format!("{clean} [{short}]")
     }
+}
+
+/// The file of a song, named after its format.
+fn audio_file(container: Option<&str>) -> String {
+    let known = container
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .find(|c| ["mp3", "flac", "m4a", "aac", "ogg", "opus", "wav"].contains(c))
+        .unwrap_or("mp3");
+    format!("audio.{known}")
+}
+
+/// Songs are kept as `artist/album/song`.
+fn music_folder(dir: &Path, music: &Music, title: &str, id: &str) -> PathBuf {
+    let part = |text: &str, fallback: &str| {
+        let clean = sanitize(text);
+        if clean.is_empty() {
+            fallback.into()
+        } else {
+            clean
+        }
+    };
+    dir.join(part(&music.artist, "Unknown artist"))
+        .join(part(&music.album, "Unknown album"))
+        .join(folder_name(title, id))
 }
 
 fn video_file(kind: Kind, container: Option<&str>) -> String {
@@ -213,6 +259,12 @@ fn remove_files(download: &Download) -> Result<()> {
         }
     }
     let _ = fs::remove_dir(&download.folder);
+    if download.music.is_some() {
+        // Only if nothing else is in them.
+        for parent in download.folder.ancestors().skip(1).take(2) {
+            let _ = fs::remove_dir(parent);
+        }
+    }
     Ok(())
 }
 
@@ -351,9 +403,26 @@ impl Downloads {
                     ..s
                 })
                 .collect();
+            if new.music.is_some() && new.kind != Kind::Original {
+                return Err(Error::new(
+                    ErrorKind::InvalidUrl,
+                    "songs are downloaded as they are",
+                ));
+            }
+            let (folder, video_file) = match &new.music {
+                Some(music) => (
+                    music_folder(&dir, music, &new.title, &id),
+                    audio_file(new.container.as_deref()),
+                ),
+                None => (
+                    dir.join(folder_name(&new.title, &id)),
+                    video_file(new.kind, new.container.as_deref()),
+                ),
+            };
             let download = Download {
-                folder: dir.join(folder_name(&new.title, &id)),
-                video_file: video_file(new.kind, new.container.as_deref()),
+                folder,
+                video_file,
+                music: new.music,
                 id,
                 server_id: server_id.into(),
                 user_id: user_id.into(),

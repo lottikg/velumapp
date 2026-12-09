@@ -156,7 +156,14 @@
     "replace": "Tocar a música",
     "onDevice": "Tocando em {{name}}",
     "playlists": "Playlists",
-    "playlist": "Playlist"
+    "playlist": "Playlist",
+    "downloadQueued_one": "Download iniciado.",
+    "downloadQueued_other": "{{count}} músicas adicionadas aos downloads.",
+    "downloadTitle_one": "Baixar esta música?",
+    "downloadTitle_other": "Baixar {{count}} músicas?",
+    "downloadSize": "Elas ocupam cerca de {{size}} no seu disco, na qualidade original.",
+    "downloadNoSize": "Elas serão salvas na qualidade original.",
+    "offlineTitle": "Músicas"
   },
   "person": {
     "Actor": "Elenco",
@@ -221,7 +228,7 @@
     }
   },
   "downloads": {
-    "empty": "Nada baixado ainda. Use o botão de baixar em um filme, episódio ou temporada.",
+    "empty": "Nada baixado ainda. Use o botão de baixar em um filme, episódio, temporada, música ou álbum.",
     "queue": "Em andamento",
     "ready": "Baixados",
     "downloaded": "Baixado",

@@ -118,6 +118,7 @@ fn request(kind: Kind, path: &str) -> NewDownload {
         meta: serde_json::Value::Null,
         position_ticks: 0,
         played: false,
+        music: None,
     }
 }
 
@@ -380,6 +381,70 @@ fn folder_names_are_valid_everywhere() {
         "Duna Parte 2 [01234567]"
     );
     assert_eq!(folder_name("../..", "ab"), "download [ab]");
+}
+
+fn song() -> NewDownload {
+    NewDownload {
+        item_id: "abc".into(),
+        container: Some("flac".into()),
+        title: "Peaches (Feat. Daniel Caesar)".into(),
+        subtitles: vec![],
+        music: Some(Music {
+            artist: "Justin Bieber".into(),
+            album: "Justice: The Complete Edition".into(),
+            cover_item_id: Some("album1".into()),
+        }),
+        ..request(Kind::Original, ORIGINAL)
+    }
+}
+
+#[test]
+fn songs_are_kept_by_artist_and_album() {
+    let root = temp();
+    let downloads = queue(&root);
+    let added = downloads.add("srv", "ana", song()).unwrap();
+    assert_eq!(added.video_file, "audio.flac");
+    let relative = added.folder.strip_prefix(root.join("media")).unwrap();
+    let parts: Vec<_> = relative.iter().map(|p| p.to_string_lossy()).collect();
+    assert_eq!(parts[0], "Justin Bieber");
+    assert_eq!(parts[1], "Justice The Complete Edition");
+    assert!(parts[2].starts_with("Peaches (Feat. Daniel Caesar) ["));
+    assert_eq!(parts.len(), 3);
+}
+
+#[test]
+fn a_song_is_never_converted() {
+    let downloads = queue(&temp());
+    let converted = NewDownload {
+        kind: Kind::Converted,
+        ..song()
+    };
+    assert!(downloads.add("srv", "ana", converted).is_err());
+}
+
+#[test]
+fn deleting_a_song_leaves_no_empty_folders_but_keeps_shared_ones() {
+    let root = temp();
+    let downloads = queue(&root);
+    let first = downloads.add("srv", "ana", song()).unwrap();
+    let other = NewDownload {
+        item_id: "def".into(),
+        title: "Anyone".into(),
+        ..song()
+    };
+    let second = downloads.add("srv", "ana", other).unwrap();
+    for d in [&first, &second] {
+        fs::create_dir_all(&d.folder).unwrap();
+        fs::write(d.folder.join(&d.video_file), b"x").unwrap();
+    }
+    let album = first.folder.parent().unwrap().to_path_buf();
+    downloads.delete(&first.id).unwrap();
+    assert!(!first.folder.exists());
+    assert!(second.folder.exists(), "the other song stays");
+    downloads.delete(&second.id).unwrap();
+    assert!(!album.exists());
+    assert!(!album.parent().unwrap().exists(), "the artist folder too");
+    assert!(root.join("media").exists(), "never the download folder");
 }
 
 #[test]

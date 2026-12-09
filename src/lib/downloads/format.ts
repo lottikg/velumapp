@@ -1,4 +1,4 @@
-import type { Download, DownloadMeta } from "./types";
+import type { Download, DownloadMeta, TrackMeta } from "./types";
 
 /** 0–1, or `null` while the size is unknown. */
 export function progressOf(download: Download): number | null {
@@ -34,3 +34,15 @@ export const compareDownloads = (a: DownloadMeta, b: DownloadMeta) =>
   (a.season ?? 0) - (b.season ?? 0) ||
   (a.episode ?? 0) - (b.episode ?? 0) ||
   a.name.localeCompare(b.name);
+
+/** Songs by artist, album, disc and number. */
+export const compareSongs = (a: Download, b: Download) => {
+  const [x, y] = [a.meta as unknown as TrackMeta, b.meta as unknown as TrackMeta];
+  return (
+    (a.music?.artist ?? "").localeCompare(b.music?.artist ?? "") ||
+    (a.music?.album ?? "").localeCompare(b.music?.album ?? "") ||
+    (x.disc ?? 0) - (y.disc ?? 0) ||
+    (x.track ?? 0) - (y.track ?? 0) ||
+    x.name.localeCompare(y.name)
+  );
+};

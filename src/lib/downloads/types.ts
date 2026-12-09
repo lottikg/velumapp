@@ -1,6 +1,8 @@
 /** Mirrors the records of `src-tauri/src/downloads.rs`. */
 import type { MediaSourceInfo } from "@jellyfin/sdk/lib/generated-client/models/media-source-info";
+import type { ImageRef } from "@/lib/jellyfin/images";
 import type { Segment } from "@/lib/jellyfin/segments";
+import type { AudioFormat } from "@/lib/music/format";
 import type { AppError } from "@/lib/utils/errors";
 
 export type DownloadKind = "original" | "converted";
@@ -29,6 +31,27 @@ export interface DownloadMeta {
   segments: Segment[];
 }
 
+/** Where a song is kept; its details are a `TrackMeta`. */
+export interface MusicInfo {
+  artist: string;
+  album: string;
+  coverItemId: string | null;
+}
+
+/** What a downloaded song needs to be listed and played without the server. */
+export interface TrackMeta {
+  name: string;
+  artist: string;
+  album: string;
+  albumId: string | null;
+  image: ImageRef | null;
+  /** Seconds. */
+  duration: number;
+  format: AudioFormat | null;
+  track: number | null;
+  disc: number | null;
+}
+
 export interface NewDownload {
   itemId: string;
   mediaSourceId: string;
@@ -41,6 +64,7 @@ export interface NewDownload {
   meta: DownloadMeta;
   positionTicks: number;
   played: boolean;
+  music?: MusicInfo;
 }
 
 export interface Download {
@@ -63,4 +87,6 @@ export interface Download {
   updatedAt: number;
   dirty: boolean;
   createdAt: number;
+  /** Set for a song, whose `meta` is then a `TrackMeta`. */
+  music: MusicInfo | null;
 }

@@ -156,6 +156,14 @@ registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/
 **vence o registro mais recente**, comparando o relógio do computador com o do servidor.
 Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
 
+### Música offline
+Músicas usam o mesmo gerenciador, com `music` no registro. São baixadas **só no original**
+(se o app não tocaria o arquivo como está, o botão avisa que não dá). Ficam em
+`pasta/artista/álbum/faixa [id]/audio.ext`, com a capa do álbum; ao apagar, as pastas de
+álbum e artista saem se ficarem vazias. O `MusicEngine` toca o arquivo pelo proxy local de
+pastas (`QueueTrack.local`) e funciona também sem sessão, na tela offline, que ganhou a barra de
+música. Antes de baixar várias faixas, o app mostra o espaço estimado.
+
 ## Google Cast (Fase 5)
 
 - **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.

@@ -1,4 +1,4 @@
-import { Clapperboard, Pause, Play, RotateCw, Trash2, X } from "lucide-react";
+import { Clapperboard, Disc3, Pause, Play, RotateCw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -15,10 +15,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteDownload, pauseDownload, posterUrl, resumeDownload } from "@/lib/downloads/commands";
 import { downloadTitle, formatBytes, progressOf } from "@/lib/downloads/format";
-import type { Download } from "@/lib/downloads/types";
+import type { Download, TrackMeta } from "@/lib/downloads/types";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 
-export function DownloadItem({ download }: { download: Download }) {
+/** `onPlay` plays a song from the disk; a video opens its own player. */
+export function DownloadItem({ download, onPlay }: { download: Download; onPlay?: () => void }) {
   const { t, i18n } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<AppError | null>(null);
@@ -27,7 +28,8 @@ export function DownloadItem({ download }: { download: Download }) {
   const { status, meta } = download;
   const completed = status === "completed";
   const progress = progressOf(download);
-  const title = downloadTitle(meta);
+  const song = download.music ? (meta as unknown as TrackMeta) : null;
+  const title = song ? song.name : downloadTitle(meta);
   const error = failure ?? download.error;
   const run = (action: Promise<unknown>) => {
     setFailure(null);
@@ -35,8 +37,8 @@ export function DownloadItem({ download }: { download: Download }) {
   };
 
   const details = [
-    t(`downloads.kind.${download.kind}`),
-    meta.audioLabel,
+    song ? [song.artist, song.album].filter(Boolean).join(" · ") : t(`downloads.kind.${download.kind}`),
+    song ? song.format?.label : meta.audioLabel,
     download.played && t("downloads.watched"),
     completed
       ? formatBytes(download.bytesDone, i18n.language)
@@ -51,9 +53,15 @@ export function DownloadItem({ download }: { download: Download }) {
 
   return (
     <li className="flex items-center gap-4 rounded-lg border bg-card p-3" aria-label={title}>
-      <div className="flex h-20 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-accent">
+      <div
+        className={`flex shrink-0 items-center justify-center overflow-hidden rounded bg-accent ${song ? "size-14" : "h-20 w-14"}`}
+      >
         {missedAt === status ? (
-          <Clapperboard className="size-6 text-muted-foreground" aria-hidden />
+          song ? (
+            <Disc3 className="size-6 text-muted-foreground" aria-hidden />
+          ) : (
+            <Clapperboard className="size-6 text-muted-foreground" aria-hidden />
+          )
         ) : (
           <img
             src={posterUrl(download.id)}
@@ -89,7 +97,13 @@ export function DownloadItem({ download }: { download: Download }) {
         )}
       </div>
 
-      {completed && (
+      {completed && onPlay && (
+        <Button onClick={onPlay}>
+          <Play />
+          {t("detail.play")}
+        </Button>
+      )}
+      {completed && !onPlay && (
         <Button asChild>
           <Link to={`/play-offline/${download.id}`}>
             <Play />

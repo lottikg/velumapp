@@ -34,7 +34,8 @@ const BATCH = 50;
 
 async function run({ api, userId }: Context, serverId: string) {
   await pendingSaves();
-  const downloads = await listDownloads(serverId, userId);
+  // Songs have no resume point to reconcile.
+  const downloads = (await listDownloads(serverId, userId)).filter((d) => !d.music);
   let pushed = false;
   for (let from = 0; from < downloads.length; from += BATCH) {
     const batch = downloads.slice(from, from + BATCH);

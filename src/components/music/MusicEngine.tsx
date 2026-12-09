@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
-import { useSession } from "@/hooks/useQuery";
+import { useJellyfin } from "@/hooks/useJellyfin";
+import { useAuthStore } from "@/lib/store/authStore";
+import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
+
+import { openDownload } from "@/lib/downloads/commands";
 import { closeStream, openStream } from "@/lib/jellyfin/playback";
 import { requestTrack } from "@/lib/music/playback";
 import { isActive, useCastStore } from "@/lib/store/castStore";
@@ -16,7 +20,11 @@ import { useTrackReports } from "./useTrackReports";
  * while browsing; the store says what it should be doing.
  */
 export function MusicEngine() {
-  const { context, serverId } = useSession();
+  // Without the server only downloaded songs play, so there may be no session.
+  const api = useJellyfin();
+  const userId = useAuthStore((s) => s.user?.id);
+  const serverId = useServerStore((s) => selectActiveServer(s)?.id);
+  const context = api && userId ? { api, userId } : null;
   const latest = useRef({ context, serverId });
   latest.current = { context, serverId };
   const audio = useRef<HTMLAudioElement>(null);
@@ -45,8 +53,8 @@ export function MusicEngine() {
   useEffect(() => {
     if (watching) useMusicStore.getState().pause();
   }, [watching]);
-  useMediaSession(serverId, !watching && !filmOnTv);
-  useMusicOnDevice(context, serverId, reports, castRead);
+  useMediaSession(serverId ?? "", !watching && !filmOnTv);
+  useMusicOnDevice(context, serverId ?? "", reports, castRead);
 
   // Signing out or switching accounts ends the music.
   useEffect(() => () => useMusicStore.getState().stop(), []);
@@ -63,8 +71,18 @@ export function MusicEngine() {
       if (!cancelled) useMusicStore.setState({ playing: false, error: toAppError(error) });
     };
 
+    const local = track?.local;
     void (async () => {
+      if (local) {
+        const session = await openDownload(local.downloadId);
+        release = () => void closeStream(session.sessionId, null).catch(() => {});
+        if (cancelled) return release();
+        element.src = `${session.baseUrl}/${local.file}`;
+        setReady(++attached.current);
+        return;
+      }
       const { context, serverId } = latest.current;
+      if (!context || !serverId) throw { kind: "network", message: "" };
       const playback = await requestTrack(context, id);
       const stream = await openStream(serverId, context.userId);
       let destroy: (() => void) | undefined;

@@ -156,7 +156,14 @@
     "replace": "Play the music",
     "onDevice": "Playing on {{name}}",
     "playlists": "Playlists",
-    "playlist": "Playlist"
+    "playlist": "Playlist",
+    "downloadQueued_one": "Download started.",
+    "downloadQueued_other": "{{count}} songs added to downloads.",
+    "downloadTitle_one": "Download this song?",
+    "downloadTitle_other": "Download {{count}} songs?",
+    "downloadSize": "They will take about {{size}} on your disk, in the original quality.",
+    "downloadNoSize": "They will be saved in the original quality.",
+    "offlineTitle": "Music"
   },
   "person": {
     "Actor": "Actor",
@@ -221,7 +228,7 @@
     }
   },
   "downloads": {
-    "empty": "Nothing downloaded yet. Use the download button on a movie, episode or season.",
+    "empty": "Nothing downloaded yet. Use the download button on a movie, episode, season, song or album.",
     "queue": "Downloading",
     "ready": "Downloaded",
     "downloaded": "Downloaded",

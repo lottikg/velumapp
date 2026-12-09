@@ -17,7 +17,7 @@ type Reports = ReturnType<typeof useTrackReports>;
  * each song.
  */
 export function useMusicOnDevice(
-  context: Context,
+  context: Context | null,
   serverId: string,
   reports: Reports,
   /** Where the report reads the position of a song on the television. */
@@ -46,6 +46,7 @@ export function useMusicOnDevice(
     if (sent.current === signature) return;
     sent.current = signature;
     const { context, serverId, reports } = latest.current;
+    if (!context) return;
     // The previous song ends here, with the position it had.
     reports.unload();
     const store = useMusicStore.getState();
@@ -58,7 +59,7 @@ export function useMusicOnDevice(
           sent.current = null;
           return useMusicStore.setState({ playing: false, error });
         }
-        latest.current.reports.load(latest.current.context, target);
+        reports.load(context, target);
       });
   }, [device?.id, entry?.key, load, playing]);
 

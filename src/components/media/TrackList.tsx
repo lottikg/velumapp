@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Download,
   EllipsisVertical,
   ListEnd,
   ListMusic,
@@ -15,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { FormatBadge } from "@/components/music/FormatBadge";
 import { useMusicActions } from "@/components/music/useMusicActions";
 import { usePlaylistPicker } from "@/components/music/usePlaylistPicker";
+import { TrackDownloadButton, useTrackDownload } from "@/components/music/useTrackDownload";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -43,6 +45,7 @@ function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string
   );
   const { context } = useSession();
   const picker = usePlaylistPicker();
+  const download = useTrackDownload();
   const [failure, setFailure] = useState<AppError | null>(null);
   const numbered = !!playlistId;
   /** Edits the playlist; the list reloads by itself once the server answers. */
@@ -77,6 +80,12 @@ function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string
           <ListMusic />
           {t("playlists.addTo")}
         </Button>
+        <TrackDownloadButton
+          tracks={tracks}
+          busy={download.busy}
+          have={download.have}
+          onRequest={() => download.request(tracks)}
+        />
       </div>
       <ol className="flex flex-col divide-y">
         {tracks.map((track, index) => {
@@ -143,6 +152,13 @@ function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string
                     <ListEnd />
                     {t("music.enqueue")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!track.Id || download.have.has(track.Id)}
+                    onSelect={() => download.request([track])}
+                  >
+                    <Download />
+                    {t("detail.download")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => track.Id && picker.open([track.Id])}>
                     <ListMusic />
                     {t("playlists.addTo")}
@@ -187,6 +203,7 @@ function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string
       {failure && <ErrorAlert error={failure} />}
       {music.dialog}
       {picker.dialog}
+      {download.dialog}
     </>
   );
 }
