@@ -45,7 +45,16 @@ async fn download_worker(app: AppHandle) {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// Two TLS providers are linked (the HTTP client's and the updater's), so
+/// Rustls cannot pick one by itself and panics when a connection does not
+/// name its own, as the library's WebSocket does for `wss`. Chosen once here.
+fn install_crypto_provider() {
+    // Already installed is fine: the first choice stands.
+    let _ = tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
 pub fn run() {
+    install_crypto_provider();
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -121,4 +130,19 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use tokio_rustls::rustls::{ClientConfig, RootCertStore};
+
+    #[test]
+    fn a_connection_that_names_no_provider_does_not_panic() {
+        super::install_crypto_provider();
+        super::install_crypto_provider();
+        // What the WebSocket library does for `wss` without its own settings.
+        let _ = ClientConfig::builder()
+            .with_root_certificates(RootCertStore::empty())
+            .with_no_client_auth();
+    }
 }
