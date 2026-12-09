@@ -1,4 +1,5 @@
 import {
+  Cast,
   ListMusic,
   Pause,
   Play,
@@ -14,6 +15,8 @@ import {
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { castCommand } from "@/lib/cast/commands";
+import { useSlider } from "@/hooks/useSlider";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { MediaImage } from "@/components/media/MediaImage";
 import { Button } from "@/components/ui/button";
@@ -37,8 +40,18 @@ export function MusicBar() {
   const { toggleShuffle, cycleRepeat } = useMusicStore();
   const { volume, muted, setVolume, toggleMuted, musicShuffle, musicRepeat } = useUiStore();
   const [queueOpen, setQueueOpen] = useState(false);
-  const casting = useCastStore((s) => !!s.device);
-  if (!track || casting) return null;
+  const device = useCastStore((s) => s.device);
+  const tv = useCastStore((s) => (s.status && s.status.loadId === s.track?.loadId ? s.status : null));
+  // The volume belongs to the television while a song plays there.
+  const [tvVolume, dragTvVolume] = useSlider(tv?.volume ?? 1, (level) =>
+    void castCommand({ type: "volume", level }).catch(() => {}),
+  );
+  if (!track) return null;
+  const onTv = !!device;
+  const silent = onTv ? (tv?.muted ?? false) : muted;
+  const level = onTv ? tvVolume : volume;
+  const mute = () =>
+    onTv ? void castCommand({ type: "muted", muted: !silent }).catch(() => {}) : toggleMuted();
 
   const button = (label: string, onClick: () => void, icon: ReactNode, pressed?: boolean) => (
     <Button
@@ -111,6 +124,15 @@ export function MusicBar() {
         </div>
 
         <div className="flex w-1/4 items-center justify-end gap-2">
+          {device && (
+            <span
+              title={t("music.onDevice", { name: device.name })}
+              className="flex items-center gap-1 text-xs text-primary-hover"
+            >
+              <Cast className="size-4" aria-hidden />
+              <span className="hidden max-w-24 truncate xl:inline">{device.name}</span>
+            </span>
+          )}
           {track.format && (
             <span title={track.format.detail} className="hidden xl:inline">
               <FormatBadge format={track.format} />
@@ -118,9 +140,9 @@ export function MusicBar() {
           )}
           {button(t("music.queue"), () => setQueueOpen(true), <ListMusic />)}
           {button(
-            t(muted ? "player.unmute" : "player.mute"),
-            toggleMuted,
-            muted || volume === 0 ? <VolumeX /> : <Volume2 />,
+            t(silent ? "player.unmute" : "player.mute"),
+            mute,
+            silent || level === 0 ? <VolumeX /> : <Volume2 />,
           )}
           <input
             type="range"
@@ -129,9 +151,11 @@ export function MusicBar() {
             min={0}
             max={1}
             step={0.05}
-            value={muted ? 0 : volume}
-            onChange={(event) => setVolume(Number(event.target.value))}
-            style={{ background: fill((muted ? 0 : volume) * 100) }}
+            value={silent ? 0 : level}
+            onChange={(event) =>
+              onTv ? dragTvVolume(Number(event.target.value)) : setVolume(Number(event.target.value))
+            }
+            style={{ background: fill((silent ? 0 : level) * 100) }}
           />
           {button(t("music.close"), stop, <X />)}
         </div>

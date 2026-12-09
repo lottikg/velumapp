@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from "react";
+import { useRef } from "react";
 import { createReporter, type ReportTarget, type PlayerState } from "@/lib/jellyfin/progress";
 import type { Context } from "@/lib/jellyfin/items";
 import { useUiStore } from "@/lib/store/uiStore";
@@ -10,7 +10,7 @@ const TICKS_PER_SECOND = 10_000_000;
  * Tells the server what is being listened to, which feeds its play counts and
  * history. A report session starts when sound does and ends with the track.
  */
-export function useTrackReports(audio: RefObject<HTMLAudioElement | null>) {
+export function useTrackReports(read: () => { seconds: number; paused: boolean }) {
   const session = useRef<{
     context: Context;
     target: ReportTarget;
@@ -19,11 +19,11 @@ export function useTrackReports(audio: RefObject<HTMLAudioElement | null>) {
   } | null>(null);
 
   const state = (): PlayerState => {
-    const element = audio.current!;
+    const { seconds, paused } = read();
     const { volume, muted } = useUiStore.getState();
     return {
-      positionTicks: element.currentTime * TICKS_PER_SECOND,
-      paused: element.paused,
+      positionTicks: seconds * TICKS_PER_SECOND,
+      paused,
       muted,
       volume,
       audioIndex: null,

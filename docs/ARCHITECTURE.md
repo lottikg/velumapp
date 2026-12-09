@@ -208,6 +208,13 @@ versão assinada precisa bater com a anunciada, o que impede forçar uma versão
   cada 10 s e na pausa ou salto, parada). Cada faixa é uma sessão: começa quando o som começa e
   termina ao acabar, ser pulada, ou fechar o player. Quem conta a reprodução e monta o
   histórico é o servidor.
+- **Música no Chromecast** (`useMusicOnDevice`, `lib/music/cast.ts`): com uma TV conectada, a
+  fila continua no app e cada faixa é enviada à TV (metadados de música com capa; o relay libera
+  só o caminho exato da capa). Perfil próprio: arquivo original (MP3, FLAC…) e HLS só quando
+  necessário. Ao fim da faixa a sessão continua aberta (`finished`) e o app envia a próxima, por
+  isso há uma pequena pausa entre faixas. A barra passa a controlar a TV e o volume dela;
+  desconectar devolve a faixa ao computador na mesma posição. Um filme na TV só é substituído
+  após confirmação.
 
 ## Biblioteca (Fase 2)
 

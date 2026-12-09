@@ -177,3 +177,12 @@ descoberta.
 2. No Jellyfin (painel do servidor, *Atividade*/*Dispositivos*, ou o histórico de reprodução do
    usuário), conferir se as faixas aparecem e se a contagem aumentou.
 3. Durante a reprodução, o painel do servidor deve mostrar o Velum tocando a faixa atual.
+
+### Música no Chromecast
+
+1. Conectar à TV e tocar uma faixa (MP3 e FLAC): capa, título e artista na TV; o PC fica mudo.
+2. Pausar, retomar, mover a posição e mudar o volume pela barra; pausar pelo controle da TV.
+3. Deixar uma faixa acabar: a próxima deve começar sozinha. Testar aleatório e repetição.
+4. Desconectar no meio da faixa: ela continua no PC.
+5. Com um filme na TV, tocar música: deve pedir confirmação.
+6. Conferir o histórico do Jellyfin.

@@ -14,6 +14,8 @@ export type CastState =
   | "buffering"
   | "playing"
   | "paused"
+  /** A song played to its end; the device stays connected. */
+  | "finished"
   | "ended"
   | "failed";
 
@@ -39,9 +41,11 @@ export interface CastRequest {
   container: string | null;
   title: string;
   startSeconds: number;
-  subtitles: { id: number; path: string; name: string; language: string }[];
-  activeSubtitle: number | null;
-  textStyle: TextTrackStyle;
+  subtitles?: { id: number; path: string; name: string; language: string }[];
+  activeSubtitle?: number | null;
+  textStyle?: TextTrackStyle;
+  /** Present when casting a song. */
+  music?: { artist: string; album: string; cover: string | null };
 }
 
 export type CastCommand =

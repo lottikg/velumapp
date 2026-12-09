@@ -138,8 +138,6 @@
     "previous": "Faixa anterior",
     "next": "Próxima faixa",
     "close": "Fechar o player",
-    "castTitle": "A música toca neste computador",
-    "castBlocked": "Você está conectado a {{name}}. Ainda não é possível transmitir música.",
     "shuffle": "Aleatório",
     "queue": "Fila",
     "enqueue": "Adicionar à fila",
@@ -151,7 +149,11 @@
       "off": "Repetir: desligado",
       "all": "Repetir: a fila",
       "one": "Repetir: esta faixa"
-    }
+    },
+    "replaceTitle": "Substituir o que está na TV?",
+    "replaceBody": "A TV {{name}} está reproduzindo “{{title}}”. Tocar esta música vai substituí-lo.",
+    "replace": "Tocar a música",
+    "onDevice": "Tocando em {{name}}"
   },
   "person": {
     "Actor": "Elenco",
@@ -274,7 +276,8 @@
       "playing": "Reproduzindo",
       "paused": "Pausado",
       "ended": "Encerrado",
-      "failed": "Falha na reprodução"
+      "failed": "Falha na reprodução",
+      "finished": "Faixa concluída"
     },
     "connect": "Conectar a uma TV",
     "connected": "Conectado a {{name}}",

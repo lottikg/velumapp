@@ -11,6 +11,7 @@ fn load() -> Load {
         }],
         active_track: None,
         text_style: json!({ "fontScale": 1.2 }),
+        music: None,
         url: "http://pc/x/videos/a/master.m3u8".into(),
         content_type: "application/x-mpegURL".into(),
         title: "Filme".into(),
@@ -241,4 +242,59 @@ fn ends_when_nothing_is_running_on_the_device() {
         json!({ "type": "RECEIVER_STATUS", "status": { "volume": { "level": 0.4 } } }),
     ));
     assert_eq!(controller.update.state, State::Ended);
+}
+
+fn song() -> Load {
+    Load {
+        id: "s1".into(),
+        tracks: vec![],
+        active_track: None,
+        text_style: Value::Null,
+        music: Some(Music {
+            artist: "Banda".into(),
+            album: "Disco".into(),
+            cover_url: Some("http://pc/x/Items/al/Images/Primary".into()),
+        }),
+        ..load()
+    }
+}
+
+#[test]
+fn describes_a_song_with_its_cover() {
+    let mut controller = Controller::new(song());
+    let loading = payload(&controller.handle(&running_app())[1]);
+    let metadata = &loading["media"]["metadata"];
+    assert_eq!(metadata["metadataType"], 3);
+    assert_eq!(metadata["artist"], "Banda");
+    assert_eq!(metadata["albumName"], "Disco");
+    assert_eq!(
+        metadata["images"][0]["url"],
+        "http://pc/x/Items/al/Images/Primary"
+    );
+    // No subtitles to offer, and nothing to style.
+    assert!(loading["media"].get("tracks").is_none());
+    assert!(loading["media"].get("textTrackStyle").is_none());
+}
+
+#[test]
+fn a_finished_song_leaves_the_session_open_for_the_next() {
+    let mut controller = Controller::new(song());
+    controller.handle(&running_app());
+    controller.handle(&media_status("PLAYING", 20.0, None));
+    controller.handle(&media_status("IDLE", 0.0, Some("FINISHED")));
+    assert_eq!(controller.update.state, State::Finished);
+    assert!(!controller.finished());
+
+    let next = Load {
+        id: "s2".into(),
+        ..song()
+    };
+    let out = controller.command(Command::Load(Box::new(next)));
+    assert_eq!(payload(&out[0])["type"], "LOAD");
+    // A film, in contrast, ends the session.
+    let mut film = Controller::new(load());
+    film.handle(&running_app());
+    film.handle(&media_status("PLAYING", 20.0, None));
+    film.handle(&media_status("IDLE", 0.0, Some("FINISHED")));
+    assert_eq!(film.update.state, State::Ended);
 }

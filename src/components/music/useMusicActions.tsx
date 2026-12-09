@@ -8,20 +8,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useCastStore } from "@/lib/store/castStore";
+import { isActive, useCastStore } from "@/lib/store/castStore";
 import { useMusicStore, type QueueTrack } from "@/lib/store/musicStore";
 import { useUiStore } from "@/lib/store/uiStore";
 
 /**
- * Starting music from a page. While connected to a television it asks to
- * disconnect first; render `dialog` for that.
+ * Starting music from a page. If a film is playing on the connected television
+ * it asks before replacing it; render `dialog` for that.
  */
 export function useMusicActions() {
   const { t } = useTranslation();
   const device = useCastStore((s) => s.device);
+  const film = useCastStore((s) => (s.media && isActive(s.status) ? s.media.title : null));
   const [blocked, setBlocked] = useState<(() => void) | null>(null);
 
-  const guard = (action: () => void) => (device ? setBlocked(() => action) : action());
+  // A film playing on the television would be replaced by the music.
+  const guard = (action: () => void) => (film ? setBlocked(() => action) : action());
   const start = (shuffle: boolean | null, tracks: QueueTrack[], index?: number) =>
     guard(() => {
       if (shuffle !== null) useUiStore.setState({ musicShuffle: shuffle });
@@ -32,19 +34,18 @@ export function useMusicActions() {
     <Dialog open={!!blocked} onOpenChange={(open) => !open && setBlocked(null)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("music.castTitle")}</DialogTitle>
+          <DialogTitle>{t("music.replaceTitle")}</DialogTitle>
           <DialogDescription>
-            {t("music.castBlocked", { name: device?.name ?? "" })}
+            {t("music.replaceBody", { name: device?.name ?? "", title: film ?? "" })}
           </DialogDescription>
         </DialogHeader>
         <Button
           onClick={() => {
-            useCastStore.getState().disconnect();
             blocked?.();
             setBlocked(null);
           }}
         >
-          {t("cast.watchHere")}
+          {t("music.replace")}
         </Button>
       </DialogContent>
     </Dialog>

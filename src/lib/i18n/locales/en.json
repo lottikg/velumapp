@@ -138,8 +138,6 @@
     "previous": "Previous track",
     "next": "Next track",
     "close": "Close player",
-    "castTitle": "Music plays on this computer",
-    "castBlocked": "You are connected to {{name}}. Music cannot be cast yet.",
     "shuffle": "Shuffle",
     "queue": "Queue",
     "enqueue": "Add to queue",
@@ -151,7 +149,11 @@
       "off": "Repeat: off",
       "all": "Repeat: queue",
       "one": "Repeat: this track"
-    }
+    },
+    "replaceTitle": "Replace what is on the TV?",
+    "replaceBody": "{{name}} is playing “{{title}}”. Playing this music will replace it.",
+    "replace": "Play the music",
+    "onDevice": "Playing on {{name}}"
   },
   "person": {
     "Actor": "Actor",
@@ -274,7 +276,8 @@
       "playing": "Playing",
       "paused": "Paused",
       "ended": "Ended",
-      "failed": "Failed to play"
+      "failed": "Failed to play",
+      "finished": "Finished"
     },
     "connect": "Connect to a TV",
     "connected": "Connected to {{name}}",

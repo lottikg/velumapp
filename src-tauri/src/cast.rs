@@ -55,6 +55,14 @@ pub struct Subtitle {
     pub language: String,
 }
 
+/// What a song needs besides its file.
+pub struct Music {
+    pub artist: String,
+    pub album: String,
+    /// Server path of the cover image.
+    pub cover: Option<String>,
+}
+
 /// What to play, as decided by the interface.
 pub struct Media {
     pub load_id: String,
@@ -68,6 +76,7 @@ pub struct Media {
     pub subtitles: Vec<Subtitle>,
     pub active_subtitle: Option<u32>,
     pub text_style: Value,
+    pub music: Option<Music>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -125,6 +134,11 @@ fn load_for(base_url: &str, media: Media) -> session::Load {
             .collect(),
         active_track: media.active_subtitle,
         text_style: media.text_style,
+        music: media.music.map(|m| session::Music {
+            artist: m.artist,
+            album: m.album,
+            cover_url: m.cover.map(|path| url(&path)),
+        }),
     }
 }
 
@@ -295,6 +309,7 @@ impl Cast {
             upstream,
             item_id: media.item_id.clone(),
             media_source_id: media.media_source_id.clone(),
+            cover: media.music.as_ref().and_then(|m| m.cover.clone()),
         };
 
         let previous = self.session.lock().expect("session lock").clone();

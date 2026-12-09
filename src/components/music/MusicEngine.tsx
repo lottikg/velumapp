@@ -3,11 +3,12 @@ import { useLocation } from "react-router";
 import { useSession } from "@/hooks/useQuery";
 import { closeStream, openStream } from "@/lib/jellyfin/playback";
 import { requestTrack } from "@/lib/music/playback";
-import { useCastStore } from "@/lib/store/castStore";
+import { isActive, useCastStore } from "@/lib/store/castStore";
 import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
 import { useUiStore } from "@/lib/store/uiStore";
 import { toAppError } from "@/lib/utils/errors";
 import { useMediaSession } from "./useMediaSession";
+import { useMusicOnDevice } from "./useMusicOnDevice";
 import { useTrackReports } from "./useTrackReports";
 
 /**
@@ -19,7 +20,13 @@ export function MusicEngine() {
   const latest = useRef({ context, serverId });
   latest.current = { context, serverId };
   const audio = useRef<HTMLAudioElement>(null);
-  const reports = useTrackReports(audio);
+  // The position of a song on the television, when that is where it plays.
+  const castRead = useRef({ seconds: 0, paused: false });
+  const reports = useTrackReports(() =>
+    useCastStore.getState().device
+      ? castRead.current
+      : { seconds: audio.current?.currentTime ?? 0, paused: audio.current?.paused ?? true },
+  );
   const track = useMusicStore(currentTrack);
   const load = useMusicStore((s) => s.load);
   const playing = useMusicStore((s) => s.playing);
@@ -31,13 +38,15 @@ export function MusicEngine() {
   const attached = useRef(0);
   const { pathname } = useLocation();
   const casting = useCastStore((s) => !!s.device);
+  const filmOnTv = useCastStore((s) => !!s.media && isActive(s.status));
 
   // A film takes over the speakers and the media keys, here or on the television.
-  const watching = casting || pathname.startsWith("/play");
+  const watching = pathname.startsWith("/play");
   useEffect(() => {
     if (watching) useMusicStore.getState().pause();
   }, [watching]);
-  useMediaSession(serverId, !watching);
+  useMediaSession(serverId, !watching && !filmOnTv);
+  useMusicOnDevice(context, serverId, reports, castRead);
 
   // Signing out or switching accounts ends the music.
   useEffect(() => () => useMusicStore.getState().stop(), []);
@@ -45,7 +54,8 @@ export function MusicEngine() {
   const id = track?.id;
   const key = track?.key;
   useEffect(() => {
-    if (!id) return;
+    // On the television, the element stays silent.
+    if (!id || casting) return;
     const element = audio.current!;
     let cancelled = false;
     let release: (() => void) | undefined;
@@ -98,7 +108,7 @@ export function MusicEngine() {
       release?.();
       setReady(0);
     };
-  }, [key, id, load]);
+  }, [key, id, load, casting]);
 
   useEffect(() => {
     const element = audio.current!;

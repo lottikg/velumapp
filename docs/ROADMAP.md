@@ -100,7 +100,8 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 - [x] Protótipo: tocar um álbum, barra persistente e formato na lista
 - [x] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista
 - [x] Teclas de mídia e controle de mídia do sistema
-- [ ] Progresso e contagem de reproduções no Jellyfin (a validar)
+- [x] Progresso e contagem de reproduções no Jellyfin
+- [ ] Música no Chromecast (a validar): faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
 
 Depois: playlists, download de músicas, música no Chromecast, letras, equalizador e
 reprodução sem intervalo.

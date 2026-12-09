@@ -44,14 +44,15 @@ export interface TrackPlayback {
   hls: boolean;
   playSessionId: string | null;
   mediaSourceId: string;
+  /** Of the original file, when it is played as it is. */
+  container: string | null;
 }
 
 export async function requestTrack(
   { api, userId }: Context,
   itemId: string,
-  canPlay: CanPlay = webviewCanPlay,
+  profile: DeviceProfile = audioProfile(webviewCanPlay),
 ): Promise<TrackPlayback> {
-  const profile = audioProfile(canPlay);
   const { data } = await getMediaInfoApi(api).getPostedPlaybackInfo({
     itemId,
     playbackInfoDto: {
@@ -73,6 +74,7 @@ export async function requestTrack(
       hls: false,
       playSessionId,
       mediaSourceId: source.Id ?? itemId,
+      container: source.Container ?? null,
     };
   }
   const url = source?.TranscodingUrl;
@@ -82,5 +84,6 @@ export async function requestTrack(
     hls: source.TranscodingSubProtocol === "hls" || url.includes(".m3u8"),
     playSessionId,
     mediaSourceId: source.Id ?? itemId,
+    container: null,
   };
 }
