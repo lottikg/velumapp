@@ -12,7 +12,8 @@ interface CastStore {
   status: CastStatus | null;
   /** When `status` arrived, to count time between updates. */
   receivedAt: number;
-  preparing: boolean;
+  /** The item being prepared. */
+  preparing: string | null;
   error: AppError | null;
   connect: (device: CastDevice) => void;
   disconnect: () => void;
@@ -37,7 +38,7 @@ export const useCastStore = create<CastStore>()((set, get) => ({
   media: null,
   status: null,
   receivedAt: 0,
-  preparing: false,
+  preparing: null,
   error: null,
 
   connect: (device) => set({ device, error: null }),
@@ -45,24 +46,30 @@ export const useCastStore = create<CastStore>()((set, get) => ({
   disconnect: () => {
     generation++;
     void castCommand({ type: "stop" }).catch(() => {});
-    set({ device: null, media: null, status: null, preparing: false, error: null });
+    set({ device: null, media: null, status: null, preparing: null, error: null });
   },
 
   play: async (context, serverId, itemId, options = {}) => {
     const { device } = get();
     if (!device) return;
     const current = ++generation;
-    set({ preparing: true, error: null });
+    set({ preparing: itemId, error: null });
     try {
-      const style = useUiStore.getState().subtitleStyle;
-      const { media, request } = await prepareCast(context, itemId, options, style);
+      const { subtitleStyle, castSubtitleOffset } = useUiStore.getState();
+      const { media, request } = await prepareCast(
+        context,
+        itemId,
+        options,
+        subtitleStyle,
+        castSubtitleOffset,
+      );
       if (current !== generation) return;
       // Set first, so the updates about this request find their description.
       set({ media, status: null });
       await castPlay(serverId, context.userId, device.id, request);
-      if (current === generation) set({ preparing: false });
+      if (current === generation) set({ preparing: null });
     } catch (error) {
-      if (current === generation) set({ preparing: false, error: toAppError(error) });
+      if (current === generation) set({ preparing: null, error: toAppError(error) });
     }
   },
 

@@ -265,6 +265,13 @@
     "playOn": "Play on {{name}}",
     "offlineBlocked": "You are connected to {{name}}. Downloads can only be watched on this computer for now.",
     "watchHere": "Disconnect and watch here",
-    "styleHint": "The TV applies these as far as it can. Position does not apply."
+    "styleHint": "The TV applies these as far as it can. Position does not apply.",
+    "sync": "Subtitle timing",
+    "earlier": "Show subtitles earlier",
+    "later": "Show subtitles later",
+    "method": {
+      "direct": "Original file",
+      "converted": "Converted by the server"
+    }
   }
 }

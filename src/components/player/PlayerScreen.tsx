@@ -2,6 +2,7 @@ import { ArrowLeft, AudioLines, Captions, Gauge, Info, LoaderCircle, SkipForward
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
+import { PlayerCastButton } from "@/components/cast/PlayerCastButton";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { Diagnostics } from "@/components/player/Diagnostics";
 import { PlayerControls, SEEK_SECONDS } from "@/components/player/PlayerControls";
@@ -66,6 +67,8 @@ interface Props {
   onUnplayable: (detail: string) => void;
   /** Absent when only one audio track is available. */
   onSelectAudio?: (index: number) => void;
+  /** Item that can continue on a television; absent for downloads. */
+  castItemId?: string;
 }
 
 /** The player itself, wherever the video comes from. */
@@ -330,6 +333,18 @@ export function PlayerScreen(props: Props) {
               onChange={(value) => setRate(Number(value))}
               onOpenChange={setMenuOpen}
             />
+            {props.castItemId && (
+              <PlayerCastButton
+                itemId={props.castItemId}
+                onOpenChange={setMenuOpen}
+                current={() => ({
+                  // Before the video loads, where it was going to start.
+                  startSeconds: video.current?.currentTime || startTicks / 10_000_000,
+                  audioIndex: playback.audioIndex ?? undefined,
+                  subtitleIndex: subtitle,
+                })}
+              />
+            )}
           </PlayerControls>
         </div>
       )}

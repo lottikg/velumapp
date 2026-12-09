@@ -5,6 +5,7 @@ import { fetchItem, type Context } from "@/lib/jellyfin/items";
 import { audioTracks, requestPlayback, type AudioTrack } from "@/lib/jellyfin/playback";
 import type { PlayMethod } from "@/lib/jellyfin/playback";
 import { fetchSegments, type Segment } from "@/lib/jellyfin/segments";
+import type { CastKind } from "@/lib/store/uiStore";
 import { resolveStyle, type SubtitleStyle } from "@/lib/utils/subtitleStyle";
 import { titleOf } from "@/lib/utils/media";
 import type { CastRequest } from "./commands";
@@ -41,11 +42,21 @@ export interface CastOptions {
 export const trackId = (subtitleIndex: number | null) =>
   subtitleIndex === null ? null : subtitleIndex + 1;
 
+export const castKind = (method: PlayMethod): CastKind =>
+  method === "DirectPlay" ? "direct" : "converted";
+
+/** Tells the relay to move the subtitle times; see `cast/relay.rs`. */
+export const shiftedPath = (path: string, seconds: number) =>
+  seconds
+    ? `${path}${path.includes("?") ? "&" : "?"}velumShiftMs=${Math.round(seconds * 1000)}`
+    : path;
+
 export async function prepareCast(
   context: Context,
   itemId: string,
   options: CastOptions,
   style: SubtitleStyle,
+  offsets: Record<CastKind, number>,
 ): Promise<{ media: CastMedia; request: CastRequest }> {
   const item = await fetchItem(context, itemId);
   const playback = await requestPlayback(context, itemId, {
@@ -95,7 +106,7 @@ export async function prepareCast(
       startSeconds,
       subtitles: playback.subtitles.map((s) => ({
         id: trackId(s.index)!,
-        path: s.path,
+        path: shiftedPath(s.path, offsets[castKind(playback.method)]),
         name: s.label,
         language: s.language,
       })),

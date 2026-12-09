@@ -16,6 +16,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router";
+import { SubtitleSync } from "@/components/cast/SubtitleSync";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { MediaImage } from "@/components/media/MediaImage";
 import { SEEK_SECONDS } from "@/components/player/PlayerControls";
@@ -26,6 +27,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useCastPosition } from "@/hooks/useCastPosition";
 import { useSession } from "@/hooks/useQuery";
 import { castCommand, type CastCommand } from "@/lib/cast/commands";
+import { castKind } from "@/lib/cast/prepare";
 import { segmentAt } from "@/lib/jellyfin/segments";
 import { isActive, useCastStore } from "@/lib/store/castStore";
 import { formatDuration } from "@/lib/utils/media";
@@ -75,13 +77,19 @@ export default function Remote() {
     send({ type: "volume", level }),
   );
 
-  const replay = (audioIndex: number) => {
-    if (!media || audioIndex === media.audioIndex) return;
-    void useCastStore.getState().play(context, serverId, media.itemId, {
-      startSeconds: position,
+  // Asks for the stream again and continues from here.
+  const reload = (audioIndex = media?.audioIndex ?? undefined) => {
+    // Read at call time: this may run from a timer.
+    const { media, status, play } = useCastStore.getState();
+    if (!media) return;
+    void play(context, serverId, media.itemId, {
+      startSeconds: status?.currentTime ?? position,
       audioIndex,
       subtitleIndex: media.subtitleIndex,
     });
+  };
+  const replay = (audioIndex: number) => {
+    if (media && audioIndex !== media.audioIndex) reload(audioIndex);
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -248,6 +256,16 @@ export default function Remote() {
               )}
               {button(t("cast.stop"), () => send({ type: "stop" }), <Square />)}
             </div>
+            {media.subtitleIndex !== null && (
+              <SubtitleSync
+                key={castKind(media.method)}
+                kind={castKind(media.method)}
+                onApply={() => reload()}
+              />
+            )}
+            <p className="text-xs text-muted-foreground">
+              {t(`cast.method.${castKind(media.method)}`)}
+            </p>
             {segment && (
               <Button onClick={() => seek(segment.end)}>
                 <SkipForward />

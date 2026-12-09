@@ -140,3 +140,7 @@ descoberta.
 6. "Continuar navegando": o mini controle deve ficar embaixo.
 7. Parar no meio e desconectar; a posição deve aparecer em "Continuar assistindo".
 8. Se falhar, anotar o texto entre parênteses abaixo do título.
+9. No player do computador, clicar no ícone de cast: deve continuar na TV do mesmo ponto, com
+   o mesmo áudio e legenda.
+10. Em **Sincronia da legenda**, usar − para adiantar até acertar. Anotar o valor e se aparece
+    "Arquivo original" ou "Convertido pelo servidor".

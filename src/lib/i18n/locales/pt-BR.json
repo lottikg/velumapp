@@ -265,6 +265,13 @@
     "playOn": "Reproduzir em {{name}}",
     "offlineBlocked": "Você está conectado a {{name}}. Por enquanto, os downloads só podem ser vistos neste computador.",
     "watchHere": "Desconectar e assistir aqui",
-    "styleHint": "A TV aplica o que conseguir. A posição não se aplica."
+    "styleHint": "A TV aplica o que conseguir. A posição não se aplica.",
+    "sync": "Sincronia da legenda",
+    "earlier": "Adiantar a legenda",
+    "later": "Atrasar a legenda",
+    "method": {
+      "direct": "Arquivo original",
+      "converted": "Convertido pelo servidor"
+    }
   }
 }

@@ -176,6 +176,11 @@ Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário
   na mesma posição.
 - **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
   e créditos quando o pulo automático está ligado.
+- **Sincronia:** o Chromecast mostrou as legendas com cerca de 2 s de atraso, de causa ainda
+  não identificada. O controle remoto tem um ajuste manual, salvo separadamente para arquivo
+  original e convertido; o relay reescreve os tempos do WebVTT (`cast/vtt.rs`) e o vídeo é
+  recarregado no mesmo ponto.
+- **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
 - Downloads ainda não podem ser transmitidos.
 
 ## Biblioteca (Fase 2)

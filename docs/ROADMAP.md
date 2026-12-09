@@ -61,6 +61,8 @@ Fora do escopo: música; download enquanto o app está fechado.
 - [ ] Escolha de áudio e legendas (a validar)
 - [ ] Player local bloqueado enquanto conectado à TV (a validar)
 - [ ] Salvar o progresso no Jellyfin (a validar)
+- [ ] Transmitir a partir do player (a validar)
+- [ ] Sincronia das legendas: ajuste manual (a validar); descobrir a causa do atraso
 
 Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 

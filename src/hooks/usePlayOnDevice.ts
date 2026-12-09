@@ -7,9 +7,10 @@ export function usePlayOnDevice() {
   const { context, serverId } = useSession();
   const navigate = useNavigate();
   return (itemId: string, replace = false) => {
-    const { media, status, play } = useCastStore.getState();
-    // Already there: just show the controls.
-    if (media?.itemId !== itemId || !isActive(status)) void play(context, serverId, itemId);
+    const { media, status, preparing, play } = useCastStore.getState();
+    // Already there or on its way: just show the controls.
+    const there = preparing === itemId || (media?.itemId === itemId && isActive(status));
+    if (!there) void play(context, serverId, itemId);
     navigate("/remote", { replace });
   };
 }

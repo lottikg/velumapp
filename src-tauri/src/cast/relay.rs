@@ -22,6 +22,7 @@ use axum::{
 };
 use url::Url;
 
+use super::vtt;
 use crate::{
     error::{Error, ErrorKind, Result},
     stream::{self, Upstream},
@@ -82,6 +83,41 @@ fn allowed(
     (same_id(item, item_id) && !other_source).then_some(url)
 }
 
+/// Asks for subtitles moved in time. Meant for the relay, not for the server.
+const SHIFT: &str = "velumShiftMs=";
+/// Far more than any subtitle file.
+const MAX_SUBTITLES: usize = 8 * 1024 * 1024;
+
+/// Separates the requested time shift from the query meant for the server.
+fn split_shift(query: Option<&str>) -> (Option<String>, Option<i64>) {
+    let mut shift = None;
+    let rest: Vec<&str> = query
+        .unwrap_or_default()
+        .split('&')
+        .filter(|pair| match pair.strip_prefix(SHIFT) {
+            Some(value) => {
+                shift = value.parse().ok();
+                false
+            }
+            None => !pair.is_empty(),
+        })
+        .collect();
+    ((!rest.is_empty()).then(|| rest.join("&")), shift)
+}
+
+async fn shifted(response: Response, offset: i64) -> Response {
+    if response.status() != StatusCode::OK {
+        return response;
+    }
+    let (mut parts, body) = response.into_parts();
+    let Ok(bytes) = axum::body::to_bytes(body, MAX_SUBTITLES).await else {
+        return reply(StatusCode::BAD_GATEWAY);
+    };
+    parts.headers.remove(header::CONTENT_LENGTH);
+    let text = vtt::shift(&String::from_utf8_lossy(&bytes), offset);
+    Response::from_parts(parts, Body::from(text))
+}
+
 fn reply(status: StatusCode) -> Response {
     let mut response = Response::new(Body::empty());
     *response.status_mut() = status;
@@ -126,14 +162,23 @@ async fn handle(
         Method::OPTIONS => reply(StatusCode::NO_CONTENT),
         Method::GET | Method::HEAD => {
             let target = shared.target.read().expect("target lock").clone();
+            let (query, shift) = split_shift(uri.query());
             match allowed(
                 &target.upstream.base_url,
                 &target.item_id,
                 &target.media_source_id,
                 &format!("/{rest}"),
-                uri.query(),
+                query.as_deref(),
             ) {
-                Some(url) => stream::fetch(&target.upstream, url, method, &headers).await,
+                Some(url) => match shift {
+                    // The whole file is needed, so no partial requests.
+                    Some(offset) if method == Method::GET && url.path().ends_with(".vtt") => {
+                        let whole = HeaderMap::new();
+                        let response = stream::fetch(&target.upstream, url, method, &whole).await;
+                        shifted(response, offset).await
+                    }
+                    _ => stream::fetch(&target.upstream, url, method, &headers).await,
+                },
                 None => reply(StatusCode::FORBIDDEN),
             }
         }
@@ -215,6 +260,16 @@ mod tests {
         ] {
             assert!(check(&path, query).is_none(), "{path}?{query}");
         }
+    }
+
+    #[test]
+    fn the_time_shift_is_not_forwarded() {
+        assert_eq!(
+            split_shift(Some("a=1&velumShiftMs=-1500&b=2")),
+            (Some("a=1&b=2".into()), Some(-1500))
+        );
+        assert_eq!(split_shift(Some("velumShiftMs=500")), (None, Some(500)));
+        assert_eq!(split_shift(None), (None, None));
     }
 
     #[tokio::test(flavor = "multi_thread")]

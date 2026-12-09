@@ -3,6 +3,7 @@
 mod protocol;
 mod relay;
 mod session;
+mod vtt;
 
 use std::{
     collections::HashMap,
