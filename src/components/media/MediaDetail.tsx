@@ -5,6 +5,7 @@ import { CastButton } from "@/components/cast/CastButton";
 import { DownloadButton } from "@/components/download/DownloadButton";
 import { Button } from "@/components/ui/button";
 import { ArtistPlay } from "@/components/music/ArtistPlay";
+import { PlaylistActions } from "@/components/music/PlaylistActions";
 import { useQuery } from "@/hooks/useQuery";
 import { useCastStore } from "@/lib/store/castStore";
 import { backdropRef, posterRef } from "@/lib/jellyfin/images";
@@ -81,7 +82,8 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const device = useCastStore((s) => s.device);
-  const music = item.Type === "MusicAlbum" || item.Type === "MusicArtist";
+  const music =
+    item.Type === "MusicAlbum" || item.Type === "MusicArtist" || item.Type === "Playlist";
   const backdrop = backdropRef(item);
   const video = item.MediaType === "Video" || item.Type === "Series";
 
@@ -117,6 +119,12 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
           <div className="flex min-w-0 flex-col gap-3">
             <ParentLink id={item.SeriesId} name={item.SeriesName} />
             <ParentLink id={item.AlbumArtists?.[0]?.Id} name={item.AlbumArtist} />
+            {item.Type === "Playlist" && (
+              <p className="text-sm text-muted-foreground">{t("music.playlist")}</p>
+            )}
+            {item.Type === "Playlist" && item.Id && (
+              <PlaylistActions id={item.Id} name={item.Name ?? ""} />
+            )}
             <h1 className="text-3xl font-semibold">{item.Name}</h1>
             <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
               {facts.map((fact) => (
@@ -163,6 +171,7 @@ export function MediaDetail({ item }: { item: BaseItemDto }) {
         />
       )}
       {item.Type === "MusicAlbum" && item.Id && <TrackList albumId={item.Id} />}
+      {item.Type === "Playlist" && item.Id && <TrackList albumId={item.Id} playlist />}
       {item.Type === "MusicArtist" && item.Id && (
         <>
           <ArtistPlay artistId={item.Id} />

@@ -1,15 +1,17 @@
-import { Volume2, X } from "lucide-react";
+import { ListMusic, Volume2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
+import { usePlaylistPicker } from "./usePlaylistPicker";
 
 /** The queue in play order: what was heard, what plays and what comes next. */
 export function QueueDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { queue, index, jump, remove, clearUpcoming } = useMusicStore();
+  const picker = usePlaylistPicker();
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -58,14 +60,20 @@ export function QueueDialog({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ol>
-        <Button
-          variant="ghost"
-          className="self-end"
-          disabled={index >= queue.length - 1}
-          onClick={clearUpcoming}
-        >
-          {t("music.clear")}
-        </Button>
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            // The queue as it plays, each song once.
+            onClick={() => picker.open([...new Set(queue.map((entry) => entry.id))])}
+          >
+            <ListMusic />
+            {t("playlists.saveQueue")}
+          </Button>
+          <Button variant="ghost" disabled={index >= queue.length - 1} onClick={clearUpcoming}>
+            {t("music.clear")}
+          </Button>
+        </div>
+        {picker.dialog}
       </DialogContent>
     </Dialog>
   );

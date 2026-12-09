@@ -215,6 +215,11 @@ versão assinada precisa bater com a anunciada, o que impede forçar uma versão
   isso há uma pequena pausa entre faixas. A barra passa a controlar a TV e o volume dela;
   desconectar devolve a faixa ao computador na mesma posição. Um filme na TV só é substituído
   após confirmação.
+- **Playlists** (`lib/jellyfin/playlists.ts`): só as de música. Criar (privada), renomear, adicionar,
+  adicionar (pula o que a playlist já tem e avisa quantas, pois o Jellyfin aceitaria duplicar),
+  remover (pelo `PlaylistItemId`, porque a playlist pode ter duplicatas criadas fora do Velum), mover e apagar. Apagar confere
+  antes que o item é uma playlist e só remove a playlist, nunca as faixas. Cada mudança marca as
+  telas de playlist como desatualizadas para recarregarem.
 
 ## Biblioteca (Fase 2)
 

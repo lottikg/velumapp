@@ -7,7 +7,10 @@ import { MediaImage } from "./MediaImage";
 import { QualityBadges } from "./QualityBadges";
 
 const isMusic = (item: BaseItemDto) =>
-  item.Type === "MusicAlbum" || item.Type === "MusicArtist" || item.Type === "Audio";
+  item.Type === "MusicAlbum" ||
+  item.Type === "MusicArtist" ||
+  item.Type === "Audio" ||
+  item.Type === "Playlist";
 
 export function MediaCard({ item, className }: { item: BaseItemDto; className?: string }) {
   const progress = item.UserData?.PlayedPercentage;

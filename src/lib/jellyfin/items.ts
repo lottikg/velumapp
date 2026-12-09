@@ -9,6 +9,7 @@ import { SortOrder } from "@jellyfin/sdk/lib/generated-client/models/sort-order"
 import { getArtistApi } from "@jellyfin/sdk/lib/utils/api/artist-api";
 import { getFilterApi } from "@jellyfin/sdk/lib/utils/api/filter-api";
 import { getLibraryApi } from "@jellyfin/sdk/lib/utils/api/library-api";
+import { getPlaylistApi } from "@jellyfin/sdk/lib/utils/api/playlist-api";
 import { getShowApi } from "@jellyfin/sdk/lib/utils/api/show-api";
 
 export type { BaseItemDto };
@@ -209,4 +210,32 @@ export async function search(context: Context, term: string): Promise<SearchResu
     byKind(BaseItemKind.Audio),
   ]);
   return { movies, shows, episodes, artists, albums, tracks };
+}
+
+/** The user's music playlists. Video ones are left out. */
+export async function fetchPlaylists(
+  { api, userId }: Context,
+  startIndex: number,
+  limit: number,
+): Promise<Page> {
+  const { data } = await getLibraryApi(api).getItems({
+    userId,
+    includeItemTypes: [BaseItemKind.Playlist],
+    mediaTypes: [MediaType.Audio],
+    recursive: true,
+    startIndex,
+    limit,
+    sortBy: [ItemSortBy.SortName],
+  });
+  return page(data);
+}
+
+/** A playlist's tracks, in the playlist's own order. */
+export async function fetchPlaylistTracks({ api, userId }: Context, playlistId: string) {
+  const { data } = await getPlaylistApi(api).getPlaylistItems({
+    playlistId,
+    userId,
+    fields: [ItemFields.MediaSources],
+  });
+  return data.Items ?? [];
 }

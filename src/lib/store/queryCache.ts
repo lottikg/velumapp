@@ -26,6 +26,14 @@ export const clearCache = () => entries.clear();
 /** Changes when cached data became outdated, so mounted screens reload it. */
 export const useCacheVersion = create(() => 0);
 
+/** After editing a playlist: its list, its page and its tracks are outdated. */
+export function markPlaylistsStale() {
+  for (const [key, entry] of entries) {
+    if (/\|(pages\|playlists|tracks\||item\|)/.test(key)) entry.at = 0;
+  }
+  useCacheVersion.setState((version) => version + 1, true);
+}
+
 /** After playback: progress shown on these screens changed on the server. */
 export function markPlaybackStale() {
   for (const [key, entry] of entries) {

@@ -1,7 +1,20 @@
-import { EllipsisVertical, ListEnd, ListStart, Play, Shuffle, Volume2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  EllipsisVertical,
+  ListEnd,
+  ListMusic,
+  ListStart,
+  Play,
+  Shuffle,
+  Trash2,
+  Volume2,
+} from "lucide-react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormatBadge } from "@/components/music/FormatBadge";
 import { useMusicActions } from "@/components/music/useMusicActions";
+import { usePlaylistPicker } from "@/components/music/usePlaylistPicker";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,16 +22,34 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useQuery } from "@/hooks/useQuery";
-import { fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
+import { ErrorAlert } from "@/components/ErrorAlert";
+import { useQuery, useSession } from "@/hooks/useQuery";
+import { fetchPlaylistTracks, fetchTracks, type BaseItemDto } from "@/lib/jellyfin/items";
+import { moveInPlaylist, removeFromPlaylist } from "@/lib/jellyfin/playlists";
+import { toAppError, type AppError } from "@/lib/utils/errors";
 import { audioFormat } from "@/lib/music/format";
+import { arrange } from "@/lib/music/sections";
 import { currentTrack, queueTrack, useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
 import { Empty, QueryState } from "./States";
 
-function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
+function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string }) {
   const { t } = useTranslation();
+  // A playlist keeps the user's order; an album is split into its parts.
+  const { items: tracks, headings } = useMemo(
+    () => (playlistId ? { items: list, headings: list.map(() => null) } : arrange(list)),
+    [list, playlistId],
+  );
+  const { context } = useSession();
+  const picker = usePlaylistPicker();
+  const [failure, setFailure] = useState<AppError | null>(null);
+  const numbered = !!playlistId;
+  /** Edits the playlist; the list reloads by itself once the server answers. */
+  const edit = (change: () => Promise<void>) => {
+    setFailure(null);
+    change().catch((error) => setFailure(toAppError(error)));
+  };
   const current = useMusicStore((s) => currentTrack(s)?.id);
   const music = useMusicActions();
   const all = () => tracks.map(queueTrack);
@@ -38,14 +69,34 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
           <ListEnd />
           {t("music.enqueue")}
         </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          onClick={() => picker.open(tracks.flatMap((track) => (track.Id ? [track.Id] : [])))}
+        >
+          <ListMusic />
+          {t("playlists.addTo")}
+        </Button>
       </div>
       <ol className="flex flex-col divide-y">
         {tracks.map((track, index) => {
           const format = audioFormat(track);
           const active = track.Id === current;
           const options = t("music.options", { name: track.Name ?? "" });
+          const heading = headings[index];
           return (
-            <li key={track.Id} className="flex items-center gap-1">
+            <Fragment key={`${track.Id}-${index}`}>
+              {heading && (
+                <li
+                  role="presentation"
+                  className="pt-4 pb-1 pl-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:pt-0"
+                >
+                  {[heading.album, heading.disc !== null && t("detail.disc", { number: heading.disc })]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </li>
+              )}
+              <li className="flex items-center gap-1">
               <button
                 type="button"
                 aria-current={active || undefined}
@@ -56,7 +107,7 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
                   {active ? (
                     <Volume2 className="size-4 text-primary-hover" aria-hidden />
                   ) : (
-                    track.IndexNumber
+                    numbered ? index + 1 : track.IndexNumber
                   )}
                 </span>
                 <span className={cn("min-w-0 flex-1 truncate", active && "text-primary-hover")}>
@@ -92,26 +143,70 @@ function Tracks({ tracks }: { tracks: BaseItemDto[] }) {
                     <ListEnd />
                     {t("music.enqueue")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => track.Id && picker.open([track.Id])}>
+                    <ListMusic />
+                    {t("playlists.addTo")}
+                  </DropdownMenuItem>
+                  {playlistId && track.PlaylistItemId && (
+                    <>
+                      <DropdownMenuItem
+                        disabled={index === 0}
+                        onSelect={() =>
+                          edit(() => moveInPlaylist(context, playlistId, track.PlaylistItemId!, index - 1))
+                        }
+                      >
+                        <ArrowUp />
+                        {t("playlists.moveUp")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={index === tracks.length - 1}
+                        onSelect={() =>
+                          edit(() => moveInPlaylist(context, playlistId, track.PlaylistItemId!, index + 1))
+                        }
+                      >
+                        <ArrowDown />
+                        {t("playlists.moveDown")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          edit(() => removeFromPlaylist(context, playlistId, [track.PlaylistItemId!]))
+                        }
+                      >
+                        <Trash2 />
+                        {t("playlists.remove")}
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
-            </li>
+              </li>
+            </Fragment>
           );
         })}
       </ol>
+      {failure && <ErrorAlert error={failure} />}
       {music.dialog}
+      {picker.dialog}
     </>
   );
 }
 
-export function TrackList({ albumId }: { albumId: string }) {
+/** The tracks of an album, or of a playlist in its own order. */
+export function TrackList({ albumId, playlist = false }: { albumId: string; playlist?: boolean }) {
   const { t } = useTranslation();
-  const query = useQuery(`tracks|${albumId}`, (c) => fetchTracks(c, albumId));
+  const query = useQuery(`tracks|${albumId}`, (c) =>
+    playlist ? fetchPlaylistTracks(c, albumId) : fetchTracks(c, albumId),
+  );
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{t("detail.tracks")}</h2>
       <QueryState query={query}>
         {(tracks) =>
-          tracks.length === 0 ? <Empty message={t("library.empty")} /> : <Tracks tracks={tracks} />
+          tracks.length === 0 ? (
+            <Empty message={t(playlist ? "playlists.emptyPlaylist" : "library.empty")} />
+          ) : (
+            <Tracks list={tracks} playlistId={playlist ? albumId : undefined} />
+          )
         }
       </QueryState>
     </section>

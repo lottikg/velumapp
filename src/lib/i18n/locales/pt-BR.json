@@ -129,7 +129,8 @@
     "cast": "Elenco e equipe",
     "episodes": "Episódios",
     "tracks": "Faixas",
-    "minutes": "{{value}} min"
+    "minutes": "{{value}} min",
+    "disc": "Disco {{number}}"
   },
   "music": {
     "albums": "Álbuns",
@@ -153,7 +154,9 @@
     "replaceTitle": "Substituir o que está na TV?",
     "replaceBody": "A TV {{name}} está reproduzindo “{{title}}”. Tocar esta música vai substituí-lo.",
     "replace": "Tocar a música",
-    "onDevice": "Tocando em {{name}}"
+    "onDevice": "Tocando em {{name}}",
+    "playlists": "Playlists",
+    "playlist": "Playlist"
   },
   "person": {
     "Actor": "Elenco",
@@ -307,5 +310,27 @@
     "check": "Verificar atualizações",
     "upToDate": "você está na versão mais recente",
     "notice": "Cliente não oficial do Jellyfin. Software livre sob a licença GPL-3.0, sem garantias. Código-fonte:"
+  },
+  "playlists": {
+    "name": "Nome da playlist",
+    "new": "Nova playlist",
+    "create": "Criar",
+    "rename": "Renomear",
+    "delete": "Apagar playlist",
+    "deleteTitle": "Apagar “{{name}}”?",
+    "deleteBody": "Só a playlist é apagada. As músicas continuam na sua biblioteca.",
+    "addTo": "Adicionar à playlist",
+    "none": "Você ainda não tem playlists.",
+    "added_one": "Adicionada a “{{name}}”",
+    "added_other": "{{count}} faixas adicionadas a “{{name}}”",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "remove": "Remover da playlist",
+    "emptyPlaylist": "Esta playlist ainda não tem faixas.",
+    "saveQueue": "Salvar a fila em playlist",
+    "allThere_one": "Já estava em “{{name}}”.",
+    "allThere_other": "As {{count}} faixas já estavam em “{{name}}”.",
+    "skipped_one": "1 já estava lá.",
+    "skipped_other": "{{count}} já estavam lá."
   }
 }
