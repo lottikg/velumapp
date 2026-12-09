@@ -125,6 +125,12 @@ pub struct Download {
     pub created_at: u64,
     #[serde(default)]
     pub music: Option<Music>,
+    /// Times a song was heard from the disk and not yet told to the server.
+    #[serde(default)]
+    pub pending_plays: u32,
+    /// When it was last heard, in Unix milliseconds.
+    #[serde(default)]
+    pub last_played_at: u64,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -444,6 +450,8 @@ impl Downloads {
                 updated_at: now(),
                 dirty: false,
                 created_at: now(),
+                pending_plays: 0,
+                last_played_at: 0,
             };
             state.library.items.push(download.clone());
             self.save(&state.library)?;
@@ -541,6 +549,21 @@ impl Downloads {
             d.played = played;
             d.updated_at = now();
             d.dirty = true;
+        })
+    }
+
+    /// A song was heard from the disk.
+    pub fn add_play(&self, id: &str, at: u64) -> Result<()> {
+        self.edit(id, |d| {
+            d.pending_plays = d.pending_plays.saturating_add(1);
+            d.last_played_at = d.last_played_at.max(at);
+        })
+    }
+
+    /// `count` plays reached the server. Plays heard meanwhile stay pending.
+    pub fn plays_synced(&self, id: &str, count: u32) -> Result<()> {
+        self.edit(id, |d| {
+            d.pending_plays = d.pending_plays.saturating_sub(count)
         })
     }
 

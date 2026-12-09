@@ -102,6 +102,8 @@ pub fn run() {
             commands::downloads::open_download,
             commands::downloads::save_download_progress,
             commands::downloads::mark_download_synced,
+            commands::downloads::record_download_play,
+            commands::downloads::mark_plays_synced,
             commands::downloads::count_downloads,
             commands::downloads::release_downloads,
             commands::downloads::get_download_dir,

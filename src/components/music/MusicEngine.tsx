@@ -13,6 +13,9 @@ import { useUiStore } from "@/lib/store/uiStore";
 import { toAppError } from "@/lib/utils/errors";
 import { useMediaSession } from "./useMediaSession";
 import { useMusicOnDevice } from "./useMusicOnDevice";
+import { recordDownloadPlay } from "@/lib/downloads/commands";
+import { syncProgress } from "@/lib/downloads/sync";
+import { Listening } from "@/lib/music/plays";
 import { useTrackReports } from "./useTrackReports";
 
 /**
@@ -28,6 +31,8 @@ export function MusicEngine() {
   const latest = useRef({ context, serverId });
   latest.current = { context, serverId };
   const audio = useRef<HTMLAudioElement>(null);
+  // Songs heard from the disk are not reported live: they are counted and sent later.
+  const listening = useRef<{ downloadId: string; counter: Listening } | null>(null);
   // The position of a song on the television, when that is where it plays.
   const castRead = useRef({ seconds: 0, paused: false });
   const reports = useTrackReports(() =>
@@ -72,12 +77,14 @@ export function MusicEngine() {
     };
 
     const local = track?.local;
+    const duration = track?.duration ?? 0;
     void (async () => {
       if (local) {
         const session = await openDownload(local.downloadId);
         release = () => void closeStream(session.sessionId, null).catch(() => {});
         if (cancelled) return release();
         element.src = `${session.baseUrl}/${local.file}`;
+        listening.current = { downloadId: local.downloadId, counter: new Listening(duration) };
         setReady(++attached.current);
         return;
       }
@@ -120,6 +127,7 @@ export function MusicEngine() {
       cancelled = true;
       // While the element still knows the position.
       reports.unload();
+      listening.current = null;
       element.pause();
       element.removeAttribute("src");
       element.load();
@@ -157,6 +165,16 @@ export function MusicEngine() {
       onSeeked={reports.changed}
       onTimeUpdate={(event) => {
         reports.tick();
+        const heard = listening.current;
+        if (heard?.counter.tick(event.currentTarget.currentTime)) {
+          void recordDownloadPlay(heard.downloadId, Date.now())
+            // Told at once if the server is there; otherwise at the next start.
+            .then(() => {
+              const { context, serverId } = latest.current;
+              if (context && serverId) return syncProgress(context, serverId);
+            })
+            .catch(() => {});
+        }
         const { currentTime } = event.currentTarget;
         if (useMusicStore.getState().seekTo === null) {
           useMusicStore.setState({ position: currentTime });

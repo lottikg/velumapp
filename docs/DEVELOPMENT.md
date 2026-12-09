@@ -233,3 +233,11 @@ vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
 2. *Reproduzir* e *Aleatório* do álbum; clicar numa faixa toca o álbum a partir dela.
 3. Lixeira de uma faixa: apaga só ela. Lixeira do álbum: confirma e apaga todas as faixas dele;
    as pastas vazias saem do disco.
+
+### Reproduções offline
+
+1. Com o servidor parado ou a rede desligada, ouvir uma música baixada além da metade.
+2. Ouvir outra só até o começo: não deve contar.
+3. Ligar a rede/servidor e abrir o app: no Jellyfin a contagem da primeira sobe em 1 e a data da
+   última reprodução é a de quando foi ouvida; a segunda não muda.
+4. Repetir a primeira duas vezes offline: sobe 2.

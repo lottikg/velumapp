@@ -89,4 +89,7 @@ export interface Download {
   createdAt: number;
   /** Set for a song, whose `meta` is then a `TrackMeta`. */
   music: MusicInfo | null;
+  /** Plays of a song heard from the disk, not yet told to the server. */
+  pendingPlays: number;
+  lastPlayedAt: number;
 }

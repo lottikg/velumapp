@@ -166,6 +166,14 @@ música. Antes de baixar várias faixas, o app mostra o espaço estimado. Em *M�
 músicas aparecem por álbum (`lib/downloads/albums.ts`), com o espaço de cada álbum e o total;
 apagar uma faixa ou um álbum inteiro sempre pede confirmação e só mexe nos arquivos do computador.
 
+**Reproduções offline.** Música tocada do disco não gera relatório ao vivo. O app soma o tempo
+realmente ouvido (saltos não contam, `lib/music/plays.ts`); ao chegar à metade da faixa, no máximo
+4 minutos, conta uma reprodução, guardada em `downloads.json` (`pending_plays`, `last_played_at`).
+Na sincronização (ao abrir o app com sessão, ao abrir *Mídias Baixadas* ou logo após ouvir, se o
+servidor está acessível) o app soma essas reproduções à contagem do servidor e atualiza a data da
+última, que nunca recua. Como o Jellyfin não aceita datas passadas nos relatórios de reprodução,
+isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pelo histórico ao vivo.
+
 ## Google Cast (Fase 5)
 
 - **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.

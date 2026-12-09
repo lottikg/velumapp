@@ -413,6 +413,30 @@ fn songs_are_kept_by_artist_and_album() {
 }
 
 #[test]
+fn plays_heard_offline_are_kept_until_told_to_the_server() {
+    let root = temp();
+    let downloads = queue(&root);
+    let added = downloads.add("srv", "ana", song()).unwrap();
+    downloads.add_play(&added.id, 1_000).unwrap();
+    downloads.add_play(&added.id, 3_000).unwrap();
+    downloads.add_play(&added.id, 2_000).unwrap();
+    let kept = downloads.get(&added.id).unwrap();
+    assert_eq!((kept.pending_plays, kept.last_played_at), (3, 3_000));
+
+    // One more is heard while the first two are being sent.
+    downloads.add_play(&added.id, 4_000).unwrap();
+    downloads.plays_synced(&added.id, 3).unwrap();
+    assert_eq!(downloads.get(&added.id).unwrap().pending_plays, 1);
+    downloads.plays_synced(&added.id, 5).unwrap();
+    assert_eq!(downloads.get(&added.id).unwrap().pending_plays, 0);
+
+    // Survives a restart.
+    downloads.add_play(&added.id, 5_000).unwrap();
+    let again = queue(&root);
+    assert_eq!(again.get(&added.id).unwrap().pending_plays, 1);
+}
+
+#[test]
 fn a_song_is_never_converted() {
     let downloads = queue(&temp());
     let converted = NewDownload {

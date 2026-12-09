@@ -101,6 +101,16 @@ pub fn save_download_progress(
 }
 
 #[tauri::command]
+pub fn record_download_play(downloads: State<'_, Shared>, id: String, at: u64) -> Result<()> {
+    downloads.add_play(&id, at)
+}
+
+#[tauri::command]
+pub fn mark_plays_synced(downloads: State<'_, Shared>, id: String, count: u32) -> Result<()> {
+    downloads.plays_synced(&id, count)
+}
+
+#[tauri::command]
 pub fn mark_download_synced(
     downloads: State<'_, Shared>,
     id: String,
