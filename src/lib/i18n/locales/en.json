@@ -300,7 +300,8 @@
       "paused": "Paused",
       "ended": "Ended",
       "failed": "Failed to play",
-      "finished": "Finished"
+      "finished": "Finished",
+      "idle": "Waiting"
     },
     "connect": "Connect to a TV",
     "connected": "Connected to {{name}}",

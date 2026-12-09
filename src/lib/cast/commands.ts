@@ -10,6 +10,8 @@ export interface CastDevice {
 
 export type CastState =
   | "connecting"
+  /** Connected, showing its waiting screen. */
+  | "idle"
   | "loading"
   | "buffering"
   | "playing"
@@ -66,3 +68,7 @@ export const castPlay = (
 ) => invoke<void>("cast_play", { serverId, userId, deviceId, request });
 
 export const castCommand = (command: CastCommand) => invoke<void>("cast_command", { command });
+
+/** Opens the receiver on the device, on its waiting screen. */
+export const castConnect = (serverId: string, userId: string, deviceId: string) =>
+  invoke<void>("cast_connect", { serverId, userId, deviceId });

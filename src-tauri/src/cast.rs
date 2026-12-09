@@ -134,6 +134,7 @@ fn load_for(base_url: &str, media: Media) -> session::Load {
             .collect(),
         active_track: media.active_subtitle,
         text_style: media.text_style,
+        idle: false,
         music: media.music.map(|m| session::Music {
             artist: m.artist,
             album: m.album,
@@ -296,6 +297,50 @@ impl Cast {
         Ok(devices)
     }
 
+    fn device(&self, device_id: &str) -> Result<Device> {
+        self.devices
+            .lock()
+            .expect("devices lock")
+            .get(device_id)
+            .cloned()
+            .ok_or_else(|| Error::new(ErrorKind::NotFound, "device not found"))
+    }
+
+    /// The session on `device_id`, if it is still alive. A session on another
+    /// device is ended first, so that its stop cannot hit the next one.
+    async fn reusable(&self, device_id: &str) -> Option<Session> {
+        let previous = self.session.lock().expect("session lock").clone()?;
+        if previous.device_id == device_id && !previous.commands.is_closed() {
+            return Some(previous);
+        }
+        let _ = previous.commands.send(Command::Stop).await;
+        let _ = tokio::time::timeout(Duration::from_secs(3), previous.commands.closed()).await;
+        None
+    }
+
+    /// Opens the receiver on the device and leaves it waiting, with its idle
+    /// screen. Does nothing if the device is already connected.
+    pub async fn connect_idle(&self, device_id: &str, upstream: Upstream) -> Result<()> {
+        let device = self.device(device_id)?;
+        if self.reusable(device_id).await.is_some() {
+            return Ok(());
+        }
+        let target = relay::Target {
+            upstream,
+            // Nothing to give until something is played.
+            item_id: String::new(),
+            media_source_id: String::new(),
+            cover: None,
+        };
+        self.open(
+            device,
+            target,
+            |_| session::Load::idle(),
+            Box::pin(async {}),
+        )
+        .await
+    }
+
     /// Starts playing. On the device already in use the video is replaced in
     /// place; another device ends the previous session.
     pub async fn play(
@@ -305,13 +350,7 @@ impl Cast {
         media: Media,
         release: Release,
     ) -> Result<()> {
-        let device = self
-            .devices
-            .lock()
-            .expect("devices lock")
-            .get(device_id)
-            .cloned()
-            .ok_or_else(|| Error::new(ErrorKind::NotFound, "device not found"))?;
+        let device = self.device(device_id)?;
         let target = relay::Target {
             upstream,
             item_id: media.item_id.clone(),
@@ -319,37 +358,42 @@ impl Cast {
             cover: media.music.as_ref().and_then(|m| m.cover.clone()),
         };
 
-        let previous = self.session.lock().expect("session lock").clone();
-        if let Some(session) = previous {
-            if session.device_id == device_id && !session.commands.is_closed() {
-                session.relay.retarget(target);
-                let old = session
-                    .release
-                    .lock()
-                    .expect("release lock")
-                    .replace(release);
-                if let Some(old) = old {
-                    tauri::async_runtime::spawn(old);
-                }
-                let load = load_for(&session.relay.base_url, media);
-                return session
-                    .commands
-                    .send(Command::Load(Box::new(load)))
-                    .await
-                    .map_err(device_error);
+        if let Some(session) = self.reusable(device_id).await {
+            session.relay.retarget(target);
+            let old = session
+                .release
+                .lock()
+                .expect("release lock")
+                .replace(release);
+            if let Some(old) = old {
+                tauri::async_runtime::spawn(old);
             }
-            let _ = session.commands.send(Command::Stop).await;
-            // Wait, so that its stop cannot hit the session about to start.
-            let _ = tokio::time::timeout(Duration::from_secs(3), session.commands.closed()).await;
+            let load = load_for(&session.relay.base_url, media);
+            return session
+                .commands
+                .send(Command::Load(Box::new(load)))
+                .await
+                .map_err(device_error);
         }
+        self.open(device, target, |base| load_for(base, media), release)
+            .await
+    }
 
+    /// A new session on the device. `load` is told the relay's address.
+    async fn open(
+        &self,
+        device: Device,
+        target: relay::Target,
+        load: impl FnOnce(&str) -> session::Load,
+        release: Release,
+    ) -> Result<()> {
         let stream = connect(device.address).await?;
         let relay = Arc::new(relay::Relay::start(
             local_address(device.address)?,
             device.address.ip(),
             target,
         )?);
-        let load = load_for(&relay.base_url, media);
+        let load = load(&relay.base_url);
         let (commands, receiver) = mpsc::channel(32);
         let release = Arc::new(Mutex::new(Some(release)));
         *self.session.lock().expect("session lock") = Some(Session {

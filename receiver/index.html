@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Velum</title>
+    <link rel="stylesheet" href="receiver.css" />
+    <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  </head>
+  <body data-view="idle">
+    <!-- The cover, blurred, fills the screen behind a song. -->
+    <div id="backdrop" aria-hidden="true"></div>
+    <div class="veils" aria-hidden="true"><i></i><i></i></div>
+
+    <main id="idle" class="view">
+      <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs>
+          <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#C4B5FD" />
+            <stop offset="1" stop-color="#7C3AED" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M196 250 C300 232 392 262 424 340 L560 700 L512 806 C486 812 462 798 450 768 Z"
+          fill="url(#veil)"
+        />
+        <path
+          d="M828 250 C724 232 632 262 600 340 L450 706 L512 806 C538 812 562 798 574 768 Z"
+          fill="#8B5CF6"
+          opacity="0.85"
+        />
+      </svg>
+      <h1>Velum</h1>
+      <p id="idle-text">Pronto para reproduzir</p>
+    </main>
+
+    <main id="music" class="view">
+      <div class="cover"><img id="cover" alt="" /><span class="cover-empty"></span></div>
+      <section class="info">
+        <p class="kicker" id="album"></p>
+        <h2 id="title"></h2>
+        <p class="artist" id="artist"></p>
+        <div class="progress">
+          <div class="bar"><div id="fill"></div></div>
+          <div class="times"><span id="position">0:00</span><span id="duration">0:00</span></div>
+        </div>
+        <p class="state" id="state"></p>
+      </section>
+      <footer class="brand">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <path
+            d="M196 250 C300 232 392 262 424 340 L560 700 L512 806 C486 812 462 798 450 768 Z"
+            fill="#C4B5FD"
+          />
+          <path
+            d="M828 250 C724 232 632 262 600 340 L450 706 L512 806 C538 812 562 798 574 768 Z"
+            fill="#8B5CF6"
+            opacity="0.85"
+          />
+        </svg>
+        Velum
+      </footer>
+    </main>
+
+    <main id="video" class="view"><cast-media-player></cast-media-player></main>
+
+    <script src="receiver.js"></script>
+  </body>
+</html>

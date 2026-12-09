@@ -300,7 +300,8 @@
       "paused": "Pausado",
       "ended": "Encerrado",
       "failed": "Falha na reprodução",
-      "finished": "Faixa concluída"
+      "finished": "Faixa concluída",
+      "idle": "Aguardando"
     },
     "connect": "Conectar a uma TV",
     "connected": "Conectado a {{name}}",

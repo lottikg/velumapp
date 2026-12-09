@@ -1,7 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/hooks/useQuery";
-import { castCommand, type CastStatus } from "@/lib/cast/commands";
+import { castCommand, castConnect, type CastStatus } from "@/lib/cast/commands";
 import { textTrackStyle } from "@/lib/cast/textStyle";
 import { createReporter, type PlayerState } from "@/lib/jellyfin/progress";
 import { segmentAt, type Segment } from "@/lib/jellyfin/segments";
@@ -18,7 +18,8 @@ const TICKS_PER_SECOND = 10_000_000;
  * is doing, saves the progress and skips intros and credits.
  */
 export function CastController() {
-  const { context } = useSession();
+  const { context, serverId } = useSession();
+  const deviceId = useCastStore((s) => s.device?.id);
   const status = useCastStore((s) => s.status);
   const media = useCastStore((s) => s.media);
   const autoSkip = useUiStore((s) => s.autoSkip);
@@ -36,6 +37,13 @@ export function CastController() {
       useCastStore.getState().disconnect();
     };
   }, []);
+
+  // Connecting leaves the television on the receiver's waiting screen. If it
+  // cannot be opened now, playing something tries again.
+  useEffect(() => {
+    if (!deviceId) return;
+    void castConnect(serverId, latest.current.userId, deviceId).catch(() => {});
+  }, [deviceId, serverId]);
 
   const tracking = useRef<{
     loadId: string;

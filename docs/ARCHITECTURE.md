@@ -309,6 +309,15 @@ Erros voltam como `{ kind, message }`. O texto exibido é traduzido no frontend 
 No SDK 1.x, `getItem`/`getItems` estão em `LibraryApi` e os relatórios de reprodução em
 `SessionApi`. Servidor mínimo: Jellyfin 10.10.
 
+## Receptor próprio do Chromecast
+
+Ao conectar a uma TV, o app abre o receptor em modo de espera (`Cast::connect_idle`,
+`Load::idle()`, estado `idle`), com a mesma sessão e o mesmo relay que depois toca a mídia: tocar
+algo apenas carrega a mídia nessa sessão. Enquanto não há item, o relay não libera nenhum caminho
+(`item_id` vazio). O receptor (`receiver/`, ver [RECEIVER.md](RECEIVER.md)) é publicado em HTTPS no
+GitHub Pages e registrado no Cast Developer Console. Se o ID do Velum não puder ser aberto na TV
+(`LAUNCH_ERROR`), a sessão tenta o receptor genérico do Google uma vez.
+
 ## Modo offline
 
 Uma opção em Configurações (`uiStore.offlineMode`, guardada no disco). Ligada, `restore()` termina

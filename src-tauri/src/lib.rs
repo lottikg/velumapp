@@ -113,6 +113,7 @@ pub fn run() {
             commands::downloads::get_download_dir,
             commands::downloads::choose_download_dir,
             commands::cast::discover_cast_devices,
+            commands::cast::cast_connect,
             commands::cast::cast_play,
             commands::cast::cast_command,
             commands::update::check_update,

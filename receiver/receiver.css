@@ -1,0 +1,129 @@
+/* Velum on the television. Colours follow the app: night violet, accent #7C3AED. */
+:root {
+  --night: #0c0c12;
+  --card: #15151f;
+  --text: #f0efff;
+  --muted: #a8a3c9;
+  --accent: #7c3aed;
+  --accent-light: #c4b5fd;
+  --cover: min(46vh, 34vw);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--night); }
+body {
+  position: relative;
+  color: var(--text);
+  font-family: "Segoe UI", "Roboto", system-ui, sans-serif;
+}
+
+/* Soft light that drifts behind everything. */
+.veils { position: fixed; inset: 0; pointer-events: none; }
+.veils i {
+  position: absolute;
+  width: 70vmax; height: 70vmax;
+  border-radius: 50%;
+  filter: blur(14vmax);
+  opacity: 0.35;
+}
+.veils i:first-child {
+  left: -25vmax; top: -30vmax;
+  background: radial-gradient(circle, #7c3aed, transparent 65%);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.veils i:last-child {
+  right: -30vmax; bottom: -35vmax;
+  background: radial-gradient(circle, #5b21b6, transparent 65%);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+@keyframes drift-a { to { transform: translate(14vmax, 9vmax) scale(1.15); } }
+@keyframes drift-b { to { transform: translate(-12vmax, -8vmax) scale(1.2); } }
+
+#backdrop {
+  position: fixed; inset: -6vmax;
+  background-size: cover; background-position: center;
+  filter: blur(7vmax) saturate(1.3) brightness(0.45);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+body[data-view="music"] #backdrop.has-cover { opacity: 1; }
+body[data-view="music"] .veils { opacity: 0.5; }
+
+.view {
+  position: fixed; inset: 0;
+  display: none;
+  align-items: center; justify-content: center;
+}
+body[data-view="idle"] #idle,
+body[data-view="video"] #video { display: flex; }
+body[data-view="music"] #music { display: flex; }
+
+/* Waiting for something to play. */
+#idle { flex-direction: column; gap: 3vh; animation: rise 1.2s ease both; }
+.mark {
+  width: 22vh; height: 22vh;
+  filter: drop-shadow(0 2vh 5vh rgb(124 58 237 / 0.55));
+  animation: breathe 6s ease-in-out infinite;
+}
+#idle h1 {
+  font-size: 7.5vh; font-weight: 300; letter-spacing: 1.6vh; padding-left: 1.6vh;
+  background: linear-gradient(180deg, #fff, var(--accent-light));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#idle p { font-size: 2.6vh; color: var(--muted); letter-spacing: 0.3vh; }
+@keyframes breathe { 50% { transform: translateY(-1.2vh) scale(1.03); } }
+@keyframes rise { from { opacity: 0; transform: translateY(2vh); } }
+
+/* A song. */
+#music { gap: 7vw; padding: 0 8vw; animation: rise 0.8s ease both; }
+.cover {
+  position: relative; flex: none;
+  width: var(--cover); height: var(--cover);
+  border-radius: 2.2vh; overflow: hidden;
+  background: linear-gradient(135deg, #1b1830, #0c0c12);
+  box-shadow: 0 4vh 10vh rgb(0 0 0 / 0.6), 0 0 0 0.2vh rgb(255 255 255 / 0.08);
+}
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover-empty {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 25%, rgb(124 58 237 / 0.5), transparent 60%);
+}
+.cover img[src] + .cover-empty { display: none; }
+
+.info { flex: 1; min-width: 0; max-width: 52vw; display: flex; flex-direction: column; gap: 1.6vh; }
+.kicker {
+  font-size: 2.2vh; letter-spacing: 0.5vh; text-transform: uppercase;
+  color: var(--accent-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#title {
+  font-size: 6.4vh; font-weight: 600; line-height: 1.12;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.artist { font-size: 3.4vh; color: rgb(240 239 255 / 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progress { margin-top: 4vh; }
+.bar { height: 0.8vh; border-radius: 1vh; background: rgb(255 255 255 / 0.16); overflow: hidden; }
+#fill {
+  width: 0; height: 100%; border-radius: 1vh;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  box-shadow: 0 0 2vh rgb(124 58 237 / 0.8);
+}
+.times {
+  display: flex; justify-content: space-between; margin-top: 1.4vh;
+  font-size: 2.2vh; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.state { min-height: 2.6vh; font-size: 2.2vh; color: var(--accent-light); letter-spacing: 0.3vh; }
+
+.brand {
+  position: fixed; right: 4vw; bottom: 4vh;
+  display: flex; align-items: center; gap: 1vh;
+  font-size: 2.4vh; font-weight: 300; letter-spacing: 0.6vh; color: var(--muted); opacity: 0.8;
+}
+.brand svg { width: 3.6vh; height: 3.6vh; }
+
+/* Films and series: the standard player, in the app's colours. */
+cast-media-player {
+  --theme-hue: 262;
+  --progress-color: #7c3aed;
+  --splash-color: #0c0c12;
+  --background-color: #0c0c12;
+  --font-family: "Segoe UI", "Roboto", system-ui, sans-serif;
+}
