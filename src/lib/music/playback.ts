@@ -52,6 +52,8 @@ export async function requestTrack(
   { api, userId }: Context,
   itemId: string,
   profile: DeviceProfile = audioProfile(webviewCanPlay),
+  /** Ask the server to convert the song, even if the file could be played as it is. */
+  forceTranscode = false,
 ): Promise<TrackPlayback> {
   const { data } = await getMediaInfoApi(api).getPostedPlaybackInfo({
     itemId,
@@ -59,14 +61,14 @@ export async function requestTrack(
       UserId: userId,
       DeviceProfile: profile,
       MaxStreamingBitrate: profile.MaxStreamingBitrate,
-      EnableDirectPlay: true,
-      EnableDirectStream: true,
+      EnableDirectPlay: !forceTranscode,
+      EnableDirectStream: !forceTranscode,
       EnableTranscoding: true,
     },
   });
   const source = data.MediaSources?.[0];
   const playSessionId = data.PlaySessionId ?? null;
-  if (source?.SupportsDirectPlay) {
+  if (source?.SupportsDirectPlay && !forceTranscode) {
     const query = new URLSearchParams({ static: "true", mediaSourceId: source.Id ?? itemId });
     if (source.ETag) query.set("tag", source.ETag);
     return {
