@@ -215,3 +215,29 @@ quantas já estavam lá.
 Um álbum que o servidor montou juntando arquivos de álbuns diferentes (por exemplo, MP3 de um e
 FLAC de outro) aparece separado por título, pelo nome do álbum gravado em cada arquivo. Álbuns de
 vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
+
+### Música offline
+
+1. Em uma faixa (⋮), um álbum, uma playlist ou um artista: *Baixar*. Vários pedem confirmação,
+   com o espaço estimado. Conferir as pastas `artista/álbum/faixa` no disco, com `audio.mp3` ou
+   `audio.flac` e `poster.jpg`.
+2. *Mídias Baixadas* → *Músicas*: tocar uma faixa baixada; a fila segue as baixadas.
+3. Desligar a rede (ou parar o servidor): o app abre a tela offline, onde as músicas tocam, com
+   a barra, o controle de mídia do sistema e a capa.
+4. Apagar uma música: os arquivos saem; as pastas vazias também.
+
+### Gerenciar músicas baixadas
+
+1. *Mídias Baixadas* → *Músicas*: o título mostra o espaço total; cada álbum mostra capa, artista,
+   número de músicas e tamanho.
+2. *Reproduzir* e *Aleatório* do álbum; clicar numa faixa toca o álbum a partir dela.
+3. Lixeira de uma faixa: apaga só ela. Lixeira do álbum: confirma e apaga todas as faixas dele;
+   as pastas vazias saem do disco.
+
+### Reproduções offline
+
+1. Com o servidor parado ou a rede desligada, ouvir uma música baixada além da metade.
+2. Ouvir outra só até o começo: não deve contar.
+3. Ligar a rede/servidor e abrir o app: no Jellyfin a contagem da primeira sobe em 1 e a data da
+   última reprodução é a de quando foi ouvida; a segunda não muda.
+4. Repetir a primeira duas vezes offline: sobe 2.

@@ -19,6 +19,8 @@ import { castCommand } from "@/lib/cast/commands";
 import { useSlider } from "@/hooks/useSlider";
 import { ErrorAlert } from "@/components/ErrorAlert";
 import { MediaImage } from "@/components/media/MediaImage";
+import { posterUrl } from "@/lib/downloads/commands";
+import { useAuthStore } from "@/lib/store/authStore";
 import { Button } from "@/components/ui/button";
 import { useCastStore } from "@/lib/store/castStore";
 import { currentTrack, useMusicStore } from "@/lib/store/musicStore";
@@ -40,6 +42,7 @@ export function MusicBar() {
   const { toggleShuffle, cycleRepeat } = useMusicStore();
   const { volume, muted, setVolume, toggleMuted, musicShuffle, musicRepeat } = useUiStore();
   const [queueOpen, setQueueOpen] = useState(false);
+  const online = useAuthStore((s) => s.status === "signedIn");
   const device = useCastStore((s) => s.device);
   const tv = useCastStore((s) => (s.status && s.status.loadId === s.track?.loadId ? s.status : null));
   // The volume belongs to the television while a song plays there.
@@ -77,9 +80,24 @@ export function MusicBar() {
       <div className="flex items-center gap-4 px-4 py-2">
         <Link
           to={`/item/${track.albumId ?? track.id}`}
+          // Without the server there is no album page to open.
+          onClick={(event) => !online && event.preventDefault()}
           className="flex w-1/4 min-w-0 items-center gap-3"
         >
-          <MediaImage image={track.image} width={96} placeholder="music" className="size-12 shrink-0 rounded" />
+          {track.local && !online ? (
+            <img
+              src={posterUrl(track.local.downloadId)}
+              alt=""
+              className="size-12 shrink-0 rounded object-cover"
+            />
+          ) : (
+            <MediaImage
+              image={track.image}
+              width={96}
+              placeholder="music"
+              className="size-12 shrink-0 rounded"
+            />
+          )}
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium">{track.name}</span>
             <span className="block truncate text-xs text-muted-foreground">{track.artist}</span>

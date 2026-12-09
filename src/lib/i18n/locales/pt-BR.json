@@ -156,7 +156,21 @@
     "replace": "Tocar a música",
     "onDevice": "Tocando em {{name}}",
     "playlists": "Playlists",
-    "playlist": "Playlist"
+    "playlist": "Playlist",
+    "downloadQueued_one": "Download iniciado.",
+    "downloadQueued_other": "{{count}} músicas adicionadas aos downloads.",
+    "downloadTitle_one": "Baixar esta música?",
+    "downloadTitle_other": "Baixar {{count}} músicas?",
+    "downloadSize": "Elas ocupam cerca de {{size}} no seu disco, na qualidade original.",
+    "downloadNoSize": "Elas serão salvas na qualidade original.",
+    "offlineTitle": "Músicas",
+    "unknownAlbum": "Álbum desconhecido",
+    "songCount_one": "1 música",
+    "songCount_other": "{{count}} músicas",
+    "deleteAlbum": "Excluir o álbum “{{name}}”",
+    "deleteAlbumTitle": "Excluir o álbum baixado “{{name}}”?",
+    "deleteAlbumHint_one": "O arquivo desta música ({{size}}) será removido deste computador. Nada muda no servidor.",
+    "deleteAlbumHint_other": "Os arquivos destas {{count}} músicas ({{size}}) serão removidos deste computador. Nada muda no servidor."
   },
   "person": {
     "Actor": "Elenco",
@@ -221,7 +235,7 @@
     }
   },
   "downloads": {
-    "empty": "Nada baixado ainda. Use o botão de baixar em um filme, episódio ou temporada.",
+    "empty": "Nada baixado ainda. Use o botão de baixar em um filme, episódio, temporada, música ou álbum.",
     "queue": "Em andamento",
     "ready": "Baixados",
     "downloaded": "Baixado",

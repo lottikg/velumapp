@@ -156,6 +156,24 @@ registro do download e, com sessão ativa, é reconciliada com o servidor (`lib/
 **vence o registro mais recente**, comparando o relógio do computador com o do servidor.
 Sem conexão, a tela de erro dá acesso às mídias baixadas do último usuário.
 
+### Música offline
+Músicas usam o mesmo gerenciador, com `music` no registro. São baixadas **só no original**
+(se o app não tocaria o arquivo como está, o botão avisa que não dá). Ficam em
+`pasta/artista/álbum/faixa [id]/audio.ext`, com a capa do álbum; ao apagar, as pastas de
+álbum e artista saem se ficarem vazias. O `MusicEngine` toca o arquivo pelo proxy local de
+pastas (`QueueTrack.local`) e funciona também sem sessão, na tela offline, que ganhou a barra de
+música. Antes de baixar várias faixas, o app mostra o espaço estimado. Em *Mídias Baixadas* as
+músicas aparecem por álbum (`lib/downloads/albums.ts`), com o espaço de cada álbum e o total;
+apagar uma faixa ou um álbum inteiro sempre pede confirmação e só mexe nos arquivos do computador.
+
+**Reproduções offline.** Música tocada do disco não gera relatório ao vivo. O app soma o tempo
+realmente ouvido (saltos não contam, `lib/music/plays.ts`); ao chegar à metade da faixa, no máximo
+4 minutos, conta uma reprodução, guardada em `downloads.json` (`pending_plays`, `last_played_at`).
+Na sincronização (ao abrir o app com sessão, ao abrir *Mídias Baixadas* ou logo após ouvir, se o
+servidor está acessível) o app soma essas reproduções à contagem do servidor e atualiza a data da
+última, que nunca recua. Como o Jellyfin não aceita datas passadas nos relatórios de reprodução,
+isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pelo histórico ao vivo.
+
 ## Google Cast (Fase 5)
 
 - **Descoberta:** mDNS (`_googlecast._tcp`), no Rust. A webview só conhece o id do aparelho.

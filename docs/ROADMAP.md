@@ -103,7 +103,7 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 - [x] Progresso e contagem de reproduções no Jellyfin
 - [x] Música no Chromecast: faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
 
-Depois: download de músicas, letras, equalizador e
+Depois: letras, equalizador e
 reprodução sem intervalo.
 
 ## Playlists (v0.3.0)
@@ -113,6 +113,12 @@ reprodução sem intervalo.
 - [x] Adicionar um álbum inteiro, todas as faixas de um artista ou a fila atual a uma playlist
 
 Só playlists de música. As criadas no Velum são privadas; o compartilhamento fica no Jellyfin.
+
+## Música offline (v0.4.0)
+
+- [x] Baixar e tocar offline: faixa, álbum, playlist e artista; arquivo original; capa junto
+- [x] Gerenciar: músicas agrupadas por álbum, apagar faixa ou álbum, espaço ocupado
+- [x] Registrar no Jellyfin as reproduções feitas offline, quando a conexão voltar
 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).

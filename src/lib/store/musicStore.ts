@@ -27,6 +27,8 @@ export interface QueueTrack {
   image: ImageRef | null;
   duration: number;
   format: AudioFormat | null;
+  /** Set when the song plays from a download, with or without the server. */
+  local?: { downloadId: string; file: string };
 }
 
 export const queueTrack = (item: BaseItemDto): QueueTrack => ({

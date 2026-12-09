@@ -59,10 +59,13 @@ async fn save_poster(upstream: &Upstream, download: &Download) {
     if file.exists() {
         return;
     }
-    let path = format!(
-        "/Items/{}/Images/Primary?maxWidth=400&format=Jpg",
-        download.item_id
-    );
+    // A song shows the cover of its album.
+    let picture = download
+        .music
+        .as_ref()
+        .and_then(|m| m.cover_item_id.as_deref())
+        .unwrap_or(&download.item_id);
+    let path = format!("/Items/{picture}/Images/Primary?maxWidth=400&format=Jpg");
     if let Ok(image) =
         jellyfin::image(&upstream.base_url, upstream.allow_invalid_certs, &path).await
     {

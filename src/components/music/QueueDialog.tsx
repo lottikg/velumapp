@@ -2,6 +2,7 @@ import { ListMusic, Volume2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAuthStore } from "@/lib/store/authStore";
 import { useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
@@ -12,6 +13,7 @@ export function QueueDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const { queue, index, jump, remove, clearUpcoming } = useMusicStore();
   const picker = usePlaylistPicker();
+  const online = useAuthStore((s) => s.status === "signedIn");
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -61,14 +63,14 @@ export function QueueDialog({ onClose }: { onClose: () => void }) {
           ))}
         </ol>
         <div className="flex justify-end gap-2">
-          <Button
+          {online && <Button
             variant="ghost"
             // The queue as it plays, each song once.
             onClick={() => picker.open([...new Set(queue.map((entry) => entry.id))])}
           >
             <ListMusic />
             {t("playlists.saveQueue")}
-          </Button>
+          </Button>}
           <Button variant="ghost" disabled={index >= queue.length - 1} onClick={clearUpcoming}>
             {t("music.clear")}
           </Button>

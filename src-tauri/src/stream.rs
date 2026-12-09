@@ -293,6 +293,11 @@ async fn file(folder: &Path, name: &str, method: &Method, headers: &HeaderMap) -
         Some("m3u8") => "application/vnd.apple.mpegurl",
         Some("ts") => "video/mp2t",
         Some("vtt") => "text/vtt",
+        Some("mp3") => "audio/mpeg",
+        Some("flac") => "audio/flac",
+        Some("m4a" | "aac") => "audio/mp4",
+        Some("ogg" | "opus") => "audio/ogg",
+        Some("wav") => "audio/wav",
         _ => return reply(StatusCode::FORBIDDEN),
     };
     let Ok(mut source) = tokio::fs::File::open(folder.join(name)).await else {

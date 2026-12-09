@@ -83,7 +83,8 @@ function AppRoutes() {
   return (
     <>
     {status === "signedIn" && <CastController />}
-    {status === "signedIn" && <MusicEngine />}
+    {/* Also without the server, to play what was downloaded. */}
+    {(status === "signedIn" || status === "error") && <MusicEngine />}
     <Routes>
       <Route path="/servers/new" element={<Setup />} />
       {status === "noServer" && <Route path="/setup" element={<Setup />} />}

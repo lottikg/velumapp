@@ -23,6 +23,12 @@ export const markDownloadSynced = (
   played: boolean,
 ) => invoke<void>("mark_download_synced", { id, seen, positionTicks, played });
 
+export const recordDownloadPlay = (id: string, at: number) =>
+  invoke<void>("record_download_play", { id, at });
+
+export const markPlaysSynced = (id: string, count: number) =>
+  invoke<void>("mark_plays_synced", { id, count });
+
 export const countDownloads = (serverId: string, userId?: string) =>
   invoke<number>("count_downloads", { serverId, userId });
 

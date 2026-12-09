@@ -1,6 +1,6 @@
 import { Clapperboard, Disc3, UserRound } from "lucide-react";
 import { useState } from "react";
-import { useSession } from "@/hooks/useQuery";
+import { selectActiveServer, useServerStore } from "@/lib/store/serverStore";
 import { imageUrl, type ImageRef } from "@/lib/jellyfin/images";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ interface Props {
 
 /** Decorative by default: cards and headers already show the title as text. */
 export function MediaImage({ image, width, placeholder = "media", alt = "", className }: Props) {
-  const { serverId } = useSession();
+  const serverId = useServerStore((s) => selectActiveServer(s)?.id ?? "");
   const [failed, setFailed] = useState<string | null>(null);
   const url = image && imageUrl(serverId, image.itemId, image.type, image.tag, width);
   const Placeholder = PLACEHOLDERS[placeholder];
