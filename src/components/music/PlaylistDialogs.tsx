@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input";
 import { useQuery, useSession } from "@/hooks/useQuery";
 import { fetchPlaylists } from "@/lib/jellyfin/items";
-import { addToPlaylist, createPlaylist } from "@/lib/jellyfin/playlists";
+import { addToPlaylist, createPlaylist, type Added } from "@/lib/jellyfin/playlists";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 import { Loading } from "@/components/media/States";
 
@@ -91,7 +91,7 @@ export function AddToPlaylistDialog({
   onClose,
 }: {
   trackIds: string[];
-  onDone: (name: string) => void;
+  onDone: (name: string, result: Added) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -102,8 +102,7 @@ export function AddToPlaylistDialog({
 
   const addTo = (id: string, name: string) =>
     run(async () => {
-      await addToPlaylist(context, id, trackIds);
-      onDone(name);
+      onDone(name, await addToPlaylist(context, id, trackIds));
     });
 
   if (creating) {
@@ -114,7 +113,7 @@ export function AddToPlaylistDialog({
         onClose={() => setCreating(false)}
         onSubmit={async (name) => {
           await createPlaylist(context, name, trackIds);
-          onDone(name.trim());
+          onDone(name.trim(), { added: trackIds.length, skipped: 0 });
         }}
       />
     );

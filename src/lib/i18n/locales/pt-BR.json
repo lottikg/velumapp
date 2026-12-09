@@ -326,6 +326,10 @@
     "moveDown": "Descer",
     "remove": "Remover da playlist",
     "emptyPlaylist": "Esta playlist ainda não tem faixas.",
-    "saveQueue": "Salvar a fila em playlist"
+    "saveQueue": "Salvar a fila em playlist",
+    "allThere_one": "Já estava em “{{name}}”.",
+    "allThere_other": "As {{count}} faixas já estavam em “{{name}}”.",
+    "skipped_one": "1 já estava lá.",
+    "skipped_other": "{{count}} já estavam lá."
   }
 }

@@ -208,3 +208,6 @@ Use uma playlist de teste: estes passos alteram o servidor.
 2. Na página de um artista: o mesmo, com todas as faixas dele.
 3. Com música tocando, abrir a fila e *Salvar a fila em playlist*: escolher uma existente ou
    criar. Faixas repetidas na fila entram uma vez só.
+
+Adicionar uma faixa que já está na playlist (direto ou por um álbum) não duplica: o aviso diz
+quantas já estavam lá.

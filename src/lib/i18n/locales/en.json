@@ -326,6 +326,10 @@
     "moveDown": "Move down",
     "remove": "Remove from playlist",
     "emptyPlaylist": "This playlist has no tracks yet.",
-    "saveQueue": "Save queue to playlist"
+    "saveQueue": "Save queue to playlist",
+    "allThere_one": "It was already in “{{name}}”.",
+    "allThere_other": "All {{count}} were already in “{{name}}”.",
+    "skipped_one": "1 was already there.",
+    "skipped_other": "{{count}} were already there."
   }
 }

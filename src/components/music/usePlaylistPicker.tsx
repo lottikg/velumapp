@@ -25,8 +25,17 @@ export function usePlaylistPicker() {
           <AddToPlaylistDialog
             trackIds={ids}
             onClose={() => setIds(null)}
-            onDone={(name) => {
-              setNotice(t("playlists.added", { count: ids.length, name }));
+            onDone={(name, { added, skipped }) => {
+              setNotice(
+                added === 0
+                  ? t("playlists.allThere", { count: skipped, name })
+                  : [
+                      t("playlists.added", { count: added, name }),
+                      skipped > 0 && t("playlists.skipped", { count: skipped }),
+                    ]
+                      .filter(Boolean)
+                      .join(" "),
+              );
               setIds(null);
             }}
           />

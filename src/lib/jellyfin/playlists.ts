@@ -24,9 +24,33 @@ export async function createPlaylist(
   return data.Id ?? "";
 }
 
-export async function addToPlaylist({ api, userId }: Context, id: string, trackIds: string[]) {
-  await getPlaylistApi(api).addItemToPlaylist({ playlistId: id, ids: trackIds, userId });
-  markPlaylistsStale();
+/** What `addToPlaylist` did: songs already in the playlist are not added again. */
+export interface Added {
+  added: number;
+  skipped: number;
+}
+
+/** The tracks to add that the playlist does not have yet, each once. */
+export function newTracks(wanted: string[], present: Iterable<string>): string[] {
+  const have = new Set(present);
+  return [...new Set(wanted)].filter((id) => !have.has(id));
+}
+
+export async function addToPlaylist(
+  { api, userId }: Context,
+  id: string,
+  trackIds: string[],
+): Promise<Added> {
+  const { data } = await getPlaylistApi(api).getPlaylistItems({ playlistId: id, userId });
+  const fresh = newTracks(
+    trackIds,
+    (data.Items ?? []).flatMap((item) => (item.Id ? [item.Id] : [])),
+  );
+  if (fresh.length) {
+    await getPlaylistApi(api).addItemToPlaylist({ playlistId: id, ids: fresh, userId });
+    markPlaylistsStale();
+  }
+  return { added: fresh.length, skipped: trackIds.length - fresh.length };
 }
 
 /** `entryId` is the track's `PlaylistItemId`: the same song may be there twice. */
