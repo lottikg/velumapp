@@ -8,6 +8,7 @@ import { ServerCard } from "@/components/server/ServerCard";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAuthStore } from "@/lib/store/authStore";
 import { useServerStore } from "@/lib/store/serverStore";
 import { useUiStore } from "@/lib/store/uiStore";
 import { About } from "@/components/update/About";
@@ -19,6 +20,8 @@ export default function Settings() {
   const activeServerId = useServerStore((s) => s.activeServerId);
   const autoSkip = useUiStore((s) => s.autoSkip);
   const setAutoSkip = useUiStore((s) => s.setAutoSkip);
+  const offlineMode = useUiStore((s) => s.offlineMode);
+  const online = useAuthStore((s) => s.status === "signedIn");
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
@@ -34,6 +37,23 @@ export default function Settings() {
           <ServerCard key={server.id} server={server} active={server.id === activeServerId} />
         ))}
       </section>
+      {/* Only reachable with a session; offline mode is left from its own screen. */}
+      {online && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{t("settings.connection")}</h2>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="offline-mode">{t("settings.offlineMode")}</Label>
+              <p className="text-xs text-muted-foreground">{t("settings.offlineModeHint")}</p>
+            </div>
+            <Switch
+              id="offline-mode"
+              checked={offlineMode}
+              onCheckedChange={(enabled) => void useAuthStore.getState().setOffline(enabled)}
+            />
+          </div>
+        </section>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("settings.playback")}</h2>
         <div className="flex items-center justify-between gap-4">

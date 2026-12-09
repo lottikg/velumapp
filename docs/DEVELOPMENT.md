@@ -241,3 +241,11 @@ vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
 3. Ligar a rede/servidor e abrir o app: no Jellyfin a contagem da primeira sobe em 1 e a data da
    última reprodução é a de quando foi ouvida; a segunda não muda.
 4. Repetir a primeira duas vezes offline: sobe 2.
+
+### Modo offline
+
+1. Configurações → *Conexão* → *Modo offline*: o app reabre na tela de downloads, com a barra de
+   música. Conferir no servidor (ou com ele parado) que nada é pedido.
+2. Tocar músicas e vídeos baixados. Com uma TV conectada, ela é desconectada ao ligar o modo.
+3. Fechar e abrir o app: continua offline.
+4. *Voltar a ficar online*: volta à Home, e as músicas ouvidas offline são contadas no servidor.

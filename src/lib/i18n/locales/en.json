@@ -71,7 +71,13 @@
     "servers": "Servers",
     "playback": "Playback",
     "autoSkip": "Skip intros and credits automatically",
-    "autoSkipHint": "When off, a button appears instead. Requires the server to mark these parts."
+    "autoSkipHint": "When off, a button appears instead. Requires the server to mark these parts.",
+    "connection": "Connection",
+    "offlineMode": "Offline mode",
+    "offlineModeHint": "The app stops using the server and only plays what you downloaded. Your device can stay connected to the internet. Turn it off to come back.",
+    "offlineTitle": "Offline mode",
+    "offlineNotice": "The server is not being used. Songs you hear are counted and sent when you go back online.",
+    "goOnline": "Go back online"
   },
   "errors": {
     "invalidUrl": "Invalid server address.",

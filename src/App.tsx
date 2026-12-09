@@ -84,7 +84,7 @@ function AppRoutes() {
     <>
     {status === "signedIn" && <CastController />}
     {/* Also without the server, to play what was downloaded. */}
-    {(status === "signedIn" || status === "error") && <MusicEngine />}
+    {(status === "signedIn" || status === "error" || status === "offline") && <MusicEngine />}
     <Routes>
       <Route path="/servers/new" element={<Setup />} />
       {status === "noServer" && <Route path="/setup" element={<Setup />} />}
@@ -93,6 +93,7 @@ function AppRoutes() {
       )}
       {status === "error" && <Route path="/" element={<ConnectionError />} />}
       {status === "error" && <Route path="/offline" element={<Offline />} />}
+      {status === "offline" && <Route path="/" element={<Offline />} />}
       <Route
         path="/play-offline/:id"
         element={

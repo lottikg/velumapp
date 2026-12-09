@@ -309,6 +309,15 @@ Erros voltam como `{ kind, message }`. O texto exibido é traduzido no frontend 
 No SDK 1.x, `getItem`/`getItems` estão em `LibraryApi` e os relatórios de reprodução em
 `SessionApi`. Servidor mínimo: Jellyfin 10.10.
 
+## Modo offline
+
+Uma opção em Configurações (`uiStore.offlineMode`, guardada no disco). Ligada, `restore()` termina
+em `status: "offline"` **antes** de qualquer chamada ao servidor, sem verificar a conexão e sem
+`user`, então nada monta o cliente do servidor. A tela é a de downloads, com a barra de música
+(`Offline`), e um botão para voltar a ficar online. Ao ligar, uma TV conectada é desconectada,
+porque ela toca a partir do servidor. As reproduções ouvidas são guardadas e enviadas depois. O
+atualizador do Velum não depende do servidor e continua verificando.
+
 ## Portabilidade (Android/iOS)
 
 A lógica de rede e configuração está em Rust, reaproveitável pelo Tauri mobile. Falta
