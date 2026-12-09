@@ -1,6 +1,7 @@
 [package]
 name = "velum"
 version = "0.1.0"
+license = "GPL-3.0-only"
 description = "Desktop client for Jellyfin"
 authors = ["Gabriel Lotti"]
 edition = "2024"
@@ -28,6 +29,7 @@ percent-encoding = "2"
 uuid = { version = "1", features = ["v4"] }
 mdns-sd = "0.22.1"
 tokio-rustls = "0.26"
+tauri-plugin-updater = "2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

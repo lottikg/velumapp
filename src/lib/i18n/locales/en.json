@@ -91,7 +91,8 @@
     "unplayable": "This media could not be played.",
     "forbidden": "Your user is not allowed to download on this server.",
     "unsupported": "This media cannot be downloaded.",
-    "castDevice": "Could not communicate with the device."
+    "castDevice": "Could not communicate with the device.",
+    "update": "Could not check for or install the update."
   },
   "library": {
     "sort": "Sort by",
@@ -274,5 +275,16 @@
       "converted": "Converted by the server"
     },
     "resetSync": "Reset subtitle timing"
+  },
+  "update": {
+    "title": "Update",
+    "available": "Velum {{version}} is available.",
+    "install": "Update and restart",
+    "later": "Later",
+    "installing": "Updating… {{percent}}%",
+    "about": "About",
+    "check": "Check for updates",
+    "upToDate": "you are up to date",
+    "notice": "Unofficial Jellyfin client. Free software under the GPL-3.0 license, with no warranty. Source code:"
   }
 }

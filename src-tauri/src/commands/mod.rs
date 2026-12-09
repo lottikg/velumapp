@@ -5,3 +5,4 @@ pub mod credentials;
 pub mod downloads;
 pub mod playback;
 pub mod servers;
+pub mod update;

@@ -87,11 +87,18 @@ ativa (`EDIT_TRACKS_INFO`) não exige recarregar.
 Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/web_receiver/tracks),
 [registro no Cast](https://developers.google.com/cast/docs/registration).
 
+## Distribuição (antes da Fase 6)
+
+- [x] Licença GPL-3.0, ícone próprio e README para usuários
+- [ ] Atualizador no app (a validar entre duas versões publicadas)
+- [ ] Workflow de release (a validar com a v0.1.0); ver [RELEASE.md](RELEASE.md)
+- [ ] Pedir assinatura gratuita ao SignPath Foundation, depois de lançar
+- [ ] Capturas de tela no README
+
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
 
 ## Pendências gerais
-- [ ] Ícone próprio (hoje são os ícones padrão do Tauri)
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
 - [x] CI com build para Windows e Linux
 - [ ] Dividir o bundle JavaScript (o Vite avisa que passa de 500 kB)

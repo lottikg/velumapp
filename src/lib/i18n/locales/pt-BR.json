@@ -91,7 +91,8 @@
     "unplayable": "Não foi possível reproduzir esta mídia.",
     "forbidden": "Seu usuário não tem permissão para baixar neste servidor.",
     "unsupported": "Não é possível baixar esta mídia.",
-    "castDevice": "Não foi possível se comunicar com o aparelho."
+    "castDevice": "Não foi possível se comunicar com o aparelho.",
+    "update": "Não foi possível verificar ou instalar a atualização."
   },
   "library": {
     "sort": "Ordenar por",
@@ -274,5 +275,16 @@
       "converted": "Convertido pelo servidor"
     },
     "resetSync": "Zerar a sincronia"
+  },
+  "update": {
+    "title": "Atualização",
+    "available": "O Velum {{version}} está disponível.",
+    "install": "Atualizar e reiniciar",
+    "later": "Depois",
+    "installing": "Atualizando… {{percent}}%",
+    "about": "Sobre",
+    "check": "Verificar atualizações",
+    "upToDate": "você está na versão mais recente",
+    "notice": "Cliente não oficial do Jellyfin. Software livre sob a licença GPL-3.0, sem garantias. Código-fonte:"
   }
 }

@@ -24,6 +24,8 @@ pub enum ErrorKind {
     Unsupported,
     /// Could not reach or talk to a cast device.
     CastDevice,
+    /// Could not check for or install an update.
+    Update,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
