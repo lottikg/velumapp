@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SUBTITLE_STYLE } from "@/lib/utils/subtitleStyle";
+import { stepOffset } from "./subtitleSync";
 import { textTrackStyle } from "./textStyle";
 import { shiftedPath, trackId } from "./prepare";
 
@@ -30,6 +31,17 @@ describe("casting", () => {
     expect(shiftedPath("/Videos/a/Stream.vtt", 0)).toBe("/Videos/a/Stream.vtt");
     expect(shiftedPath("/Videos/a/Stream.vtt", -2)).toBe("/Videos/a/Stream.vtt?velumShiftMs=-2000");
     expect(shiftedPath("/s.vtt?x=1", 0.5)).toBe("/s.vtt?x=1&velumShiftMs=500");
+  });
+
+  it("steps subtitle timing by 0.2 s, passing through zero", () => {
+    let value = 0;
+    for (let i = 0; i < 3; i++) value = stepOffset(value, -1);
+    expect(value).toBe(-0.6);
+    for (let i = 0; i < 3; i++) value = stepOffset(value, 1);
+    expect(value).toBe(0);
+    // A value saved with the previous step joins the new one.
+    expect([stepOffset(-0.5, -1), stepOffset(-0.5, 1)]).toEqual([-0.6, -0.4]);
+    expect(stepOffset(10, 1)).toBe(10);
   });
 
   it("ignores updates about a replaced video", () => {

@@ -272,6 +272,7 @@
     "method": {
       "direct": "Arquivo original",
       "converted": "Convertido pelo servidor"
-    }
+    },
+    "resetSync": "Zerar a sincronia"
   }
 }
