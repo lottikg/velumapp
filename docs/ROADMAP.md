@@ -95,13 +95,13 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 - [ ] Pedir assinatura gratuita ao SignPath Foundation, depois de lançar
 - [ ] Capturas de tela no README
 
-## Player de música (v0.2.0, em andamento)
+## Player de música (v0.2.0)
 
 - [x] Protótipo: tocar um álbum, barra persistente e formato na lista
 - [x] Fila: ver, tocar em seguida, adicionar e remover; aleatório e repetição; artista
 - [x] Teclas de mídia e controle de mídia do sistema
 - [x] Progresso e contagem de reproduções no Jellyfin
-- [ ] Música no Chromecast (a validar): faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
+- [x] Música no Chromecast: faixa com capa, arquivo original quando possível, fila e registro no Jellyfin
 
 Depois: playlists, download de músicas, música no Chromecast, letras, equalizador e
 reprodução sem intervalo.
