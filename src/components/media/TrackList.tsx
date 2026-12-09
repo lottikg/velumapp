@@ -10,7 +10,7 @@ import {
   Trash2,
   Volume2,
 } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormatBadge } from "@/components/music/FormatBadge";
 import { useMusicActions } from "@/components/music/useMusicActions";
@@ -28,21 +28,23 @@ import { fetchPlaylistTracks, fetchTracks, type BaseItemDto } from "@/lib/jellyf
 import { moveInPlaylist, removeFromPlaylist } from "@/lib/jellyfin/playlists";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 import { audioFormat } from "@/lib/music/format";
+import { arrange } from "@/lib/music/sections";
 import { currentTrack, queueTrack, useMusicStore } from "@/lib/store/musicStore";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils/media";
 import { Empty, QueryState } from "./States";
 
-function Tracks({ tracks, playlistId }: { tracks: BaseItemDto[]; playlistId?: string }) {
+function Tracks({ list, playlistId }: { list: BaseItemDto[]; playlistId?: string }) {
   const { t } = useTranslation();
+  // A playlist keeps the user's order; an album is split into its parts.
+  const { items: tracks, headings } = useMemo(
+    () => (playlistId ? { items: list, headings: list.map(() => null) } : arrange(list)),
+    [list, playlistId],
+  );
   const { context } = useSession();
   const picker = usePlaylistPicker();
   const [failure, setFailure] = useState<AppError | null>(null);
   const numbered = !!playlistId;
-  // Numbers restart on each disc, so a box set is split by disc.
-  const discs = new Set(tracks.map((track) => track.ParentIndexNumber ?? 1)).size;
-  const byDisc = discs > 1 && !playlistId;
-  const discOf = (index: number) => tracks[index].ParentIndexNumber ?? 1;
   /** Edits the playlist; the list reloads by itself once the server answers. */
   const edit = (change: () => Promise<void>) => {
     setFailure(null);
@@ -81,15 +83,17 @@ function Tracks({ tracks, playlistId }: { tracks: BaseItemDto[]; playlistId?: st
           const format = audioFormat(track);
           const active = track.Id === current;
           const options = t("music.options", { name: track.Name ?? "" });
-          const startsDisc = byDisc && (index === 0 || discOf(index) !== discOf(index - 1));
+          const heading = headings[index];
           return (
             <Fragment key={`${track.Id}-${index}`}>
-              {startsDisc && (
+              {heading && (
                 <li
                   role="presentation"
                   className="pt-4 pb-1 pl-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:pt-0"
                 >
-                  {t("detail.disc", { number: discOf(index) })}
+                  {[heading.album, heading.disc !== null && t("detail.disc", { number: heading.disc })]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </li>
               )}
               <li className="flex items-center gap-1">
@@ -201,7 +205,7 @@ export function TrackList({ albumId, playlist = false }: { albumId: string; play
           tracks.length === 0 ? (
             <Empty message={t(playlist ? "playlists.emptyPlaylist" : "library.empty")} />
           ) : (
-            <Tracks tracks={tracks} playlistId={playlist ? albumId : undefined} />
+            <Tracks list={tracks} playlistId={playlist ? albumId : undefined} />
           )
         }
       </QueryState>

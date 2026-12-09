@@ -211,3 +211,7 @@ Use uma playlist de teste: estes passos alteram o servidor.
 
 Adicionar uma faixa que já está na playlist (direto ou por um álbum) não duplica: o aviso diz
 quantas já estavam lá.
+
+Um álbum que o servidor montou juntando arquivos de álbuns diferentes (por exemplo, MP3 de um e
+FLAC de outro) aparece separado por título, pelo nome do álbum gravado em cada arquivo. Álbuns de
+vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
