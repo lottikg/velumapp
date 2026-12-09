@@ -4,7 +4,8 @@ name: Receiver
 # nothing secret, and nothing from the app.
 on:
   push:
-    branches: [main]
+    # `dev/improvements` only while the receiver is being tried out.
+    branches: [main, dev/improvements]
     paths: ["receiver/**", ".github/workflows/receiver.yml"]
   workflow_dispatch:
 
