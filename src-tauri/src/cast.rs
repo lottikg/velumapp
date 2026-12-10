@@ -101,6 +101,8 @@ pub type Release = Pin<Box<dyn Future<Output = ()> + Send>>;
 struct Session {
     device_id: String,
     commands: mpsc::Sender<Command>,
+    /// The receiver app on the device: songs and films use different ones.
+    receiver: &'static str,
     relay: Arc<relay::Relay>,
     /// For the video currently loaded.
     release: Arc<Mutex<Option<Release>>>,
@@ -306,11 +308,14 @@ impl Cast {
             .ok_or_else(|| Error::new(ErrorKind::NotFound, "device not found"))
     }
 
-    /// The session on `device_id`, if it is still alive. A session on another
-    /// device is ended first, so that its stop cannot hit the next one.
-    async fn reusable(&self, device_id: &str) -> Option<Session> {
+    /// The session on `device_id` running `receiver`, if it is still alive.
+    /// Any other is ended first, so that its stop cannot hit the next one.
+    async fn reusable(&self, device_id: &str, receiver: &str) -> Option<Session> {
         let previous = self.session.lock().expect("session lock").clone()?;
-        if previous.device_id == device_id && !previous.commands.is_closed() {
+        if previous.device_id == device_id
+            && previous.receiver == receiver
+            && !previous.commands.is_closed()
+        {
             return Some(previous);
         }
         let _ = previous.commands.send(Command::Stop).await;
@@ -322,7 +327,11 @@ impl Cast {
     /// screen. Does nothing if the device is already connected.
     pub async fn connect_idle(&self, device_id: &str, upstream: Upstream) -> Result<()> {
         let device = self.device(device_id)?;
-        if self.reusable(device_id).await.is_some() {
+        if self
+            .reusable(device_id, session::receiver_for(true))
+            .await
+            .is_some()
+        {
             return Ok(());
         }
         let target = relay::Target {
@@ -358,7 +367,8 @@ impl Cast {
             cover: media.music.as_ref().and_then(|m| m.cover.clone()),
         };
 
-        if let Some(session) = self.reusable(device_id).await {
+        let wanted = session::receiver_for(media.music.is_some());
+        if let Some(session) = self.reusable(device_id, wanted).await {
             session.relay.retarget(target);
             let old = session
                 .release
@@ -399,6 +409,7 @@ impl Cast {
         *self.session.lock().expect("session lock") = Some(Session {
             device_id: device.id,
             commands,
+            receiver: load.receiver(),
             relay: relay.clone(),
             release: release.clone(),
         });
