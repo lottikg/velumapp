@@ -104,7 +104,12 @@ export async function prepareCast(
       container: playback.source.Container ?? null,
       title,
       startSeconds,
-      subtitles: playback.subtitles.map((s) => ({
+      // Only the one in use: the device downloads every track it is told about
+      // before it starts, and a film may have dozens. Another one is asked for
+      // by loading again, as the audio is.
+      subtitles: playback.subtitles
+        .filter((s) => s.index === subtitleIndex)
+        .map((s) => ({
         id: trackId(s.index)!,
         path: shiftedPath(s.path, offsets[castKind(playback.method)]),
         name: s.label,

@@ -50,8 +50,7 @@ body[data-view="music"] .veils i { animation: none; opacity: 0.45; }
   display: none;
   align-items: center; justify-content: center;
 }
-body[data-view="idle"] #idle,
-body[data-view="video"] #video { display: flex; }
+body[data-view="idle"] #idle { display: flex; }
 body[data-view="music"] #music { display: flex; }
 
 /* Waiting for something to play. */
@@ -120,7 +119,14 @@ body[data-view="music"] #music { display: flex; }
 .brand svg { width: 3.6vh; height: 3.6vh; }
 
 /* Films and series: the standard player, in the app's colours. */
+/* Always laid out, at the full size of the screen, only hidden from sight: the
+   television puts the film on its own layer at the size the player had when it
+   started, and a player that was `display: none` then gave a film with sound
+   and no picture. */
+#video { display: block; visibility: hidden; z-index: -1; }
+body[data-view="video"] #video { visibility: visible; z-index: 1; }
 cast-media-player {
+  display: block; width: 100%; height: 100%;
   --theme-hue: 262;
   --progress-color: #7c3aed;
   --splash-color: #0c0c12;

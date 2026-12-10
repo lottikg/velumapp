@@ -59,15 +59,21 @@ export default function Remote() {
   );
 
   // Asks for the stream again and continues from here.
-  const reload = (audioIndex = media?.audioIndex ?? undefined) => {
+  const reload = (audioIndex = media?.audioIndex ?? undefined, subtitleIndex?: number | null) => {
     // Read at call time: this may run from a timer.
     const { media, status, play } = useCastStore.getState();
     if (!media) return;
     void play(context, serverId, media.itemId, {
       startSeconds: status?.currentTime ?? position,
       audioIndex,
-      subtitleIndex: media.subtitleIndex,
+      subtitleIndex: subtitleIndex === undefined ? media.subtitleIndex : subtitleIndex,
     });
+  };
+  /** The device only has the track in use: turning it off is a command, another one is a new load. */
+  const chooseSubtitle = (index: number | null) => {
+    if (!media || index === media.subtitleIndex) return;
+    if (index === null) return useCastStore.getState().setSubtitle(null);
+    reload(undefined, index);
   };
   const replay = (audioIndex: number) => {
     if (media && audioIndex !== media.audioIndex) reload(audioIndex);
@@ -93,11 +99,9 @@ export default function Remote() {
       case "toggleMute":
         return send({ type: "muted", muted: !status!.muted });
       case "nextSubtitle":
-        return useCastStore
-          .getState()
-          .setSubtitle(
-            nextOf([null, ...media.subtitles.map((s) => s.index)], media.subtitleIndex),
-          );
+        return chooseSubtitle(
+          nextOf([null, ...media.subtitles.map((s) => s.index)], media.subtitleIndex),
+        );
       case "nextAudio":
         if (media.audio.length < 2 || media.audioIndex === null) return;
         return replay(
@@ -229,7 +233,7 @@ export default function Remote() {
                     ...media.subtitles.map((s) => ({ value: String(s.index), label: s.label })),
                   ]}
                   onChange={(value) =>
-                    useCastStore.getState().setSubtitle(value === OFF ? null : Number(value))
+                    chooseSubtitle(value === OFF ? null : Number(value))
                   }
                   onOpenChange={setMenuOpen}
                   action={{ label: t("subtitleStyle.title"), run: () => setStyling(true) }}
