@@ -348,21 +348,11 @@ conexão usa a mesma exceção. O atraso final depende do servidor: o Jellyfin s
 processar o conteúdo novo, e só quando a biblioteca é varrida (monitoramento em tempo real ou
 varredura agendada).
 
-## Portabilidade (Android/iOS)
+## Portabilidade (Android/iOS/TV)
 
-A lógica de rede e configuração está em Rust, reaproveitável pelo Tauri mobile. Falta
-configurar o armazenamento de credenciais para essas plataformas: a feature padrão do
-`keyring` não cobre Android nem iOS.
+Decidido em 2026-12-10: os outros sistemas terão **apps nativos próprios**, não o Tauri mobile. A
+lógica deste app (Rust) não é reaproveitada neles; o que se compartilha são as regras e o design.
+Ver [PLATFORMS.md](PLATFORMS.md).
 
-O que impede hoje um build mobile, levantado em 2026-12-09:
-- **Credenciais:** `keyring` precisa ser trocado por Keystore/Keychain nessas plataformas. É a
-  parte mais trabalhosa e não pode enfraquecer a regra do token fora do JavaScript.
-- **Plugins só de desktop:** `tauri-plugin-updater` e o diálogo de escolher pasta
-  (`tauri-plugin-dialog`) não existem no mobile e precisam ficar atrás de `cfg`.
-- **Interface:** feita para mouse, teclado e janela mínima de 1024×640; o celular pede outro
-  layout. O tablet deve funcionar quase como está.
-- **Rede local:** a descoberta de TVs (mDNS) pede permissões no Android e no iOS.
-- **Downloads:** a pasta escolhida pelo usuário dá lugar a pastas do próprio app.
-- **A verificar:** HLS, Media Session e áudio em segundo plano no WebView de cada sistema.
-
-Os Zustand stores já são serializáveis, o que ajuda uma eventual migração do frontend.
+Por isso o desktop não precisa ser preparado para mobile (credenciais em Keystore/Keychain,
+layouts de toque, plugins atrás de `cfg`): esse trabalho deixou de fazer parte do plano.
