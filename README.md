@@ -5,14 +5,16 @@ Cliente desktop **não oficial** para servidores [Jellyfin](https://jellyfin.org
 ## Recursos
 
 - Vários servidores e usuários; os tokens ficam no cofre do sistema e a senha não é salva.
-- Biblioteca de filmes, séries e músicas, com busca.
-- Player com escolha de áudio e legendas, aparência das legendas, pular abertura e créditos e
-  progresso sincronizado.
-- Download para assistir offline.
-- Transmissão para Chromecast (Google Cast), com o Velum como controle remoto.
+- Biblioteca de filmes, séries e músicas, com busca. O catálogo se atualiza sozinho quando o
+  servidor avisa de mudanças.
+- Player de vídeo com escolha de áudio e legendas, aparência das legendas, pular abertura e
+  créditos e progresso sincronizado.
+- Player de música com fila, playlists, aleatório e repetição, e teclas de mídia.
+- Download de filmes, séries e músicas para assistir e ouvir offline, e um modo offline que não
+  usa o servidor.
+- Transmissão para Chromecast e Google TV (Google Cast), com o Velum como controle remoto. Música
+  aparece na TV com uma tela própria do Velum.
 - Interface em português e inglês.
-
-Música ainda não tem player.
 
 ## Instalação
 
@@ -33,7 +35,8 @@ o GitHub ao abrir. Não há telemetria.
 
 ## English
 
-Unofficial desktop client for Jellyfin servers, with offline downloads and Google Cast.
+Unofficial desktop client for Jellyfin servers, with a music player, offline downloads and Google
+Cast.
 Download it from [Releases](https://github.com/lottikg/velumapp/releases/latest). The installer
 is not code-signed; the Linux builds are experimental. Documentation is in Portuguese.
 
@@ -49,6 +52,8 @@ bun run tauri dev
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Decisões técnicas e seus motivos |
 | [BUSINESS.md](docs/BUSINESS.md) | Decisões de negócio e modelo de negócio |
 | [ROADMAP.md](docs/ROADMAP.md) | Fases, pendências e riscos |
+| [PLATFORMS.md](docs/PLATFORMS.md) | Plano para Android, iOS e TVs |
+| [RECEIVER.md](docs/RECEIVER.md) | Receptor próprio do Chromecast |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Ambiente, comandos e testes |
 | [RELEASE.md](docs/RELEASE.md) | Como publicar uma versão |
 
