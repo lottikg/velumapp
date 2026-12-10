@@ -16,6 +16,17 @@ Cliente desktop **não oficial** para servidores [Jellyfin](https://jellyfin.org
   aparece na TV com uma tela própria do Velum.
 - Interface em português e inglês.
 
+## Capturas de tela
+
+![Início do Velum, com Continuar Assistindo e Adicionados Recentemente](docs/screenshots/inicio.webp)
+
+| | |
+|---|---|
+| ![Página de um filme, com Reproduzir, Baixar e Transmitir](docs/screenshots/filme.webp) | ![Player de vídeo com legenda](docs/screenshots/player_filme_com_legenda.webp) |
+| Página do filme: reproduzir, baixar e transmitir | Player de vídeo, com legendas e transmissão |
+| ![Álbum com a faixa tocando e a barra de música](docs/screenshots/player_musica.webp) | ![Controle remoto do Chromecast](docs/screenshots/player_chromecast.webp) |
+| Música, com formato e qualidade de cada faixa | Controle remoto da TV (Chromecast e Google TV) |
+
 ## Instalação
 
 Baixe a versão mais recente em [Releases](https://github.com/lottikg/velumapp/releases/latest).
@@ -36,7 +47,7 @@ o GitHub ao abrir. Não há telemetria.
 ## English
 
 Unofficial desktop client for Jellyfin servers, with a music player, offline downloads and Google
-Cast.
+Cast (screenshots above).
 Download it from [Releases](https://github.com/lottikg/velumapp/releases/latest). The installer
 is not code-signed; the Linux builds are experimental. Documentation is in Portuguese.
 
