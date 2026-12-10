@@ -348,8 +348,11 @@ conexão usa a mesma exceção. O atraso final depende do servidor: o Jellyfin s
 processar o conteúdo novo, e só quando a biblioteca é varrida (monitoramento em tempo real ou
 varredura agendada).
 
-## Portabilidade (Android/iOS)
+## Portabilidade (Android/iOS/TV)
 
-A lógica de rede e configuração está em Rust, reaproveitável pelo Tauri mobile. Falta
-configurar o armazenamento de credenciais para essas plataformas: a feature padrão do
-`keyring` não cobre Android nem iOS.
+Decidido em 2026-12-10: os outros sistemas terão **apps nativos próprios**, não o Tauri mobile. A
+lógica deste app (Rust) não é reaproveitada neles; o que se compartilha são as regras e o design.
+Ver [PLATFORMS.md](PLATFORMS.md).
+
+Por isso o desktop não precisa ser preparado para mobile (credenciais em Keystore/Keychain,
+layouts de toque, plugins atrás de `cfg`): esse trabalho deixou de fazer parte do plano.

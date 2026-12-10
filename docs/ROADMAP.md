@@ -129,6 +129,21 @@ Só playlists de música. As criadas no Velum são privadas; o compartilhamento 
 ## Fase 6: futuro
 Ver [BUSINESS.md](BUSINESS.md).
 
+## Outras plataformas (futuro, ainda não iniciado)
+
+Decidido em 2026-12-10: um **app nativo por família de plataforma** (Android TV e Android em
+Kotlin, iOS em Swift, TVs Tizen e webOS em web), cada um em seu repositório, com um repositório de
+design para os tokens e a especificação. Substitui o plano anterior de usar o Tauri mobile. Plano,
+fases, organização no GitHub e local e decisões em aberto em [PLATFORMS.md](PLATFORMS.md).
+
+- [ ] Fase 1: Android TV e celular/tablet (Kotlin, Compose, Media3)
+- [ ] Fase 2: iOS (SwiftUI)
+- [ ] Fase 3: TVs Tizen e webOS (base web)
+- [ ] Criar `velumapp-design` quando o segundo app começar
+
+Dispositivos de teste: emuladores do Android Studio, Samsung Galaxy Tab S9 FE+ (tablet), Poco X3
+NFC (celular) e a TCL Google TV. Para iOS será preciso um Mac, a ser definido.
+
 ## Pendências gerais
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
 - [x] CI com build para Windows e Linux
