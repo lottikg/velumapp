@@ -27,6 +27,17 @@ fn preferred_receiver() -> &'static str {
         VELUM_RECEIVER
     }
 }
+
+/// Velum's receiver only shows songs and its waiting screen. Films go to the
+/// generic player: the custom one never got a picture out of the Chromecast's
+/// video decoder, while the generic one plays them.
+pub fn receiver_for(song: bool) -> &'static str {
+    if song {
+        preferred_receiver()
+    } else {
+        DEFAULT_RECEIVER
+    }
+}
 const SENDER: &str = "sender-0";
 const PLATFORM: &str = "receiver-0";
 const CONNECTION: &str = "urn:x-cast:com.google.cast.tp.connection";
@@ -106,6 +117,11 @@ pub struct Load {
 }
 
 impl Load {
+    /// The receiver app that shows this load.
+    pub fn receiver(&self) -> &'static str {
+        receiver_for(self.idle || self.music.is_some())
+    }
+
     pub fn idle() -> Self {
         Self {
             id: "idle".into(),
@@ -152,7 +168,8 @@ pub struct Controller {
 
 impl Controller {
     pub fn new(load: Load) -> Self {
-        Self::with_receiver(load, preferred_receiver())
+        let receiver = load.receiver();
+        Self::with_receiver(load, receiver)
     }
 
     fn with_receiver(load: Load, receiver: &'static str) -> Self {

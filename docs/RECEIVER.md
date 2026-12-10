@@ -47,3 +47,7 @@ Para ver as telas no computador, abra `receiver/index.html` no navegador, com
   Se a capa não carregar, a tela mostra um fundo no lugar.
 - Cada mudança no receptor vale assim que o Pages publica; o Chromecast pode guardar a página em
   cache, então vale reiniciá-lo ao testar.
+- **Filmes não passam por este receptor.** No Chromecast de 2ª geração o `cast-media-player` ficou em
+  buffering com tela preta (segmentos HLS baixando, sem erro no console). O app usa o receptor
+  genérico do Google para filmes e este só para música e a tela de espera. O bloco `#video` e o
+  tratamento de `video` em `receiver.js` ficam como estão, para uma nova tentativa no futuro.

@@ -37,7 +37,8 @@ fn running_app() -> Message {
     from_device(
         RECEIVER,
         json!({ "type": "RECEIVER_STATUS", "status": { "applications": [
-            { "appId": preferred_receiver(), "transportId": "app-1", "sessionId": "s-1" }
+            { "appId": preferred_receiver(), "transportId": "app-1", "sessionId": "s-1" },
+            { "appId": DEFAULT_RECEIVER, "transportId": "app-1", "sessionId": "s-1" }
         ] } }),
     )
 }
@@ -55,7 +56,7 @@ fn media_status(state: &str, time: f64, reason: Option<&str>) -> Message {
 fn launches_the_receiver_and_loads_from_the_resume_point() {
     let mut controller = Controller::new(load());
     let start = controller.start();
-    assert_eq!(payload(&start[1])["appId"], preferred_receiver());
+    assert_eq!(payload(&start[1])["appId"], DEFAULT_RECEIVER);
 
     let out = controller.handle(&running_app());
 
@@ -344,4 +345,12 @@ fn falls_back_to_the_generic_player_if_velum_s_receiver_is_refused() {
     stuck.start();
     stuck.handle(&refused);
     assert!(stuck.finished());
+}
+
+#[test]
+fn films_use_the_generic_player_and_songs_and_the_waiting_screen_use_velum_s() {
+    assert_eq!(load().receiver(), DEFAULT_RECEIVER);
+    assert_eq!(song().receiver(), preferred_receiver());
+    assert_eq!(Load::idle().receiver(), preferred_receiver());
+    assert_ne!(DEFAULT_RECEIVER, preferred_receiver());
 }

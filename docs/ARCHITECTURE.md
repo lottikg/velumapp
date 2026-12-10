@@ -318,6 +318,12 @@ algo apenas carrega a mídia nessa sessão. Enquanto não há item, o relay não
 GitHub Pages e registrado no Cast Developer Console. Se o ID do Velum não puder ser aberto na TV
 (`LAUNCH_ERROR`), a sessão tenta o receptor genérico do Google uma vez.
 
+**Filmes usam o receptor genérico.** No receptor próprio, o vídeo ficava em buffering com tela preta
+no Chromecast de 2ª geração, mesmo com os segmentos baixando e sem erro no console. Por isso só
+música e a tela de espera usam o receptor do Velum; `session::receiver_for` escolhe o app e a
+`Session` guarda qual está rodando. Ao passar de música para filme (ou o contrário) a sessão é
+encerrada e outra é aberta no receptor certo (`Cast::reusable`), o que leva alguns segundos.
+
 ## Modo offline
 
 Uma opção em Configurações (`uiStore.offlineMode`, guardada no disco). Ligada, `restore()` termina
