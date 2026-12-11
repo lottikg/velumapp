@@ -87,6 +87,7 @@ bun run tauri dev
 | [PLATFORMS.md](docs/PLATFORMS.md) | Plano para Android, iOS e TVs |
 | [RECEIVER.md](docs/RECEIVER.md) | Receptor próprio do Chromecast |
 | [PRIVACY.md](docs/PRIVACY.md) | Privacidade: o que o app envia e guarda |
+| [DIVULGACAO.md](docs/DIVULGACAO.md) | Textos e plano de divulgação |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Ambiente, comandos e testes |
 | [RELEASE.md](docs/RELEASE.md) | Como publicar uma versão |
 
