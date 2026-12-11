@@ -94,6 +94,9 @@ Referências: [faixas no Web Receiver](https://developers.google.com/cast/docs/w
 - [x] Workflow de release, validado com a v0.1.0 (publicada em 2026-12-08); ver [RELEASE.md](RELEASE.md)
 - [ ] Pedir assinatura gratuita ao SignPath Foundation, depois de lançar
 - [x] Capturas de tela no README (feitas com `scripts/frame-screenshot.py`)
+- [ ] Divulgação: post no fórum do Jellyfin e no r/jellyfin; textos e regras em [DIVULGACAO.md](DIVULGACAO.md)
+- [ ] PR no catálogo de clientes da `awesome-jellyfin`, a partir de **2027-01-08** (o projeto precisa de 4 semanas); entrada em `assets/clients/clients.yaml`
+- [ ] Configurar o repositório no GitHub: descrição, tópicos e site
 
 ## Player de música (v0.2.0)
 
