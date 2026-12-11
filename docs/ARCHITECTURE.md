@@ -203,7 +203,9 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
   lado do valor salvo (`variantOffsets`), cada um com seu número de faixa (`variantId`, derivado
   da legenda e do deslocamento). Ajustar dentro dessa janela é só trocar a faixa ativa
   (`EDIT_TRACKS_INFO`), sem recarregar; passar dela carrega de novo, no mesmo ponto, com a
-  janela recentrada. O relay guarda uma cópia do arquivo da legenda (`Shared.subtitles`) e busca
+  janela recentrada. Isso vale só para arquivo original: num filme convertido (HLS) a troca de
+  faixa faz o aparelho recarregar o stream e o áudio volta fora de sincronia, então ali só o
+  deslocamento em uso é declarado e cada ajuste carrega de novo (após 1,2 s sem cliques). O relay guarda uma cópia do arquivo da legenda (`Shared.subtitles`) e busca
   no servidor uma vez, não uma por deslocamento. Um receptor próprio, que moveria os tempos no
   aparelho, deixou de ser opção para filmes (ver [RECEIVER.md](RECEIVER.md)).
 - **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.

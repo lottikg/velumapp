@@ -73,7 +73,14 @@ export async function prepareCast(
   const subtitleIndex =
     playback.subtitles.find((s) => s.index === options.subtitleIndex)?.index ?? null;
   const savedOffset = offsets[castKind(playback.method)];
-  const subtitleOffsets = subtitleIndex === null ? [] : variantOffsets(savedOffset);
+  // Switching tracks makes the device reload an HLS stream and the audio comes back out of
+  // sync, so a converted film gets only the shift in use and loads again to adjust it.
+  const subtitleOffsets =
+    subtitleIndex === null
+      ? []
+      : castKind(playback.method) === "direct"
+        ? variantOffsets(savedOffset)
+        : [savedOffset];
   const title = [titleOf(item), item.SeriesName && item.Name].filter(Boolean).join(" · ");
   const mediaSourceId = playback.source.Id ?? itemId;
   const loadId = crypto.randomUUID();
@@ -108,8 +115,9 @@ export async function prepareCast(
       startSeconds,
       // Only the one in use, so the device does not download every track of a film before it
       // starts. Another one is asked for by loading again, as the audio is. The one in use comes
-      // in a few time shifts around the saved one, so that adjusting the sync is a change of the
-      // active track and does not reload the video (the relay keeps one copy of the file).
+      // in a few time shifts around the saved one (original files only), so that adjusting the sync
+      // is a change of the active track and does not reload the video (the relay keeps one copy
+      // of the file).
       subtitles: playback.subtitles
         .filter((s) => s.index === subtitleIndex)
         .flatMap((s) =>
