@@ -11,6 +11,22 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  build: {
+    // hls.js (about 580 kB) is the only larger piece: it loads when a video starts, not at startup.
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        // The libraries every screen needs, apart from the app's own code. The files are local,
+        // so this is about keeping each piece under the size warning, not about caching.
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: "jellyfin", test: /node_modules[\\/](@jellyfin|axios)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   // Keep Rust compiler errors visible during `tauri dev`.
   clearScreen: false,
   server: {

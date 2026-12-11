@@ -356,3 +356,27 @@ Ver [PLATFORMS.md](PLATFORMS.md).
 
 Por isso o desktop não precisa ser preparado para mobile (credenciais em Keystore/Keychain,
 layouts de toque, plugins atrás de `cfg`): esse trabalho deixou de fazer parte do plano.
+
+## Bundle JavaScript
+
+Antes: um arquivo de 961 kB (290 kB com gzip), mais o `hls.js` (578 kB), que já era carregado só ao
+tocar. O Vite avisava que passava de 500 kB.
+
+- **Telas sob demanda:** só a Home, o layout, o login e a configuração do servidor vêm no começo;
+  as demais (`Item`, `Movies`, `TvShows`, `Music`, `Search`, `Downloads`, `Settings`, `Player`,
+  `Remote`, `Offline`, `OfflinePlayer`) são `React.lazy` e carregam na primeira visita. Há um
+  `Suspense` em volta das rotas e outro dentro do `AppLayout`, para a barra lateral não sumir
+  durante a troca. Os arquivos são locais, então a espera é de milissegundos e não há tela de
+  carregamento.
+- **Animação adiada:** o `PageTransition` usa `m` com `LazyMotion` (`main.tsx`), e o motor
+  (`domAnimation`, ~55 kB) chega depois da primeira tela.
+- **Bibliotecas em arquivos próprios** (`vite.config.ts`, `codeSplitting.groups`): `react`
+  (React, React DOM, React Router) e `jellyfin` (SDK e axios). Servem para manter cada peça abaixo
+  do aviso; como o app é local, não há ganho de cache.
+- **Resultado:** o que carrega ao iniciar caiu de 961 para ~785 kB (de 290 para ~242 kB com
+  gzip), e o `hls.js` continua separado. O aviso do Vite só voltaria por causa do `hls.js`, por
+  isso o limite foi subido para 600 kB, com um comentário no `vite.config.ts`.
+- **O que não foi feito:** o SDK do Jellyfin já entra só com os 12 arquivos de API usados (de 92).
+  Reduzi-lo mais exigiria um cliente próprio, o que não compensa.
+- Em `tauri dev` nada disso aparece (o Vite serve módulos soltos); vale conferir em um build de
+  produção.

@@ -150,4 +150,4 @@ NFC (celular) e a TCL Google TV. Para iOS será preciso um Mac, a ser definido.
 ## Pendências gerais
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
 - [x] CI com build para Windows e Linux
-- [ ] Dividir o bundle JavaScript (o Vite avisa que passa de 500 kB)
+- [x] Dividir o bundle JavaScript: telas carregadas sob demanda, motor de animação adiado e bibliotecas em arquivos próprios; ver [ARCHITECTURE.md](ARCHITECTURE.md#bundle-javascript)
