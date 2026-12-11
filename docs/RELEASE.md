@@ -63,9 +63,9 @@ fonte oficial dos requisitos (podem mudar). Pelo que se sabe, o que o Velum prec
 - [x] Versão já publicada (v0.5.0) e projeto mantido
 - [x] Sem telemetria (declarado no README)
 - [ ] Autenticação em dois fatores na conta do GitHub e na do SignPath, para quem acessa
-- [ ] Página com a **política de assinatura** (papéis da equipe e política de privacidade),
-  publicada no repositório e linkada no README; só escrever depois de pedir, porque ela cita o
-  SignPath
+- [x] Política de privacidade (`docs/PRIVACY.md`) e seção "Assinatura de código" no README, com os
+  papéis da equipe; a seção diz que o pedido ainda não foi feito. Ao ser aprovado, trocar o texto
+  de "planeja pedir" para "assinado por" e manter a atribuição exigida
 - [ ] Depois da aprovação: integrar o workflow à assinatura do SignPath, manter o aviso de
   atribuição exigido nas releases assinadas e atualizar o README (o aviso do SmartScreen some
   gradualmente, conforme a reputação do certificado)
