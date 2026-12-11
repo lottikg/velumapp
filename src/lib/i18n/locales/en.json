@@ -309,7 +309,9 @@
     "remote": "Remote control",
     "browse": "Keep browsing",
     "playOn": "Play on {{name}}",
-    "offlineBlocked": "You are connected to {{name}}. To watch this download here, disconnect; to watch it on the TV, use the download's cast button, when available.",
+    "offlineBlocked": "You are connected to {{name}}. To watch this download here, disconnect.",
+    "offlineBlockedCan": "You are connected to {{name}}. This download can be watched on the TV with its cast button, in Downloaded Media; to watch it here, disconnect.",
+    "offlineBlockedCannot": "You are connected to {{name}}. This download cannot be cast; to watch it here, disconnect.",
     "downloadProblem": {
       "notOriginal": "This download was converted for the app's player and cannot be cast",
       "container": "The file is not MP4 or WebM, which the Chromecast plays",

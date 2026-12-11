@@ -309,7 +309,9 @@
     "remote": "Controle remoto",
     "browse": "Continuar navegando",
     "playOn": "Reproduzir em {{name}}",
-    "offlineBlocked": "Você está conectado a {{name}}. Para ver este download aqui, desconecte; para vê-lo na TV, use o botão de transmitir do download, quando disponível.",
+    "offlineBlocked": "Você está conectado a {{name}}. Para ver este download aqui, desconecte.",
+    "offlineBlockedCan": "Você está conectado a {{name}}. Este download pode ser visto na TV pelo botão de transmitir, em Mídias Baixadas; para vê-lo aqui, desconecte.",
+    "offlineBlockedCannot": "Você está conectado a {{name}}. Este download não pode ser transmitido; para vê-lo aqui, desconecte.",
     "downloadProblem": {
       "notOriginal": "Este download foi convertido para o player do app e não pode ser transmitido",
       "container": "O arquivo não está em MP4 nem WebM, que o Chromecast toca",
