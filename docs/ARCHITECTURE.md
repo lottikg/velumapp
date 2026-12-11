@@ -196,8 +196,15 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
   na mesma posição.
 - **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
   e créditos quando o pulo automático está ligado.
+- **Áudio em filme convertido:** o HLS com o vídeo copiado do arquivo (caso típico de um mkv
+  H.264) chega ao Chromecast com o áudio cerca de 1 s fora de sincronia, igual do início, ao
+  retomar do meio e ao recarregar. Não adiantou cortar os segmentos só em keyframes
+  (`BreakOnNonKeyFrames: false`); funcionou pedir ao servidor que refaça o vídeo
+  (`AllowVideoStreamCopy=false` no caminho do stream, em `prepare.ts`). O custo é que todo filme
+  convertido recodifica o vídeo no servidor; o arquivo original não é afetado. Alternativa mais
+  leve, ainda não testada: segmentos fMP4 em vez de TS, mantendo a cópia (ver o ROADMAP).
 - **Sincronia:** o Chromecast mostrou as legendas com cerca de 2 s de atraso, de causa ainda
-  não identificada. O controle remoto tem um ajuste manual (passo de 0,2 s, até 10 s), salvo
+  não confirmada (talvez o mesmo deslocamento de áudio do item acima). O controle remoto tem um ajuste manual (passo de 0,2 s, até 10 s), salvo
   separadamente para arquivo original e convertido; o relay reescreve os tempos do WebVTT
   (`cast/vtt.rs`). A legenda em uso é declarada na carga em 11 deslocamentos, 5 passos para cada
   lado do valor salvo (`variantOffsets`), cada um com seu número de faixa (`variantId`, derivado

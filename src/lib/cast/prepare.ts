@@ -108,7 +108,8 @@ export async function prepareCast(
       itemId,
       mediaSourceId,
       playSessionId: playback.playSessionId,
-      // Diagnostic: the server makes the video again instead of copying it (audio out of sync).
+      // The server makes the video again instead of copying it: a copied one reaches the Chromecast
+      // with the audio about a second out of sync (see docs/ARCHITECTURE.md).
       path: playback.hls ? `${playback.path}&AllowVideoStreamCopy=false` : playback.path,
       hls: playback.hls,
       container: playback.source.Container ?? null,

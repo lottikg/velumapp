@@ -70,7 +70,10 @@ Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 
 ### Melhorias futuras do cast
 
-- [x] Ajustar a sincronia da legenda **sem interromper o filme** (ver abaixo; falta validar na TV)
+- [x] Ajustar a sincronia da legenda **sem interromper o filme** (validado na TV; em filme convertido cada ajuste recarrega)
+- [x] Áudio fora de sincronia em filme convertido: o servidor refaz o vídeo em vez de copiá-lo
+- [ ] Reduzir o custo no servidor: testar HLS com segmentos fMP4 mantendo a cópia do vídeo
+- [ ] Rever, com o áudio corrigido, se o atraso das legendas ainda existe
 - [ ] Descobrir a causa do atraso das legendas, para dispensar o ajuste manual
 - [ ] Transmitir filmes baixados
 
