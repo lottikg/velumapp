@@ -50,3 +50,22 @@ Nunca reutilizar o número de uma versão já publicada.
    *Configurações → Sobre*, e se servidores e downloads continuam lá.
 
 Em `tauri dev` o app não procura atualizações.
+
+## Assinatura do Windows (SignPath Foundation)
+
+Hoje o instalador não é assinado e o SmartScreen avisa "editor desconhecido". O
+[SignPath Foundation](https://signpath.org) oferece certificado gratuito a projetos de código
+aberto. O pedido é feito pelo responsável do projeto, em <https://signpath.org/apply.html>, que é a
+fonte oficial dos requisitos (podem mudar). Pelo que se sabe, o que o Velum precisa ter:
+
+- [x] Licença de código aberto aprovada pela OSI (GPL-3.0) e repositório público
+- [x] Build automatizado e rastreável até o código (workflow `release.yml`)
+- [x] Versão já publicada (v0.5.0) e projeto mantido
+- [x] Sem telemetria (declarado no README)
+- [ ] Autenticação em dois fatores na conta do GitHub e na do SignPath, para quem acessa
+- [ ] Página com a **política de assinatura** (papéis da equipe e política de privacidade),
+  publicada no repositório e linkada no README; só escrever depois de pedir, porque ela cita o
+  SignPath
+- [ ] Depois da aprovação: integrar o workflow à assinatura do SignPath, manter o aviso de
+  atribuição exigido nas releases assinadas e atualizar o README (o aviso do SmartScreen some
+  gradualmente, conforme a reputação do certificado)

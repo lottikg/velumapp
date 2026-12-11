@@ -258,3 +258,18 @@ vários discos mostram *Disco 1*, *Disco 2*. Na playlist vale a ordem dela.
 2. Com um filme em reprodução, adicionar conteúdo: ao voltar para a lista, ele já está lá.
 3. Deixar o app minimizado por mais de 30 s e voltar: as listas se atualizam.
 4. Parar e iniciar o Jellyfin: o app volta a ouvir sozinho.
+
+## Capturas de tela para a documentação
+
+`scripts/frame-screenshot.py` coloca a captura em um cartão com a mesma margem nos quatro lados,
+degradê nas cores do Velum, cantos arredondados e sombra suave, para que todas tenham o mesmo
+visual.
+
+1. Com o Velum no tema escuro e a janela em ~1280×800, capture a **janela** no Recortes do
+   Windows 11 (`Win+Shift+S`, modo janela), que mantém os cantos arredondados como transparência.
+2. Instale o Pillow uma vez: `pip install pillow`.
+3. Rode `python scripts/frame-screenshot.py janela.png -o docs/screenshots/inicio.webp`.
+
+Opções: `--margin` (fração da largura, padrão 0,06), `--radius` (para capturas de cantos retos),
+`--no-shadow` e `--width` (largura final). Antes de publicar, confira se a imagem não mostra o
+endereço do servidor nem dados pessoais.
