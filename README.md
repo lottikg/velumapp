@@ -44,6 +44,27 @@ Aplicativos**, se ligado, bloqueia o app.
 O app avisa quando há uma versão nova e só atualiza com a sua confirmação. Para isso, consulta
 o GitHub ao abrir. Não há telemetria.
 
+## Privacidade
+
+O Velum não tem telemetria, não coleta dados e só fala com o seu servidor Jellyfin, com o GitHub
+(para avisar de versões novas) e, quando você transmite para a TV, com a TV. Detalhes em
+[PRIVACY.md](docs/PRIVACY.md).
+
+## Assinatura de código
+
+Os instaladores do Windows ainda **não são assinados**. O projeto planeja pedir o certificado
+gratuito do [SignPath Foundation](https://signpath.org) para projetos de código aberto; o pedido
+ainda não foi feito nem aprovado. Quando for, os instaladores assinados passarão a trazer esta
+atribuição: *Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).*
+
+Política prevista para os arquivos assinados:
+- Só são assinados instaladores gerados pelo workflow `release.yml` deste repositório, a partir de
+  uma tag na `main`. Nada é assinado a partir do computador de alguém.
+- O responsável pelo projeto é [@lottikg](https://github.com/lottikg), que cumpre os papéis de
+  autor, revisor e aprovador das assinaturas. Se a equipe crescer, esta lista será atualizada.
+- O app não coleta nem envia dados do usuário (ver [PRIVACY.md](docs/PRIVACY.md)).
+
 ## English
 
 Unofficial desktop client for Jellyfin servers, with a music player, offline downloads and Google
@@ -65,6 +86,7 @@ bun run tauri dev
 | [ROADMAP.md](docs/ROADMAP.md) | Fases, pendências e riscos |
 | [PLATFORMS.md](docs/PLATFORMS.md) | Plano para Android, iOS e TVs |
 | [RECEIVER.md](docs/RECEIVER.md) | Receptor próprio do Chromecast |
+| [PRIVACY.md](docs/PRIVACY.md) | Privacidade: o que o app envia e guarda |
 | [DEVELOPMENT.md](docs/DEVELOPMENT.md) | Ambiente, comandos e testes |
 | [RELEASE.md](docs/RELEASE.md) | Como publicar uma versão |
 
