@@ -105,8 +105,7 @@ export function chromecastProfile(): DeviceProfile {
         Context: "Streaming",
         MaxAudioChannels: "2",
         MinSegments: 1,
-        // Experiment: segments cut off keyframes may leave the audio out of sync after a seek.
-        BreakOnNonKeyFrames: false,
+        BreakOnNonKeyFrames: true,
       },
     ],
     CodecProfiles: [
