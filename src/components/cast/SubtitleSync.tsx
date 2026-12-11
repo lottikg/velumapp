@@ -2,23 +2,38 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { stepOffset } from "@/lib/cast/subtitleSync";
+import { isLoaded, stepOffset } from "@/lib/cast/subtitleSync";
 import { useUiStore, type CastKind } from "@/lib/store/uiStore";
 
-/** Waits for the clicking to stop, as applying reloads the video. */
+/** Waits for the clicking to stop when applying means loading the video again. */
 const APPLY_AFTER_MS = 1200;
 
-export function SubtitleSync({ kind, onApply }: { kind: CastKind; onApply: () => void }) {
+/**
+ * `loaded` are the time shifts the device already has: moving among them takes effect at once,
+ * past them the video loads again.
+ */
+export function SubtitleSync({
+  kind,
+  loaded,
+  onApply,
+}: {
+  kind: CastKind;
+  loaded: number[];
+  onApply: (offset: number) => void;
+}) {
   const { t, i18n } = useTranslation();
   const saved = useUiStore((s) => s.castSubtitleOffset[kind]);
   const [value, setValue] = useState(saved);
 
   useEffect(() => {
     if (value === saved) return;
-    const timer = setTimeout(() => {
-      useUiStore.getState().setCastSubtitleOffset(kind, value);
-      onApply();
-    }, APPLY_AFTER_MS);
+    const timer = setTimeout(
+      () => {
+        useUiStore.getState().setCastSubtitleOffset(kind, value);
+        onApply(value);
+      },
+      isLoaded(loaded, value) ? 0 : APPLY_AFTER_MS,
+    );
     return () => clearTimeout(timer);
   }, [value]);
 

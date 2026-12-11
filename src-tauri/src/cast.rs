@@ -36,6 +36,8 @@ pub use session::{Command, State};
 
 const SERVICE: &str = "_googlecast._tcp.local.";
 const SEARCH_FOR: Duration = Duration::from_secs(3);
+/// Wait after ending a receiver app before launching a different one.
+const SWITCH_GRACE: Duration = Duration::from_millis(2000);
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Device {
@@ -318,8 +320,13 @@ impl Cast {
         {
             return Some(previous);
         }
-        let _ = previous.commands.send(Command::Stop).await;
-        let _ = tokio::time::timeout(Duration::from_secs(3), previous.commands.closed()).await;
+        if !previous.commands.is_closed() {
+            let _ = previous.commands.send(Command::Stop).await;
+            let _ = tokio::time::timeout(Duration::from_secs(3), previous.commands.closed()).await;
+            // The device is still shutting the old app down: launching another
+            // right away fails with LAUNCH_ERROR SYSTEM_ERROR.
+            tokio::time::sleep(SWITCH_GRACE).await;
+        }
         None
     }
 

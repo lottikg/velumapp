@@ -188,16 +188,33 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
 - O computador precisa ficar ligado com o Velum aberto.
 - **Modo conectado:** com um aparelho escolhido (`castStore`), reproduzir envia para a TV e o
   player local não abre. A tela `/remote` é o controle remoto; ao navegar, fica um mini controle.
-- **Legendas:** todas vão como faixas WebVTT na carga e são trocadas sem recarregar. A
-  aparência é convertida para o `TextTrackStyle` do protocolo (a posição não tem equivalente).
+- **Legendas:** só a legenda em uso vai como faixa WebVTT na carga: o aparelho baixa todas as
+  faixas declaradas antes de começar, e um filme pode ter dezenas. Desligar é um comando; outra
+  legenda é uma nova carga, como o áudio. A aparência é convertida para o `TextTrackStyle` do
+  protocolo (a posição não tem equivalente).
 - **Áudio:** trocar de faixa pede outro stream ao servidor e substitui o vídeo na mesma sessão,
   na mesma posição.
 - **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
   e créditos quando o pulo automático está ligado.
+- **Áudio em filme convertido:** o HLS com o vídeo copiado do arquivo (caso típico de um mkv
+  H.264) chega ao Chromecast com o áudio cerca de 1 s fora de sincronia, igual do início, ao
+  retomar do meio e ao recarregar. Não adiantou cortar os segmentos só em keyframes
+  (`BreakOnNonKeyFrames: false`); funcionou pedir ao servidor que refaça o vídeo
+  (`AllowVideoStreamCopy=false` no caminho do stream, em `prepare.ts`). O custo é que todo filme
+  convertido recodifica o vídeo no servidor; o arquivo original não é afetado. Alternativa mais
+  leve, ainda não testada: segmentos fMP4 em vez de TS, mantendo a cópia (ver o ROADMAP).
 - **Sincronia:** o Chromecast mostrou as legendas com cerca de 2 s de atraso, de causa ainda
-  não identificada. O controle remoto tem um ajuste manual, salvo separadamente para arquivo
-  original e convertido; o relay reescreve os tempos do WebVTT (`cast/vtt.rs`) e o vídeo é
-  recarregado no mesmo ponto.
+  não confirmada (talvez o mesmo deslocamento de áudio do item acima). O controle remoto tem um ajuste manual (passo de 0,2 s, até 10 s), salvo
+  separadamente para arquivo original e convertido; o relay reescreve os tempos do WebVTT
+  (`cast/vtt.rs`). A legenda em uso é declarada na carga em 11 deslocamentos, 5 passos para cada
+  lado do valor salvo (`variantOffsets`), cada um com seu número de faixa (`variantId`, derivado
+  da legenda e do deslocamento). Ajustar dentro dessa janela é só trocar a faixa ativa
+  (`EDIT_TRACKS_INFO`), sem recarregar; passar dela carrega de novo, no mesmo ponto, com a
+  janela recentrada. Isso vale só para arquivo original: num filme convertido (HLS) a troca de
+  faixa faz o aparelho recarregar o stream e o áudio volta fora de sincronia, então ali só o
+  deslocamento em uso é declarado e cada ajuste carrega de novo (após 1,2 s sem cliques). O relay guarda uma cópia do arquivo da legenda (`Shared.subtitles`) e busca
+  no servidor uma vez, não uma por deslocamento. Um receptor próprio, que moveria os tempos no
+  aparelho, deixou de ser opção para filmes (ver [RECEIVER.md](RECEIVER.md)).
 - **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
 - Downloads ainda não podem ser transmitidos.
 

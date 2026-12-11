@@ -70,13 +70,23 @@ Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 
 ### Melhorias futuras do cast
 
-- [ ] Ajustar a sincronia da legenda **sem interromper o filme** (ver abaixo)
+- [x] Ajustar a sincronia da legenda **sem interromper o filme** (validado na TV; em filme convertido cada ajuste recarrega)
+- [x] Áudio fora de sincronia em filme convertido: o servidor refaz o vídeo em vez de copiá-lo
+- [ ] Reduzir o custo no servidor: testar HLS com segmentos fMP4 mantendo a cópia do vídeo
+- [ ] Rever, com o áudio corrigido, se o atraso das legendas ainda existe
 - [ ] Descobrir a causa do atraso das legendas, para dispensar o ajuste manual
 - [ ] Transmitir filmes baixados
 
 #### Sincronia sem interromper o filme
 
-Hoje cada ajuste recarrega o vídeo. A lista de faixas é fixada na carga, mas trocar a faixa
+**Feito pelo caminho A** (variantes pré-declaradas; o B deixou de existir para filmes, que usam o
+receptor genérico). A legenda em uso vai em 11 deslocamentos (±1 s ao redor do valor salvo, de 0,2
+em 0,2 s); dentro dessa janela o ajuste troca a faixa ativa sem recarregar, e fora dela carrega de
+novo com a janela recentrada. Só para arquivo original: em filme convertido (HLS) a troca de faixa
+recarrega o stream no aparelho e o áudio sai de sincronia, então cada ajuste carrega de novo. Detalhes em [ARCHITECTURE.md](ARCHITECTURE.md). A análise abaixo é a
+original.
+
+Antes, cada ajuste recarregava o vídeo. A lista de faixas é fixada na carga, mas trocar a faixa
 ativa (`EDIT_TRACKS_INFO`) não exige recarregar.
 
 | Caminho | Como funciona | Custo e riscos |
