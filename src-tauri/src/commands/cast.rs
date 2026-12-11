@@ -5,6 +5,7 @@ use tauri::State;
 use crate::{
     cast::{Cast, Command, Device, Media, Music, Subtitle},
     config::ConfigStore,
+    downloads::Shared as Downloads,
     error::{Error, ErrorKind, Result},
 };
 
@@ -48,6 +49,9 @@ pub struct CastRequest {
     text_style: Value,
     /// Present when casting a song.
     music: Option<CastMusic>,
+    /// Present when casting a download: the paths are then names of its files.
+    #[serde(default)]
+    download_id: Option<String>,
 }
 
 /// What the device is told it is receiving.
@@ -103,6 +107,7 @@ pub async fn cast_connect(
 pub async fn cast_play(
     store: State<'_, ConfigStore>,
     cast: State<'_, Cast>,
+    downloads: State<'_, Downloads>,
     server_id: String,
     user_id: String,
     device_id: String,
@@ -117,6 +122,11 @@ pub async fn cast_play(
     {
         return Err(Error::new(ErrorKind::InvalidUrl, "invalid path"));
     }
+    // A download is read from the disk: the webview names it, never a folder.
+    let folder = match &request.download_id {
+        Some(id) => Some(downloads.playable_folder(id)?),
+        None => None,
+    };
     let upstream = upstream_for(&store, &server_id, &user_id).await?;
     let content_type = content_type(
         request.hls,
@@ -148,9 +158,12 @@ pub async fn cast_play(
             album: m.album,
             cover: m.cover,
         }),
+        folder: folder.clone(),
     };
     let server = upstream.clone();
-    let transcoding = request.play_session_id.filter(|_| request.hls);
+    let transcoding = request
+        .play_session_id
+        .filter(|_| request.hls && folder.is_none());
     let release = Box::pin(async move {
         if let Some(session) = transcoding {
             let _ = stop_encoding(&server, &session).await;

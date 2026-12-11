@@ -276,14 +276,22 @@ fn byte_range(header: Option<&str>, length: u64) -> std::result::Result<Option<(
     }
 }
 
-/// Serves one file of a download folder, with range support so it can be sought.
-async fn file(folder: &Path, name: &str, method: &Method, headers: &HeaderMap) -> Response {
-    // A bare file name: nothing that could leave the folder.
-    let plain = !name.starts_with('.')
+/// A bare file name: nothing that could leave the folder.
+pub(crate) fn is_plain_name(name: &str) -> bool {
+    !name.starts_with('.')
         && name
             .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c));
-    if !plain {
+            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
+}
+
+/// Serves one file of a download folder, with range support so it can be sought.
+pub(crate) async fn file(
+    folder: &Path,
+    name: &str,
+    method: &Method,
+    headers: &HeaderMap,
+) -> Response {
+    if !is_plain_name(name) {
         return reply(StatusCode::FORBIDDEN);
     }
     let content_type = match name.rsplit_once('.').map(|(_, extension)| extension) {

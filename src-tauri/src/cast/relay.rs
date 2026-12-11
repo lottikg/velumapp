@@ -8,6 +8,7 @@
 use std::{
     collections::HashMap,
     net::{IpAddr, SocketAddr, TcpListener},
+    path::PathBuf,
     sync::{
         Arc, Mutex, RwLock,
         atomic::{AtomicBool, Ordering},
@@ -38,6 +39,8 @@ pub struct Target {
     pub media_source_id: String,
     /// Server path of a cover image the device may also fetch.
     pub cover: Option<String>,
+    /// Folder of a download: its files are served from the disk, and the server is not asked.
+    pub folder: Option<PathBuf>,
 }
 
 struct Shared {
@@ -156,6 +159,31 @@ fn shifted(bytes: &Bytes, offset: i64) -> Response {
     response
 }
 
+/// One file of a download, with its subtitle times moved if asked.
+async fn from_disk(
+    folder: &std::path::Path,
+    name: &str,
+    shift: Option<i64>,
+    method: &Method,
+    headers: &HeaderMap,
+) -> Response {
+    let subtitle = name.ends_with(".vtt");
+    match shift {
+        Some(offset) if subtitle && *method == Method::GET => {
+            // Only a bare name, as `stream::file` requires.
+            if !stream::is_plain_name(name) {
+                return reply(StatusCode::FORBIDDEN);
+            }
+            match tokio::fs::read(folder.join(name)).await {
+                Ok(bytes) if bytes.len() <= MAX_SUBTITLES => shifted(&Bytes::from(bytes), offset),
+                Ok(_) => reply(StatusCode::PAYLOAD_TOO_LARGE),
+                Err(_) => reply(StatusCode::NOT_FOUND),
+            }
+        }
+        _ => stream::file(folder, name, method, headers).await,
+    }
+}
+
 /// The cover of the song being cast: one exact path, nothing around it.
 fn cover_url(base: &str, cover: Option<&str>, path: &str, query: Option<&str>) -> Option<Url> {
     let cover_path = cover?.split('?').next()?;
@@ -213,6 +241,9 @@ async fn handle(
         Method::GET | Method::HEAD => {
             let target = shared.target.read().expect("target lock").clone();
             let (query, shift) = split_shift(uri.query());
+            if let Some(folder) = &target.folder {
+                return cors(from_disk(folder, rest, shift, &method, &headers).await);
+            }
             let path = format!("/{rest}");
             let cover = cover_url(
                 &target.upstream.base_url,
@@ -374,6 +405,7 @@ mod tests {
                 item_id: ITEM.into(),
                 media_source_id: "src1".into(),
                 cover: None,
+                folder: None,
             };
             Relay::start(here, device.parse().unwrap(), target).unwrap()
         };
@@ -398,6 +430,7 @@ mod tests {
             item_id: "ffff".into(),
             media_source_id: "src2".into(),
             cover: None,
+            folder: None,
         });
         assert_eq!(
             status(format!("{}/videos/{ITEM}/stream", relay.base_url)).await,
@@ -409,6 +442,73 @@ mod tests {
             status(format!("{}/videos/{ITEM}/stream", other.base_url)).await,
             403
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_download_is_served_from_its_folder_and_nothing_else() {
+        let folder = std::env::temp_dir().join(format!("velum-relay-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("video.mp4"), b"0123456789").unwrap();
+        std::fs::write(
+            folder.join("sub-2.vtt"),
+            "WEBVTT\n\n00:00:10.000 --> 00:00:12.000\nHello\n",
+        )
+        .unwrap();
+        std::fs::write(folder.join(".secret"), b"x").unwrap();
+        let relay = Relay::start(
+            "127.0.0.1".parse().unwrap(),
+            "127.0.0.1".parse().unwrap(),
+            Target {
+                // Nothing is asked of the server: its address leads nowhere.
+                upstream: Upstream {
+                    base_url: "http://127.0.0.1:9".into(),
+                    allow_invalid_certs: false,
+                    device_id: "dev".into(),
+                    token: "sekret".into(),
+                },
+                item_id: ITEM.into(),
+                media_source_id: "src1".into(),
+                cover: None,
+                folder: Some(folder.clone()),
+            },
+        )
+        .unwrap();
+        let client = reqwest::Client::new();
+
+        let part = client
+            .get(format!("{}/video.mp4", relay.base_url))
+            .header("Range", "bytes=2-5")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(part.status(), 206);
+        assert_eq!(part.text().await.unwrap(), "2345");
+
+        let moved = client
+            .get(format!("{}/sub-2.vtt?velumShiftMs=1000", relay.base_url))
+            .send()
+            .await
+            .unwrap()
+            .text()
+            .await
+            .unwrap();
+        assert!(moved.contains("00:00:11.000 --> 00:00:13.000"), "{moved}");
+
+        for (path, expected) in [
+            ("/missing.mp4", 404),
+            ("/.secret", 403),
+            ("/a/video.mp4", 403),
+            ("/Videos/other/stream", 403),
+        ] {
+            let status = client
+                .get(format!("{}{path}", relay.base_url))
+                .send()
+                .await
+                .unwrap()
+                .status();
+            assert_eq!(status, expected, "{path}");
+        }
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     #[tokio::test(flavor = "multi_thread")]
@@ -438,6 +538,7 @@ mod tests {
             item_id: ITEM.into(),
             media_source_id: "src1".into(),
             cover: None,
+            folder: None,
         };
         let relay = Relay::start(
             "127.0.0.1".parse().unwrap(),
@@ -471,6 +572,7 @@ mod tests {
             item_id: ITEM.into(),
             media_source_id: "src1".into(),
             cover: None,
+            folder: None,
         });
         let url = format!(
             "{}/Videos/{ITEM}/src1/Subtitles/2/0/Stream.vtt?velumShiftMs=0",

@@ -79,6 +79,8 @@ pub struct Media {
     pub active_subtitle: Option<u32>,
     pub text_style: Value,
     pub music: Option<Music>,
+    /// Folder of a download, when the files come from the disk.
+    pub folder: Option<std::path::PathBuf>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -347,6 +349,7 @@ impl Cast {
             item_id: String::new(),
             media_source_id: String::new(),
             cover: None,
+            folder: None,
         };
         self.open(
             device,
@@ -372,6 +375,7 @@ impl Cast {
             item_id: media.item_id.clone(),
             media_source_id: media.media_source_id.clone(),
             cover: media.music.as_ref().and_then(|m| m.cover.clone()),
+            folder: media.folder.clone(),
         };
 
         let wanted = session::receiver_for(media.music.is_some());
