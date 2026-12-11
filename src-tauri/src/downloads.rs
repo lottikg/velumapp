@@ -91,6 +91,9 @@ pub struct NewDownload {
     /// Present for a song: it is kept under its artist and album.
     #[serde(default)]
     pub music: Option<Music>,
+    /// Converted by the server for the Chromecast, not for this app's player.
+    #[serde(default)]
+    pub for_tv: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -131,6 +134,9 @@ pub struct Download {
     /// When it was last heard, in Unix milliseconds.
     #[serde(default)]
     pub last_played_at: u64,
+    /// A converted version made for the Chromecast (see `NewDownload::for_tv`).
+    #[serde(default)]
+    pub for_tv: bool,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -452,6 +458,7 @@ impl Downloads {
                 created_at: now(),
                 pending_plays: 0,
                 last_played_at: 0,
+                for_tv: new.for_tv && new.kind == Kind::Converted,
             };
             state.library.items.push(download.clone());
             self.save(&state.library)?;

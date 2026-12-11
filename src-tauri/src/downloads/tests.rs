@@ -119,6 +119,7 @@ fn request(kind: Kind, path: &str) -> NewDownload {
         position_ticks: 0,
         played: false,
         music: None,
+        for_tv: false,
     }
 }
 
@@ -497,4 +498,31 @@ fn removing_an_account_deletes_or_keeps_its_downloads() {
     assert_eq!(downloads.count("srv", None), 0);
     assert!(ids.iter().all(|d| !d.folder.exists()));
     fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_version_for_the_tv_is_a_converted_one_and_old_records_are_not() {
+    let downloads = queue(&temp());
+    let tv = NewDownload {
+        for_tv: true,
+        ..request(
+            Kind::Converted,
+            "/videos/abc/main.m3u8?AllowVideoStreamCopy=false",
+        )
+    };
+    assert!(downloads.add("srv", "ana", tv).unwrap().for_tv);
+
+    // Only a converted download can be one: an original is the file as it is.
+    let original = NewDownload {
+        item_id: "def".into(),
+        for_tv: true,
+        ..request(Kind::Original, ORIGINAL)
+    };
+    assert!(!downloads.add("srv", "ana", original).unwrap().for_tv);
+
+    // Records saved before this existed lack the field.
+    let mut saved = serde_json::to_value(downloads.list("srv", "ana")[0].clone()).unwrap();
+    saved.as_object_mut().unwrap().remove("forTv");
+    let old: Download = serde_json::from_value(saved).unwrap();
+    assert!(!old.for_tv);
 }

@@ -78,9 +78,12 @@ Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 - [x] **Transmitir filmes baixados, etapa 1:** só o arquivo original que o Chromecast toca como está
       (MP4 H.264 8 bits até 1080p com AAC/MP3, ou WebM VP8), servido do disco pelo relay. Os demais
       têm o botão desabilitado, com o motivo (falta validar na TV)
-- [ ] **Transmitir filmes baixados, etapa 2:** opção "Baixar para TV", em que o servidor converte
-      com o perfil do Chromecast (vídeo refeito, ver acima) já no download e o relay serve esses
-      segmentos HLS do disco. Não exige conversor no app
+- [x] **Transmitir filmes baixados, etapa 2:** opção "Para ver em: TV (Chromecast)" no diálogo de
+      download. Se o original não serve, o servidor converte com o perfil do Chromecast (vídeo
+      refeito, até 20 Mbps) e o relay serve esses segmentos HLS do disco; não exige conversor no
+      app. Também toca no player do app (falta validar na TV)
+- [x] Aviso de tamanho no diálogo de download: a versão convertida pode ficar bem maior que o
+      original (um episódio de 1,3 GB virou 3,3 GB), com estimativa quando o servidor informa o bitrate
 - [ ] Transmitir download sem sessão (servidor fora do ar, tela offline): hoje o cast só existe
       com a sessão aberta
 
@@ -168,3 +171,18 @@ NFC (celular) e a TCL Google TV. Para iOS será preciso um Mac, a ser definido.
 - [ ] Barra de título: nativa hoje; decidir se haverá `WindowControls` customizado
 - [x] CI com build para Windows e Linux
 - [x] Dividir o bundle JavaScript: telas carregadas sob demanda, motor de animação adiado e bibliotecas em arquivos próprios; ver [ARCHITECTURE.md](ARCHITECTURE.md#bundle-javascript)
+
+## Depois da v0.6.0: player nativo (mpv)
+
+O player usa o `<video>` do WebView2, que só toca os codecs do Windows: Dolby Digital (AC3/E-AC3)
+e, sem codec extra, HEVC não passam, e o servidor converte. Numa série de 1,3 GB isso gerou um
+download de 3,3 GB (vídeo recodificado em H.264). Um player nativo (**libmpv**) tocaria o
+original com qualquer codec (HEVC, AC3, DTS, mkv), e os downloads seriam sempre o arquivo
+original. Custos a pesar antes de decidir:
+
+- empacotar o libmpv no instalador (tamanho e licença LGPL);
+- desenhar o vídeo dentro da janela do Tauri, que é a parte difícil;
+- manter o player atual de qualquer forma (Linux e casos sem libmpv).
+
+Sem decisão ainda; avaliar com um protótipo curto, só no Windows.
+

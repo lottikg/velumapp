@@ -226,7 +226,14 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
   escolher, e a legenda é trocada pelas 11 variantes, como num original. O progresso vai para o
   registro local (`createLocalReporter`) e a sincronização existente o leva ao servidor. Exige a
   sessão aberta, porque o cast vive nela (o botão fica em *Mídias Baixadas* e no player local).
-- A etapa 2 (baixar já convertido para a TV) está no [ROADMAP](ROADMAP.md).
+- **Baixar para TV:** no diálogo de download, "Para ver em: TV (Chromecast)" pede ao servidor o
+  perfil do Chromecast (`chromecastProfile`): se o original já serve, é baixado como está; senão,
+  o servidor converte com o vídeo refeito (`AllowVideoStreamCopy=false`, até 20 Mbps) e o app salva
+  os segmentos como nos demais convertidos, marcando `forTv`. Esse download é transmitido do
+  disco como HLS (`index.m3u8` e os `.ts`, nomes simples) e também toca no player do app. Como
+  em qualquer HLS, a troca de faixa recarrega o stream com o áudio defasado, então só o
+  deslocamento da legenda em uso é declarado e cada ajuste carrega de novo. O diálogo estima o
+  tamanho do convertido (bitrates do servidor × duração) e avisa que pode superar o original.
 
 ## Atualizações
 

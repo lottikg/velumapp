@@ -254,7 +254,12 @@
     "originalHint": "Mesma qualidade do servidor.",
     "converted_one": "Versão convertida",
     "converted_other": "{{count}} versões convertidas",
-    "convertedHint": "O servidor prepara o vídeo apenas com o áudio escolhido. Demora mais e pode reduzir a qualidade.",
+    "convertedHint": "O servidor prepara o vídeo apenas com o áudio escolhido. Demora mais, pode reduzir a qualidade e o arquivo pode ficar bem maior que o original.",
+    "estimate": "Tamanho estimado: até cerca de {{size}}.",
+    "target": "Para ver em",
+    "targetComputer": "Este computador",
+    "targetTv": "TV (Chromecast)",
+    "targetTvHint": "Se o arquivo original não serve para o Chromecast, o servidor prepara uma versão para ele (vídeo refeito, até 20 Mbps), que também toca aqui. Assim dá para transmitir sem depender do servidor.",
     "pause": "Pausar",
     "resume": "Retomar",
     "cancel": "Cancelar download",
@@ -267,7 +272,8 @@
     "changeFolder": "Alterar",
     "kind": {
       "original": "Original",
-      "converted": "Convertido"
+      "converted": "Convertido",
+      "tv": "Convertido para TV"
     },
     "status": {
       "queued": "Aguardando",

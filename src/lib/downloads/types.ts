@@ -65,6 +65,8 @@ export interface NewDownload {
   positionTicks: number;
   played: boolean;
   music?: MusicInfo;
+  /** Converted for the Chromecast (the video made again), not for this app's player. */
+  forTv?: boolean;
 }
 
 export interface Download {
@@ -92,4 +94,6 @@ export interface Download {
   /** Plays of a song heard from the disk, not yet told to the server. */
   pendingPlays: number;
   lastPlayedAt: number;
+  /** A converted version made for the Chromecast. */
+  forTv: boolean;
 }

@@ -89,4 +89,20 @@ describe("casting a download", () => {
     expect(request.activeSubtitle).toBeNull();
     expect(media.subtitleOffsets).toEqual([]);
   });
+
+  it("casts a version the server made for the Chromecast, as a playlist", () => {
+    const tv = film({ kind: "converted", forTv: true, videoFile: "index.m3u8" });
+    expect(castProblem(tv)).toBeNull();
+    const { request, media } = prepareDownloadCast(
+      tv,
+      { subtitleIndex: 2 },
+      DEFAULT_SUBTITLE_STYLE,
+      { direct: 0, converted: 0.2 },
+    );
+    expect(request).toMatchObject({ path: "/index.m3u8", hls: true, container: null });
+    // Changing the track reloads an HLS stream with the audio out of sync: one shift only.
+    expect(request.subtitles).toHaveLength(1);
+    expect(media.method).toBe("Transcode");
+  });
 });
+

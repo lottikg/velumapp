@@ -22,7 +22,14 @@ import {
 import { useSession } from "@/hooks/useQuery";
 import { startDownload } from "@/lib/downloads/commands";
 import { formatBytes } from "@/lib/downloads/format";
-import { byIndex, byLanguage, planDownload, toRequest, type Plan } from "@/lib/downloads/plan";
+import {
+  byIndex,
+  byLanguage,
+  estimateSize,
+  planDownload,
+  toRequest,
+  type Plan,
+} from "@/lib/downloads/plan";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 
 interface Props {
@@ -39,6 +46,8 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
   const season = itemIds.length > 1;
   // A track number for one item, a language for a season.
   const [audio, setAudio] = useState<string>();
+  // What the converted version is made for: this app's player or the Chromecast.
+  const [target, setTarget] = useState<"computer" | "tv">("computer");
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [done, setDone] = useState(0);
   const [error, setError] = useState<AppError | null>(null);
@@ -58,7 +67,7 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
         const next: Plan[] = [];
         // One at a time, to be gentle with the server.
         for (const id of itemIds) {
-          next.push(await planDownload(context, id, choose));
+          next.push(await planDownload(context, id, choose, target === "tv"));
           if (cancelled) return;
           setDone(next.length);
         }
@@ -71,7 +80,7 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
       cancelled = true;
     };
     // The ids do not change while the dialog is open.
-  }, [audio, attempt]);
+  }, [audio, target, attempt]);
 
   // Options stay visible while a new choice is being checked.
   const [first, setFirst] = useState<Plan | null>(null);
@@ -96,6 +105,11 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
   const originals = plans?.filter((p) => p.kind === "original") ?? [];
   const converted = (plans?.length ?? 0) - originals.length;
   const size = originals.reduce((sum, p) => sum + (p.playback.source.Size ?? 0), 0);
+  const estimates = (plans ?? []).filter((p) => p.kind === "converted").map(estimateSize);
+  // Only when the server said it for every one of them.
+  const estimate = estimates.every((e) => e !== null)
+    ? estimates.reduce((sum: number, e) => sum + (e ?? 0), 0)
+    : 0;
 
   const confirm = async () => {
     if (!plans) return;
@@ -138,6 +152,22 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
           </div>
         )}
 
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="download-target">{t("downloads.target")}</Label>
+          <Select value={target} onValueChange={(v) => setTarget(v as "computer" | "tv")}>
+            <SelectTrigger id="download-target" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="computer">{t("downloads.targetComputer")}</SelectItem>
+              <SelectItem value="tv">{t("downloads.targetTv")}</SelectItem>
+            </SelectContent>
+          </Select>
+          {target === "tv" && (
+            <p className="text-xs text-muted-foreground">{t("downloads.targetTvHint")}</p>
+          )}
+        </div>
+
         {error ? (
           <ErrorAlert error={error} onRetry={() => setAttempt((n) => n + 1)} />
         ) : plans ? (
@@ -153,6 +183,11 @@ export function DownloadDialog({ itemIds, title, onClose }: Props) {
               <li>
                 <strong>{t("downloads.converted", { count: converted })}</strong>
                 <p className="text-muted-foreground">{t("downloads.convertedHint")}</p>
+                {estimate > 0 && (
+                  <p className="text-muted-foreground">
+                    {t("downloads.estimate", { size: formatBytes(estimate, i18n.language) })}
+                  </p>
+                )}
               </li>
             )}
           </ul>

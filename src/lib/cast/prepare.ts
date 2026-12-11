@@ -2,7 +2,7 @@
 import { chromecastProfile } from "@/lib/jellyfin/deviceProfile";
 import { backdropRef, posterRef, type ImageRef } from "@/lib/jellyfin/images";
 import { fetchItem, type Context } from "@/lib/jellyfin/items";
-import { audioTracks, requestPlayback, type AudioTrack } from "@/lib/jellyfin/playback";
+import { audioTracks, remakingVideo, requestPlayback, type AudioTrack } from "@/lib/jellyfin/playback";
 import type { PlayMethod } from "@/lib/jellyfin/playback";
 import { fetchSegments, type Segment } from "@/lib/jellyfin/segments";
 import type { CastKind } from "@/lib/store/uiStore";
@@ -117,9 +117,7 @@ export async function prepareCast(
       itemId,
       mediaSourceId,
       playSessionId: playback.playSessionId,
-      // The server makes the video again instead of copying it: a copied one reaches the Chromecast
-      // with the audio about a second out of sync (see docs/ARCHITECTURE.md).
-      path: playback.hls ? `${playback.path}&AllowVideoStreamCopy=false` : playback.path,
+      path: playback.hls ? remakingVideo(playback.path) : playback.path,
       hls: playback.hls,
       container: playback.source.Container ?? null,
       title,

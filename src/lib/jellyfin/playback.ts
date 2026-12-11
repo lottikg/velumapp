@@ -105,6 +105,13 @@ export function choosePlayback(
   };
 }
 
+/**
+ * Asks for the video to be made again and not copied from the file: a copied one reaches the
+ * Chromecast with the audio about a second out of sync (see docs/ARCHITECTURE.md).
+ */
+export const remakingVideo = (path: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}AllowVideoStreamCopy=false`;
+
 interface PlaybackOptions {
   startTicks: number;
   directPlay: boolean;

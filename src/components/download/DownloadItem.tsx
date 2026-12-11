@@ -38,7 +38,7 @@ export function DownloadItem({ download, onPlay }: { download: Download; onPlay?
   };
 
   const details = [
-    song ? [song.artist, song.album].filter(Boolean).join(" · ") : t(`downloads.kind.${download.kind}`),
+    song ? [song.artist, song.album].filter(Boolean).join(" · ") : t(`downloads.kind.${download.forTv ? "tv" : download.kind}`),
     song ? song.format?.label : meta.audioLabel,
     download.played && t("downloads.watched"),
     completed

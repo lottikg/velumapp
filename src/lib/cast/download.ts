@@ -20,10 +20,13 @@ const extensionOf = (file: string) => file.split(".").pop()?.toLowerCase() ?? ""
 
 /**
  * The Chromecast plays what its profile (`chromecastProfile`) says: the file must already be
- * in that format, as nothing here converts it. `null` when it is.
+ * in that format, as nothing here converts it, unless the server made a version for it when it
+ * was downloaded. `null` when it can be cast.
  */
 export function castProblem(download: Download): CastProblem | null {
-  if (download.music || download.kind !== "original") return "notOriginal";
+  if (download.music) return "notOriginal";
+  // Made by the server for the Chromecast: nothing more to check.
+  if (download.kind === "converted") return download.forTv ? null : "notOriginal";
   const extension = extensionOf(download.videoFile);
   const webm = extension === "webm";
   if (!webm && extension !== "mp4" && extension !== "m4v") return "container";
@@ -54,11 +57,14 @@ export function prepareDownloadCast(
   style: SubtitleStyle,
   offsets: Record<CastKind, number>,
 ): { media: CastMedia; request: CastRequest } {
-  const kind: CastKind = "direct";
+  const hls = download.kind === "converted";
+  const kind: CastKind = hls ? "converted" : "direct";
   const savedOffset = offsets[kind];
   const subtitle = download.subtitles.find((s) => s.index === options.subtitleIndex && s.file);
   const subtitleIndex = subtitle?.index ?? null;
-  const subtitleOffsets = subtitle ? variantOffsets(savedOffset) : [];
+  // Switching tracks makes the device reload an HLS stream, with the audio out of sync: there
+  // only the shift in use is declared and adjusting it loads again.
+  const subtitleOffsets = !subtitle ? [] : hls ? [savedOffset] : variantOffsets(savedOffset);
   const startSeconds = options.startSeconds ?? download.positionTicks / TICKS_PER_SECOND;
   const loadId = crypto.randomUUID();
   const title = downloadTitle(download.meta);
@@ -83,7 +89,7 @@ export function prepareDownloadCast(
       segments: download.meta.segments,
       mediaSourceId: download.mediaSourceId,
       playSessionId: null,
-      method: "DirectPlay",
+      method: hls ? "Transcode" : "DirectPlay",
       downloadId: download.id,
       posterSrc: posterUrl(download.id),
       played: download.played,
@@ -94,8 +100,8 @@ export function prepareDownloadCast(
       mediaSourceId: download.mediaSourceId,
       playSessionId: null,
       path: `/${download.videoFile}`,
-      hls: false,
-      container: webm ? "webm" : "mp4",
+      hls,
+      container: hls ? null : webm ? "webm" : "mp4",
       title,
       startSeconds,
       // As when casting from the server: only the one in use, in several time shifts.
