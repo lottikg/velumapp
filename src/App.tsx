@@ -1,5 +1,5 @@
 import { Download } from "lucide-react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { HashRouter, Link, Navigate, Route, Routes } from "react-router";
 import { CastController } from "@/components/cast/CastController";
@@ -15,20 +15,22 @@ import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/useDownloads";
 import { useAuthStore } from "@/lib/store/authStore";
 import { useServerStore } from "@/lib/store/serverStore";
-import Downloads from "@/pages/Downloads";
 import Home from "@/pages/Home";
-import Item from "@/pages/Item";
 import Login from "@/pages/Login";
-import Movies from "@/pages/Movies";
-import Music from "@/pages/Music";
-import Offline from "@/pages/Offline";
-import OfflinePlayer from "@/pages/OfflinePlayer";
-import Player from "@/pages/Player";
-import Remote from "@/pages/Remote";
-import Search from "@/pages/Search";
-import Settings from "@/pages/Settings";
 import Setup from "@/pages/Setup";
-import TvShows from "@/pages/TvShows";
+
+// Screens other than the first one load when first visited, keeping the start light.
+const Downloads = lazy(() => import("@/pages/Downloads"));
+const Item = lazy(() => import("@/pages/Item"));
+const Movies = lazy(() => import("@/pages/Movies"));
+const Music = lazy(() => import("@/pages/Music"));
+const Offline = lazy(() => import("@/pages/Offline"));
+const OfflinePlayer = lazy(() => import("@/pages/OfflinePlayer"));
+const Player = lazy(() => import("@/pages/Player"));
+const Remote = lazy(() => import("@/pages/Remote"));
+const Search = lazy(() => import("@/pages/Search"));
+const Settings = lazy(() => import("@/pages/Settings"));
+const TvShows = lazy(() => import("@/pages/TvShows"));
 
 /** Connection failure on startup or after switching: retry or pick another server. */
 function ConnectionError() {
@@ -87,6 +89,8 @@ function AppRoutes() {
     {status === "signedIn" && <LibraryWatcher />}
     {/* Also without the server, to play what was downloaded. */}
     {(status === "signedIn" || status === "error" || status === "offline") && <MusicEngine />}
+    {/* Local files: the wait is a few milliseconds, so there is nothing to show meanwhile. */}
+    <Suspense fallback={null}>
     <Routes>
       <Route path="/servers/new" element={<Setup />} />
       {status === "noServer" && <Route path="/setup" element={<Setup />} />}
@@ -130,6 +134,7 @@ function AppRoutes() {
       )}
       <Route path="*" element={<Navigate to={fallback} replace />} />
     </Routes>
+    </Suspense>
     </>
   );
 }
