@@ -61,13 +61,15 @@ export default function Remote() {
   // Asks for the stream again and continues from here.
   const reload = (audioIndex = media?.audioIndex ?? undefined, subtitleIndex?: number | null) => {
     // Read at call time: this may run from a timer.
-    const { media, status, play } = useCastStore.getState();
+    const { media, status, play, playDownload } = useCastStore.getState();
     if (!media) return;
-    void play(context, serverId, media.itemId, {
+    const options = {
       startSeconds: status?.currentTime ?? position,
       audioIndex,
       subtitleIndex: subtitleIndex === undefined ? media.subtitleIndex : subtitleIndex,
-    });
+    };
+    if (media.downloadId) void playDownload(context, serverId, media.downloadId, options);
+    else void play(context, serverId, media.itemId, options);
   };
   /** The device only has the track in use: turning it off is a command, another one is a new load. */
   const chooseSubtitle = (index: number | null) => {
@@ -150,9 +152,17 @@ export default function Remote() {
       </header>
 
       <main className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-2">
-        {media && (
-          <MediaImage image={media.poster} width={480} className="aspect-[2/3] w-28 shrink-0 rounded-lg border" />
-        )}
+        {media &&
+          (media.posterSrc ? (
+            <img
+              src={media.posterSrc}
+              alt=""
+              draggable={false}
+              className="aspect-[2/3] w-28 shrink-0 rounded-lg border object-cover"
+            />
+          ) : (
+            <MediaImage image={media.poster} width={480} className="aspect-[2/3] w-28 shrink-0 rounded-lg border" />
+          ))}
         <h1 className="text-center text-xl font-semibold">{media?.title}</h1>
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           {loading && !error && status?.state !== "failed" && (

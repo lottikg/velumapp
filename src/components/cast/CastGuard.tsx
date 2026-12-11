@@ -20,7 +20,7 @@ export function CastGuard({ children }: { children: ReactNode }) {
   return connected ? <SendToDevice /> : children;
 }
 
-/** Downloads cannot be cast yet, so watching one here means disconnecting. */
+/** Watching a download here means disconnecting; casting it is the download's own button. */
 export function OfflineCastGuard({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const navigate = useNavigate();

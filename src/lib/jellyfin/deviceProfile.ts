@@ -26,7 +26,7 @@ const AUDIO_PROBES = {
 
 const MAX_BITRATE = 120_000_000;
 /** Their Wi-Fi cannot keep up with much more. */
-const CAST_BITRATE = 20_000_000;
+export const CAST_BITRATE = 20_000_000;
 
 const supported = (probes: Record<string, string>, canPlay: CanPlay) =>
   Object.entries(probes)

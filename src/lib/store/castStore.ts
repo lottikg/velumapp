@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { castCommand, castPlay, type CastDevice, type CastStatus } from "@/lib/cast/commands";
+import { prepareDownloadCast } from "@/lib/cast/download";
+import { listDownloads } from "@/lib/downloads/commands";
 import { prepareCast, type CastMedia, type CastOptions } from "@/lib/cast/prepare";
 import { isLoaded, variantId } from "@/lib/cast/subtitleSync";
 import type { Context } from "@/lib/jellyfin/items";
@@ -27,6 +29,13 @@ interface CastStore {
     context: Context,
     serverId: string,
     itemId: string,
+    options?: CastOptions,
+  ) => Promise<void>;
+  /** Plays a downloaded film from the disk, whether or not the server answers. */
+  playDownload: (
+    context: Context,
+    serverId: string,
+    downloadId: string,
     options?: CastOptions,
   ) => Promise<void>;
   /** Plays a song on the device, replacing what it was doing. */
@@ -86,6 +95,33 @@ export const useCastStore = create<CastStore>()((set, get) => ({
       );
       if (current !== generation) return;
       // Set first, so the updates about this request find their description.
+      set({ media, status: null });
+      await castPlay(serverId, context.userId, device.id, request);
+      if (current === generation) set({ preparing: null });
+    } catch (error) {
+      if (current === generation) set({ preparing: null, error: toAppError(error) });
+    }
+  },
+
+  playDownload: async (context, serverId, downloadId, options = {}) => {
+    const { device } = get();
+    if (!device) return;
+    const current = ++generation;
+    useMusicStore.getState().pause();
+    set({ preparing: downloadId, track: null, error: null });
+    try {
+      const download = (await listDownloads(serverId, context.userId)).find(
+        (d) => d.id === downloadId,
+      );
+      if (!download) throw { kind: "notFound", message: downloadId };
+      const { subtitleStyle, castSubtitleOffset } = useUiStore.getState();
+      const { media, request } = prepareDownloadCast(
+        download,
+        options,
+        subtitleStyle,
+        castSubtitleOffset,
+      );
+      if (current !== generation) return;
       set({ media, status: null });
       await castPlay(serverId, context.userId, device.id, request);
       if (current === generation) set({ preparing: null });

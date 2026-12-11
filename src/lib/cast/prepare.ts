@@ -32,6 +32,12 @@ export interface CastMedia {
   mediaSourceId: string;
   playSessionId: string | null;
   method: PlayMethod;
+  /** Set when the video comes from a download, played from the disk. */
+  downloadId: string | null;
+  /** Poster of a download, which is on the disk and not on the server. */
+  posterSrc: string | null;
+  /** Whether a download was already watched, for its local progress. */
+  played: boolean;
 }
 
 export interface CastOptions {
@@ -102,6 +108,9 @@ export async function prepareCast(
       mediaSourceId,
       playSessionId: playback.playSessionId,
       method: playback.method,
+      downloadId: null,
+      posterSrc: null,
+      played: false,
     },
     request: {
       loadId,

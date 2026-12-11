@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { PlayerScreen } from "@/components/player/PlayerScreen";
+import { castProblem } from "@/lib/cast/download";
 import { useAccount } from "@/hooks/useDownloads";
 import type { ActivePlayback } from "@/hooks/usePlayer";
 import { listDownloads, openDownload } from "@/lib/downloads/commands";
@@ -8,6 +9,7 @@ import { downloadTitle } from "@/lib/downloads/format";
 import { createLocalReporter, pendingSaves } from "@/lib/downloads/progress";
 import type { Download } from "@/lib/downloads/types";
 import { closeStream } from "@/lib/jellyfin/playback";
+import { useAuthStore } from "@/lib/store/authStore";
 import { toAppError, type AppError } from "@/lib/utils/errors";
 
 function toPlayback(download: Download, baseUrl: string): ActivePlayback {
@@ -61,6 +63,8 @@ export default function OfflinePlayer() {
   }, [id, serverId, userId, attempt]);
 
   const download = loaded?.download;
+  // Casting needs the session, even if what is cast comes from the disk.
+  const signedIn = useAuthStore((s) => s.status === "signedIn");
   const report = useCallback(
     () => createLocalReporter(id, download?.meta.runtimeTicks ?? 0, download?.played ?? false),
     [id, download],
@@ -74,6 +78,7 @@ export default function OfflinePlayer() {
       error={error}
       onRetry={() => setAttempt((n) => n + 1)}
       segments={download?.meta.segments ?? []}
+      castDownloadId={signedIn && download && !castProblem(download) ? id : undefined}
       createReporter={report}
       onUnplayable={(detail) => setError({ kind: "unplayable", message: detail })}
     />

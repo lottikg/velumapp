@@ -73,9 +73,16 @@ Adiado: **DLNA/UPnP**, por não haver aparelho para validar.
 - [x] Ajustar a sincronia da legenda **sem interromper o filme** (validado na TV; em filme convertido cada ajuste recarrega)
 - [x] Áudio fora de sincronia em filme convertido: o servidor refaz o vídeo em vez de copiá-lo
 - [ ] Reduzir o custo no servidor: testar HLS com segmentos fMP4 mantendo a cópia do vídeo
-- [ ] Rever, com o áudio corrigido, se o atraso das legendas ainda existe
-- [ ] Descobrir a causa do atraso das legendas, para dispensar o ajuste manual
-- [ ] Transmitir filmes baixados
+- [x] Atraso das legendas: com o áudio corrigido ficou em cerca de +0,2 s num filme convertido, que o
+      ajuste manual (passo de 0,2 s) cobre; não vale investigar mais
+- [x] **Transmitir filmes baixados, etapa 1:** só o arquivo original que o Chromecast toca como está
+      (MP4 H.264 8 bits até 1080p com AAC/MP3, ou WebM VP8), servido do disco pelo relay. Os demais
+      têm o botão desabilitado, com o motivo (falta validar na TV)
+- [ ] **Transmitir filmes baixados, etapa 2:** opção "Baixar para TV", em que o servidor converte
+      com o perfil do Chromecast (vídeo refeito, ver acima) já no download e o relay serve esses
+      segmentos HLS do disco. Não exige conversor no app
+- [ ] Transmitir download sem sessão (servidor fora do ar, tela offline): hoje o cast só existe
+      com a sessão aberta
 
 #### Sincronia sem interromper o filme
 

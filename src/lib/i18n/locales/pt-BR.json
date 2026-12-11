@@ -309,7 +309,13 @@
     "remote": "Controle remoto",
     "browse": "Continuar navegando",
     "playOn": "Reproduzir em {{name}}",
-    "offlineBlocked": "Você está conectado a {{name}}. Por enquanto, os downloads só podem ser vistos neste computador.",
+    "offlineBlocked": "Você está conectado a {{name}}. Para ver este download aqui, desconecte; para vê-lo na TV, use o botão de transmitir do download, quando disponível.",
+    "downloadProblem": {
+      "notOriginal": "Este download foi convertido para o player do app e não pode ser transmitido",
+      "container": "O arquivo não está em MP4 nem WebM, que o Chromecast toca",
+      "video": "O vídeo não é compatível com o Chromecast (precisa de H.264 de 8 bits até 1080p, ou VP8)",
+      "audio": "O áudio baixado não é compatível com o Chromecast (precisa de AAC ou MP3 na faixa padrão)"
+    },
     "watchHere": "Desconectar e assistir aqui",
     "styleHint": "A TV aplica o que conseguir. A posição não se aplica.",
     "sync": "Sincronia da legenda",

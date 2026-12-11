@@ -48,6 +48,8 @@ export interface CastRequest {
   textStyle?: TextTrackStyle;
   /** Present when casting a song. */
   music?: { artist: string; album: string; cover: string | null };
+  /** Present when casting a download: the paths are then names of its files. */
+  downloadId?: string;
 }
 
 export type CastCommand =

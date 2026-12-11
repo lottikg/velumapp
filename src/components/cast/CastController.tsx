@@ -2,8 +2,9 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/hooks/useQuery";
 import { castCommand, castConnect, type CastStatus } from "@/lib/cast/commands";
+import { createLocalReporter } from "@/lib/downloads/progress";
 import { textTrackStyle } from "@/lib/cast/textStyle";
-import { createReporter, type PlayerState } from "@/lib/jellyfin/progress";
+import { createReporter, type PlayerState, type Reporter } from "@/lib/jellyfin/progress";
 import { segmentAt, type Segment } from "@/lib/jellyfin/segments";
 import { isActive, useCastStore } from "@/lib/store/castStore";
 import { markPlaybackStale } from "@/lib/store/queryCache";
@@ -47,7 +48,7 @@ export function CastController() {
 
   const tracking = useRef<{
     loadId: string;
-    reporter: ReturnType<typeof createReporter>;
+    reporter: Reporter;
     state: PlayerState;
     sentAt: number;
     paused: boolean;
@@ -76,12 +77,19 @@ export function CastController() {
     // Nothing is reported before the television actually plays.
     if (!tracking.current) {
       if (status.state !== "playing") return;
-      const reporter = createReporter(latest.current, {
-        itemId: media.itemId,
-        mediaSourceId: media.mediaSourceId,
-        playSessionId: media.playSessionId,
-        method: media.method,
-      });
+      // A download keeps its progress on the disk; it reaches the server when it can.
+      const reporter = media.downloadId
+        ? createLocalReporter(
+            media.downloadId,
+            media.runtimeSeconds * TICKS_PER_SECOND,
+            media.played,
+          )
+        : createReporter(latest.current, {
+            itemId: media.itemId,
+            mediaSourceId: media.mediaSourceId,
+            playSessionId: media.playSessionId,
+            method: media.method,
+          });
       tracking.current = { loadId: media.loadId, reporter, state, sentAt: 0, paused: false };
     }
     const current = tracking.current;

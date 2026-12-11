@@ -69,6 +69,8 @@ interface Props {
   onSelectAudio?: (index: number) => void;
   /** Item that can continue on a television; absent for downloads. */
   castItemId?: string;
+  /** A download that can continue on a television, from the disk. */
+  castDownloadId?: string;
 }
 
 /** The player itself, wherever the video comes from. */
@@ -333,9 +335,10 @@ export function PlayerScreen(props: Props) {
               onChange={(value) => setRate(Number(value))}
               onOpenChange={setMenuOpen}
             />
-            {props.castItemId && (
+            {(props.castItemId || props.castDownloadId) && (
               <PlayerCastButton
-                itemId={props.castItemId}
+                itemId={props.castItemId ?? ""}
+                downloadId={props.castDownloadId}
                 onOpenChange={setMenuOpen}
                 current={() => ({
                   // Before the video loads, where it was going to start.

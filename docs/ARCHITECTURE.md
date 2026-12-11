@@ -216,7 +216,17 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
   no servidor uma vez, não uma por deslocamento. Um receptor próprio, que moveria os tempos no
   aparelho, deixou de ser opção para filmes (ver [RECEIVER.md](RECEIVER.md)).
 - **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
-- Downloads ainda não podem ser transmitidos.
+- **Download:** o relay também serve a pasta de um download (`Target.folder`): só nomes simples,
+  com `Range`, e o deslocamento das legendas `sub-N.vtt` lido do disco (`from_disk`). A webview
+  informa o id do download (`downloadId` em `cast_play`) e o Rust resolve a pasta; o servidor não é
+  consultado. Só o **arquivo original** que o Chromecast toca como está é transmitido
+  (`castProblem`, em `lib/cast/download.ts`: MP4/M4V H.264 de 8 bits, nível até 4.1, até 1080p,
+  AAC/MP3 na faixa padrão, ou WebM VP8; até 20 Mbps). A versão convertida baixada foi feita para o
+  player do app (vídeo copiado, o caso do áudio defasado) e o app não converte nada. Sem áudio a
+  escolher, e a legenda é trocada pelas 11 variantes, como num original. O progresso vai para o
+  registro local (`createLocalReporter`) e a sincronização existente o leva ao servidor. Exige a
+  sessão aberta, porque o cast vive nela (o botão fica em *Mídias Baixadas* e no player local).
+- A etapa 2 (baixar já convertido para a TV) está no [ROADMAP](ROADMAP.md).
 
 ## Atualizações
 

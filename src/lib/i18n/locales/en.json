@@ -309,7 +309,13 @@
     "remote": "Remote control",
     "browse": "Keep browsing",
     "playOn": "Play on {{name}}",
-    "offlineBlocked": "You are connected to {{name}}. Downloads can only be watched on this computer for now.",
+    "offlineBlocked": "You are connected to {{name}}. To watch this download here, disconnect; to watch it on the TV, use the download's cast button, when available.",
+    "downloadProblem": {
+      "notOriginal": "This download was converted for the app's player and cannot be cast",
+      "container": "The file is not MP4 or WebM, which the Chromecast plays",
+      "video": "The video is not compatible with the Chromecast (it needs 8-bit H.264 up to 1080p, or VP8)",
+      "audio": "The downloaded audio is not compatible with the Chromecast (it needs AAC or MP3 as the default track)"
+    },
     "watchHere": "Disconnect and watch here",
     "styleHint": "The TV applies these as far as it can. Position does not apply.",
     "sync": "Subtitle timing",

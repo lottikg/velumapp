@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { DownloadCastButton } from "@/components/cast/DownloadCastButton";
 import { Button } from "@/components/ui/button";
 import { deleteDownload, pauseDownload, posterUrl, resumeDownload } from "@/lib/downloads/commands";
 import { downloadTitle, formatBytes, progressOf } from "@/lib/downloads/format";
@@ -103,6 +104,7 @@ export function DownloadItem({ download, onPlay }: { download: Download; onPlay?
           {t("detail.play")}
         </Button>
       )}
+      {completed && !onPlay && <DownloadCastButton download={download} />}
       {completed && !onPlay && (
         <Button asChild>
           <Link to={`/play-offline/${download.id}`}>
