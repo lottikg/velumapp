@@ -108,7 +108,8 @@ export async function prepareCast(
       itemId,
       mediaSourceId,
       playSessionId: playback.playSessionId,
-      path: playback.path,
+      // Diagnostic: the server makes the video again instead of copying it (audio out of sync).
+      path: playback.hls ? `${playback.path}&AllowVideoStreamCopy=false` : playback.path,
       hls: playback.hls,
       container: playback.source.Container ?? null,
       title,
