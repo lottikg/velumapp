@@ -72,7 +72,7 @@ export default function Remote() {
   /** The device only has the track in use: turning it off is a command, another one is a new load. */
   const chooseSubtitle = (index: number | null) => {
     if (!media || index === media.subtitleIndex) return;
-    if (index === null) return useCastStore.getState().setSubtitle(null);
+    if (index === null) return useCastStore.getState().hideSubtitle();
     reload(undefined, index);
   };
   const replay = (audioIndex: number) => {
@@ -245,7 +245,10 @@ export default function Remote() {
               <SubtitleSync
                 key={castKind(media.method)}
                 kind={castKind(media.method)}
-                onApply={() => reload()}
+                loaded={media.subtitleOffsets}
+                onApply={(offset) => {
+                  if (!useCastStore.getState().setSubtitleOffset(offset)) reload();
+                }}
               />
             )}
             <p className="text-xs text-muted-foreground">

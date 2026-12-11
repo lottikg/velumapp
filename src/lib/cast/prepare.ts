@@ -9,6 +9,7 @@ import type { CastKind } from "@/lib/store/uiStore";
 import { resolveStyle, type SubtitleStyle } from "@/lib/utils/subtitleStyle";
 import { titleOf } from "@/lib/utils/media";
 import type { CastRequest } from "./commands";
+import { variantId, variantOffsets } from "./subtitleSync";
 import { textTrackStyle } from "./textStyle";
 
 const TICKS_PER_SECOND = 10_000_000;
@@ -25,6 +26,8 @@ export interface CastMedia {
   audioIndex: number | null;
   subtitles: { index: number; label: string }[];
   subtitleIndex: number | null;
+  /** Time shifts of the subtitle in use that the device has; empty without one. */
+  subtitleOffsets: number[];
   segments: Segment[];
   mediaSourceId: string;
   playSessionId: string | null;
@@ -37,10 +40,6 @@ export interface CastOptions {
   audioIndex?: number;
   subtitleIndex?: number | null;
 }
-
-/** Track numbers of the protocol start at 1. */
-export const trackId = (subtitleIndex: number | null) =>
-  subtitleIndex === null ? null : subtitleIndex + 1;
 
 export const castKind = (method: PlayMethod): CastKind =>
   method === "DirectPlay" ? "direct" : "converted";
@@ -73,6 +72,8 @@ export async function prepareCast(
     options.startSeconds ?? (item.UserData?.PlaybackPositionTicks ?? 0) / TICKS_PER_SECOND;
   const subtitleIndex =
     playback.subtitles.find((s) => s.index === options.subtitleIndex)?.index ?? null;
+  const savedOffset = offsets[castKind(playback.method)];
+  const subtitleOffsets = subtitleIndex === null ? [] : variantOffsets(savedOffset);
   const title = [titleOf(item), item.SeriesName && item.Name].filter(Boolean).join(" · ");
   const mediaSourceId = playback.source.Id ?? itemId;
   const loadId = crypto.randomUUID();
@@ -89,6 +90,7 @@ export async function prepareCast(
       audioIndex: playback.audioIndex,
       subtitles: playback.subtitles.map(({ index, label }) => ({ index, label })),
       subtitleIndex,
+      subtitleOffsets,
       segments: await fetchSegments(context, item),
       mediaSourceId,
       playSessionId: playback.playSessionId,
@@ -104,18 +106,21 @@ export async function prepareCast(
       container: playback.source.Container ?? null,
       title,
       startSeconds,
-      // Only the one in use: the device downloads every track it is told about
-      // before it starts, and a film may have dozens. Another one is asked for
-      // by loading again, as the audio is.
+      // Only the one in use, so the device does not download every track of a film before it
+      // starts. Another one is asked for by loading again, as the audio is. The one in use comes
+      // in a few time shifts around the saved one, so that adjusting the sync is a change of the
+      // active track and does not reload the video (the relay keeps one copy of the file).
       subtitles: playback.subtitles
         .filter((s) => s.index === subtitleIndex)
-        .map((s) => ({
-        id: trackId(s.index)!,
-        path: shiftedPath(s.path, offsets[castKind(playback.method)]),
-        name: s.label,
-        language: s.language,
-      })),
-      activeSubtitle: trackId(subtitleIndex),
+        .flatMap((s) =>
+          subtitleOffsets.map((offset) => ({
+            id: variantId(s.index, offset),
+            path: shiftedPath(s.path, offset),
+            name: s.label,
+            language: s.language,
+          })),
+        ),
+      activeSubtitle: subtitleIndex === null ? null : variantId(subtitleIndex, savedOffset),
       textStyle: textTrackStyle(resolveStyle(style)),
     },
   };

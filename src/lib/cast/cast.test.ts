@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SUBTITLE_STYLE } from "@/lib/utils/subtitleStyle";
-import { stepOffset } from "./subtitleSync";
+import { invoke } from "@tauri-apps/api/core";
+import { isLoaded, stepOffset, variantId, variantOffsets } from "./subtitleSync";
 import { textTrackStyle } from "./textStyle";
-import { shiftedPath, trackId } from "./prepare";
+import { shiftedPath } from "./prepare";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => {}), convertFileSrc: String }));
 
@@ -22,9 +23,54 @@ describe("casting", () => {
     });
   });
 
-  it("numbers subtitle tracks from one", () => {
-    expect(trackId(0)).toBe(1);
-    expect(trackId(null)).toBeNull();
+  it("declares a few time shifts around the saved one, within the limit", () => {
+    expect(variantOffsets(0)).toEqual([-1, -0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1]);
+    expect(variantOffsets(2.4)[0]).toBe(1.4);
+    expect(variantOffsets(2.4)).toHaveLength(11);
+    // Near the limit there are fewer: nothing beyond ten seconds.
+    const edge = variantOffsets(10);
+    expect(edge.at(-1)).toBe(10);
+    expect(edge).toHaveLength(6);
+    expect(variantOffsets(-10)[0]).toBe(-10);
+  });
+
+  it("gives each subtitle and time shift its own track number", () => {
+    const ids = [0, 1, 35].flatMap((index) =>
+      variantOffsets(0).map((offset) => variantId(index, offset)),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+    // The sender and the device agree on a shift without a table.
+    expect(variantId(0, 0)).toBe(1500);
+    expect(variantId(0, 0.2)).toBe(variantId(0, 0.2 + 1e-9));
+    expect(variantId(0, -10)).toBe(1450);
+    expect(variantId(0, 10)).toBe(1550);
+  });
+
+  it("recognizes the shifts the device already has", () => {
+    const loaded = variantOffsets(1);
+    expect(isLoaded(loaded, 1.6)).toBe(true);
+    expect(isLoaded(loaded, 0.4)).toBe(true);
+    expect(isLoaded(loaded, 0)).toBe(true);
+    expect(isLoaded(loaded, 2)).toBe(true);
+    expect(isLoaded(loaded, -0.2)).toBe(false);
+    expect(isLoaded(loaded, 2.2)).toBe(false);
+  });
+
+  it("changes the active track instead of loading again when the shift is on the device", () => {
+    useCastStore.setState({
+      media: { loadId: "a", subtitleIndex: 2, subtitleOffsets: variantOffsets(0) } as never,
+    });
+    expect(useCastStore.getState().setSubtitleOffset(0.4)).toBe(true);
+    expect(invoke).toHaveBeenLastCalledWith("cast_command", {
+      command: { type: "subtitle", id: variantId(2, 0.4) },
+    });
+    // Past the window the video has to load again, and nothing is sent.
+    vi.mocked(invoke).mockClear();
+    expect(useCastStore.getState().setSubtitleOffset(3)).toBe(false);
+    expect(invoke).not.toHaveBeenCalled();
+    // Without a subtitle there is nothing to move.
+    useCastStore.setState({ media: { loadId: "a", subtitleIndex: null, subtitleOffsets: [] } as never });
+    expect(useCastStore.getState().setSubtitleOffset(0)).toBe(false);
   });
 
   it("asks the relay to move subtitles only when adjusted", () => {

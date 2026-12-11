@@ -6,20 +6,22 @@
 //! lives only as long as the session.
 
 use std::{
+    collections::HashMap,
     net::{IpAddr, SocketAddr, TcpListener},
     sync::{
-        Arc, RwLock,
+        Arc, Mutex, RwLock,
         atomic::{AtomicBool, Ordering},
     },
 };
 
 use axum::{
     Router,
-    body::Body,
+    body::{Body, Bytes},
     extract::{ConnectInfo, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode, Uri, header},
     response::Response,
 };
+use tokio::sync::OnceCell;
 use url::Url;
 
 use super::vtt;
@@ -43,6 +45,9 @@ struct Shared {
     secret: String,
     device: IpAddr,
     closed: AtomicBool,
+    /// Subtitle files as the server gave them, by address. The device asks for the same one
+    /// once per time shift it was told about (see `Subtitles`); the server is asked only once.
+    subtitles: Mutex<HashMap<String, Arc<OnceCell<Bytes>>>>,
 }
 
 pub struct Relay {
@@ -111,17 +116,44 @@ fn split_shift(query: Option<&str>) -> (Option<String>, Option<i64>) {
     ((!rest.is_empty()).then(|| rest.join("&")), shift)
 }
 
-async fn shifted(response: Response, offset: i64) -> Response {
-    if response.status() != StatusCode::OK {
-        return response;
-    }
-    let (mut parts, body) = response.into_parts();
-    let Ok(bytes) = axum::body::to_bytes(body, MAX_SUBTITLES).await else {
-        return reply(StatusCode::BAD_GATEWAY);
-    };
-    parts.headers.remove(header::CONTENT_LENGTH);
-    let text = vtt::shift(&String::from_utf8_lossy(&bytes), offset);
-    Response::from_parts(parts, Body::from(text))
+/// The subtitle file as the server gave it, fetched once for each address.
+async fn subtitle_file(
+    shared: &Shared,
+    target: &Target,
+    url: Url,
+    method: Method,
+) -> Option<Bytes> {
+    let cell = shared
+        .subtitles
+        .lock()
+        .expect("subtitles lock")
+        .entry(url.to_string())
+        .or_default()
+        .clone();
+    // A failure is not kept: the next request tries again.
+    cell.get_or_try_init(|| async {
+        // The whole file is needed, so no partial requests.
+        let response = stream::fetch(&target.upstream, url, method, &HeaderMap::new()).await;
+        if response.status() != StatusCode::OK {
+            return Err(());
+        }
+        axum::body::to_bytes(response.into_body(), MAX_SUBTITLES)
+            .await
+            .map_err(|_| ())
+    })
+    .await
+    .ok()
+    .cloned()
+}
+
+fn shifted(bytes: &Bytes, offset: i64) -> Response {
+    let text = vtt::shift(&String::from_utf8_lossy(bytes), offset);
+    let mut response = Response::new(Body::from(text));
+    response.headers_mut().insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/vtt; charset=utf-8"),
+    );
+    response
 }
 
 /// The cover of the song being cast: one exact path, nothing around it.
@@ -199,9 +231,10 @@ async fn handle(
                 Some(url) => match shift {
                     // The whole file is needed, so no partial requests.
                     Some(offset) if method == Method::GET && url.path().ends_with(".vtt") => {
-                        let whole = HeaderMap::new();
-                        let response = stream::fetch(&target.upstream, url, method, &whole).await;
-                        shifted(response, offset).await
+                        match subtitle_file(&shared, &target, url, method).await {
+                            Some(bytes) => shifted(&bytes, offset),
+                            None => reply(StatusCode::BAD_GATEWAY),
+                        }
                     }
                     _ => stream::fetch(&target.upstream, url, method, &headers).await,
                 },
@@ -224,6 +257,7 @@ impl Relay {
             secret: uuid::Uuid::new_v4().simple().to_string(),
             device,
             closed: AtomicBool::new(false),
+            subtitles: Mutex::new(HashMap::new()),
         });
         let app = Router::new().fallback(handle).with_state(shared.clone());
         let task = tauri::async_runtime::spawn(async move {
@@ -249,6 +283,11 @@ impl Relay {
     /// Switches to another video, closing access to the previous one.
     pub fn retarget(&self, target: Target) {
         *self.shared.target.write().expect("target lock") = target;
+        self.shared
+            .subtitles
+            .lock()
+            .expect("subtitles lock")
+            .clear();
     }
 }
 
@@ -370,5 +409,73 @@ mod tests {
             status(format!("{}/videos/{ITEM}/stream", other.base_url)).await,
             403
         );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn every_time_shift_of_a_subtitle_costs_the_server_one_request() {
+        use std::sync::atomic::AtomicUsize;
+
+        let hits = Arc::new(AtomicUsize::new(0));
+        let counted = hits.clone();
+        let app = Router::new().fallback(move || {
+            let counted = counted.clone();
+            async move {
+                counted.fetch_add(1, Ordering::Relaxed);
+                "WEBVTT\n\n00:00:10.000 --> 00:00:12.000\nHello\n"
+            }
+        });
+        let server = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream = Upstream {
+            base_url: format!("http://{}", server.local_addr().unwrap()),
+            allow_invalid_certs: false,
+            device_id: "dev".into(),
+            token: "sekret".into(),
+        };
+        tokio::spawn(async move { axum::serve(server, app).await.unwrap() });
+
+        let target = Target {
+            upstream,
+            item_id: ITEM.into(),
+            media_source_id: "src1".into(),
+            cover: None,
+        };
+        let relay = Relay::start(
+            "127.0.0.1".parse().unwrap(),
+            "127.0.0.1".parse().unwrap(),
+            target,
+        )
+        .unwrap();
+        let get = |shift: i64| {
+            let url = format!(
+                "{}/Videos/{ITEM}/src1/Subtitles/2/0/Stream.vtt?velumShiftMs={shift}",
+                relay.base_url
+            );
+            async move { reqwest::get(url).await.unwrap().text().await.unwrap() }
+        };
+        // The device asks for every variant at once when it loads.
+        let (a, b, c, d) = tokio::join!(get(0), get(1000), get(-1000), get(1000));
+        assert!(a.contains("00:00:10.000 --> 00:00:12.000"));
+        assert!(b.contains("00:00:11.000 --> 00:00:13.000"));
+        assert!(c.contains("00:00:09.000 --> 00:00:11.000"));
+        assert_eq!(b, d);
+        assert_eq!(hits.load(Ordering::Relaxed), 1);
+
+        // Another video must not be answered from the previous one's files.
+        relay.retarget(Target {
+            upstream: Upstream {
+                base_url: "http://127.0.0.1:9".into(),
+                allow_invalid_certs: false,
+                device_id: "dev".into(),
+                token: "sekret".into(),
+            },
+            item_id: ITEM.into(),
+            media_source_id: "src1".into(),
+            cover: None,
+        });
+        let url = format!(
+            "{}/Videos/{ITEM}/src1/Subtitles/2/0/Stream.vtt?velumShiftMs=0",
+            relay.base_url
+        );
+        assert_eq!(reqwest::get(url).await.unwrap().status().as_u16(), 502);
     }
 }

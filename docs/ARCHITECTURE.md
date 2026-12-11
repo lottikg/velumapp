@@ -188,16 +188,24 @@ isso é feito pelos dados do usuário (`PlayCount`, `LastPlayedDate`), e não pe
 - O computador precisa ficar ligado com o Velum aberto.
 - **Modo conectado:** com um aparelho escolhido (`castStore`), reproduzir envia para a TV e o
   player local não abre. A tela `/remote` é o controle remoto; ao navegar, fica um mini controle.
-- **Legendas:** todas vão como faixas WebVTT na carga e são trocadas sem recarregar. A
-  aparência é convertida para o `TextTrackStyle` do protocolo (a posição não tem equivalente).
+- **Legendas:** só a legenda em uso vai como faixa WebVTT na carga: o aparelho baixa todas as
+  faixas declaradas antes de começar, e um filme pode ter dezenas. Desligar é um comando; outra
+  legenda é uma nova carga, como o áudio. A aparência é convertida para o `TextTrackStyle` do
+  protocolo (a posição não tem equivalente).
 - **Áudio:** trocar de faixa pede outro stream ao servidor e substitui o vídeo na mesma sessão,
   na mesma posição.
 - **Progresso:** `CastController`, montado em todas as telas, informa o Jellyfin e pula abertura
   e créditos quando o pulo automático está ligado.
 - **Sincronia:** o Chromecast mostrou as legendas com cerca de 2 s de atraso, de causa ainda
-  não identificada. O controle remoto tem um ajuste manual, salvo separadamente para arquivo
-  original e convertido; o relay reescreve os tempos do WebVTT (`cast/vtt.rs`) e o vídeo é
-  recarregado no mesmo ponto.
+  não identificada. O controle remoto tem um ajuste manual (passo de 0,2 s, até 10 s), salvo
+  separadamente para arquivo original e convertido; o relay reescreve os tempos do WebVTT
+  (`cast/vtt.rs`). A legenda em uso é declarada na carga em 11 deslocamentos, 5 passos para cada
+  lado do valor salvo (`variantOffsets`), cada um com seu número de faixa (`variantId`, derivado
+  da legenda e do deslocamento). Ajustar dentro dessa janela é só trocar a faixa ativa
+  (`EDIT_TRACKS_INFO`), sem recarregar; passar dela carrega de novo, no mesmo ponto, com a
+  janela recentrada. O relay guarda uma cópia do arquivo da legenda (`Shared.subtitles`) e busca
+  no servidor uma vez, não uma por deslocamento. Um receptor próprio, que moveria os tempos no
+  aparelho, deixou de ser opção para filmes (ver [RECEIVER.md](RECEIVER.md)).
 - **A partir do player:** o botão de cast continua na TV com a posição, o áudio e a legenda atuais.
 - Downloads ainda não podem ser transmitidos.
 

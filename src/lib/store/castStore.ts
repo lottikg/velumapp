@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { castCommand, castPlay, type CastDevice, type CastStatus } from "@/lib/cast/commands";
-import { prepareCast, trackId, type CastMedia, type CastOptions } from "@/lib/cast/prepare";
+import { prepareCast, type CastMedia, type CastOptions } from "@/lib/cast/prepare";
+import { isLoaded, variantId } from "@/lib/cast/subtitleSync";
 import type { Context } from "@/lib/jellyfin/items";
 import type { ReportTarget } from "@/lib/jellyfin/progress";
 import { prepareMusicCast } from "@/lib/music/cast";
@@ -37,7 +38,10 @@ interface CastStore {
     /** Converted by the server instead of sent as it is. */
     forceTranscode?: boolean,
   ) => Promise<{ target: ReportTarget; error: null } | { target: null; error: AppError }>;
-  setSubtitle: (index: number | null) => void;
+  /** Turns the subtitle off. Another one is a new load, as its file is not on the device. */
+  hideSubtitle: () => void;
+  /** Moves the subtitle in time. False if the device lacks that shift and the video must load again. */
+  setSubtitleOffset: (offset: number) => boolean;
   setStatus: (status: CastStatus) => void;
 }
 
@@ -111,11 +115,22 @@ export const useCastStore = create<CastStore>()((set, get) => ({
     }
   },
 
-  setSubtitle: (index) => {
+  hideSubtitle: () => {
     const { media } = get();
     if (!media) return;
-    set({ media: { ...media, subtitleIndex: index } });
-    void castCommand({ type: "subtitle", id: trackId(index) }).catch(() => {});
+    set({ media: { ...media, subtitleIndex: null, subtitleOffsets: [] } });
+    void castCommand({ type: "subtitle", id: null }).catch(() => {});
+  },
+
+  setSubtitleOffset: (offset) => {
+    const { media } = get();
+    if (!media || media.subtitleIndex === null || !isLoaded(media.subtitleOffsets, offset)) {
+      return false;
+    }
+    void castCommand({ type: "subtitle", id: variantId(media.subtitleIndex, offset) }).catch(
+      () => {},
+    );
+    return true;
   },
 
   setStatus: (status) => {
